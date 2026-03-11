@@ -1,0 +1,108 @@
+import axios from 'axios';
+import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
+
+const axiosInstance: AxiosInstance = axios.create({
+  baseURL: '/api',
+  timeout: 10000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+axiosInstance.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('access_token');
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error),
+);
+
+interface ApiErrorBody {
+  message?: string;
+}
+
+interface ApiErrorResponse {
+  status?: number;
+  message: string;
+}
+
+const handleApiError = (error: { response?: { status?: number; data?: ApiErrorBody } }) => {
+  const status = error.response?.status;
+  const message = error.response?.data?.message ?? 'Something went wrong';
+
+  if (status === 401) {
+    localStorage.removeItem('access_token');
+  }
+
+  const finalError: ApiErrorResponse = { status, message };
+  return Promise.reject(finalError);
+};
+
+export const api = {
+  get: async <T>(
+    url: string,
+    params?: Record<string, unknown>,
+    config?: AxiosRequestConfig,
+  ): Promise<T> => {
+    try {
+      const response: AxiosResponse<T> = await axiosInstance.get(url, { params, ...config });
+      return response.data;
+    } catch (error) {
+      return handleApiError(error as { response?: { status?: number; data?: ApiErrorBody } });
+    }
+  },
+
+  post: async <T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
+    const finalConfig = { ...config };
+    if (data instanceof FormData) {
+      delete finalConfig.headers?.['Content-Type'];
+    }
+
+    try {
+      const response: AxiosResponse<T> = await axiosInstance.post(url, data, finalConfig);
+      return response.data;
+    } catch (error) {
+      return handleApiError(error as { response?: { status?: number; data?: ApiErrorBody } });
+    }
+  },
+
+  put: async <T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
+    const finalConfig = { ...config };
+    if (data instanceof FormData) {
+      delete finalConfig.headers?.['Content-Type'];
+    }
+
+    try {
+      const response: AxiosResponse<T> = await axiosInstance.put(url, data, finalConfig);
+      return response.data;
+    } catch (error) {
+      return handleApiError(error as { response?: { status?: number; data?: ApiErrorBody } });
+    }
+  },
+
+  patch: async <T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
+    const finalConfig = { ...config };
+    if (data instanceof FormData) {
+      delete finalConfig.headers?.['Content-Type'];
+    }
+
+    try {
+      const response: AxiosResponse<T> = await axiosInstance.patch(url, data, finalConfig);
+      return response.data;
+    } catch (error) {
+      return handleApiError(error as { response?: { status?: number; data?: ApiErrorBody } });
+    }
+  },
+
+  delete: async <T>(url: string, config?: AxiosRequestConfig): Promise<T> => {
+    try {
+      const response: AxiosResponse<T> = await axiosInstance.delete(url, config);
+      return response.data;
+    } catch (error) {
+      return handleApiError(error as { response?: { status?: number; data?: ApiErrorBody } });
+    }
+  },
+};
