@@ -14,7 +14,7 @@ import {
   TransactionOutlined,
   UserOutlined
 } from '@ant-design/icons';
-import { Avatar, Badge, Button, Dropdown, Layout, Menu, Space, Typography, message } from 'antd';
+import { Avatar, Badge, Button, Dropdown, Layout, Menu, Space, Typography, message, type MenuProps } from 'antd';
 import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
@@ -79,7 +79,7 @@ const AdminLayout = () => {
     },
   ];
 
-  const userMenuItems = [
+  const userMenuItems: MenuProps['items'] = [
     {
       key: 'profile',
       label: 'Hồ sơ cá nhân',
@@ -103,9 +103,9 @@ const AdminLayout = () => {
 
   return (
     <Layout className="min-h-screen bg-slate-50">
-      <Sider 
-        trigger={null} 
-        collapsible 
+      <Sider
+        trigger={null}
+        collapsible
         collapsed={collapsed}
         width={260}
         theme="dark"
