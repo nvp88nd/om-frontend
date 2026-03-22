@@ -1,23 +1,20 @@
-import { api } from './api';
-
-export interface User {
-    id: number;
-    username: string;
-    email: string;
-}
-
-export interface CreateUserPayload {
-    username: string;
-    email: string;
-}
+import { api } from './core/api';
+import type {
+  UserProfile,
+  UserAddress,
+  UpdateProfilePayload,
+  CreateAddressPayload
+} from '@/interfaces/user.interface';
 
 export const userApi = {
-    getAllUser: (payload?: Record<string, unknown>) =>
-        api.get<User[]>('/user/get-all', payload),
+  // Profile
+  updateProfile: (data: UpdateProfilePayload) => api.patch<UserProfile>('/user/profile', data),
 
-    getUserById: (id: string | number) =>
-        api.get<User>(`/user/get-by-id/${id}`),
-
-    createUser: (data: CreateUserPayload) =>
-        api.post<User>('user/create', data),
+  // Addresses
+  getAddresses: () => api.get<UserAddress[]>('/user/addresses'),
+  getAddress: (id: string) => api.get<UserAddress>(`/user/addresses/${id}`),
+  createAddress: (data: CreateAddressPayload) => api.post<UserAddress>('/user/addresses', data),
+  updateAddress: (id: string, data: Partial<CreateAddressPayload>) => api.patch<UserAddress>(`/user/addresses/${id}`, data),
+  deleteAddress: (id: string) => api.delete<void>(`/user/addresses/${id}`),
+  setAddressDefault: (id: string) => api.patch<UserAddress>(`/user/addresses/${id}/default`),
 };

@@ -1,5 +1,6 @@
-import axios from 'axios';
+import type { ApiErrorBody, ApiErrorResponse } from '@/interfaces/api.interface';
 import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
+import axios from 'axios';
 
 const axiosInstance: AxiosInstance = axios.create({
   baseURL: '/api',
@@ -20,16 +21,18 @@ axiosInstance.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-interface ApiErrorBody {
-  message?: string;
-}
+axiosInstance.interceptors.response.use(
+  (response) => {
+    // Nếu backend trả về dạng { data: ..., message: ... } thì lấy phần data
+    if (response.data && Object.prototype.hasOwnProperty.call(response.data, 'data')) {
+      return response.data;
+    }
+    return response;
+  },
+  (error) => Promise.reject(error),
+);
 
-interface ApiErrorResponse {
-  status?: number;
-  message: string;
-}
-
-const handleApiError = (error: { response?: { status?: number; data?: ApiErrorBody } }) => {
+const handleApiError = (error: any) => {
   const status = error.response?.status;
   const message = error.response?.data?.message ?? 'Something went wrong';
 
@@ -44,7 +47,7 @@ const handleApiError = (error: { response?: { status?: number; data?: ApiErrorBo
 export const api = {
   get: async <T>(
     url: string,
-    params?: Record<string, unknown>,
+    params?: any,
     config?: AxiosRequestConfig,
   ): Promise<T> => {
     try {
