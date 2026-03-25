@@ -7,6 +7,7 @@ export interface RegisterPayload {
   email: string;
   password: string;
   full_name: string;
+  confirm_password?: string;
 }
 
 export interface RefreshTokenPayload {
@@ -18,7 +19,7 @@ export interface AuthResponse {
   user: {
     id: string;
     email: string;
-    full_name: string;
+    full_name: any;
     phone: string | null;
     is_phone_verified: boolean;
     avatar_url: string | null;
