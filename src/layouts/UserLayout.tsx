@@ -1,19 +1,17 @@
-import { Layout, Menu, Typography, Avatar, Button, Drawer } from 'antd';
-import { 
-  UserOutlined, 
-  EnvironmentOutlined, 
-  LockOutlined, 
-  HistoryOutlined,
-  BellOutlined,
-  HeartOutlined,
-  MenuUnfoldOutlined,
-  WalletOutlined,
-  TagOutlined,
-  MessageOutlined
-} from '@ant-design/icons';
-import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import {
+  BellOutlined,
+  EnvironmentOutlined,
+  HistoryOutlined,
+  LockOutlined,
+  MenuUnfoldOutlined,
+  MessageOutlined,
+  TagOutlined,
+  UserOutlined
+} from '@ant-design/icons';
+import { Avatar, Button, Drawer, Layout, Menu, Typography } from 'antd';
 import { useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 
 const { Content, Sider } = Layout;
 const { Title, Text } = Typography;
@@ -34,11 +32,11 @@ const UserLayout = () => {
       icon: <EnvironmentOutlined />,
       label: <Link to="/user/address" onClick={() => setIsMobileSidebarOpen(false)}>Địa chỉ</Link>,
     },
-    {
-      key: '/user/wallet',
-      icon: <WalletOutlined />,
-      label: <Link to="/user/wallet" onClick={() => setIsMobileSidebarOpen(false)}>Ví OpenMarket</Link>,
-    },
+    // {
+    //   key: '/user/wallet',
+    //   icon: <WalletOutlined />,
+    //   label: <Link to="/user/wallet" onClick={() => setIsMobileSidebarOpen(false)}>Ví OpenMarket</Link>,
+    // },
     {
       key: '/user/vouchers',
       icon: <TagOutlined />,
@@ -64,21 +62,21 @@ const UserLayout = () => {
       icon: <BellOutlined />,
       label: <Link to="/user/notifications" onClick={() => setIsMobileSidebarOpen(false)}>Thông báo</Link>,
     },
-    {
-      key: '/user/wishlist',
-      icon: <HeartOutlined />,
-      label: <Link to="/user/wishlist" onClick={() => setIsMobileSidebarOpen(false)}>Sản phẩm yêu thích</Link>,
-    },
+    // {
+    //   key: '/user/wishlist',
+    //   icon: <HeartOutlined />,
+    //   label: <Link to="/user/wishlist" onClick={() => setIsMobileSidebarOpen(false)}>Sản phẩm yêu thích</Link>,
+    // },
   ];
 
   return (
     <div className="container mx-auto py-4 sm:py-8 px-2 sm:px-6 lg:px-8">
       <Layout className="bg-transparent lg:flex-row flex-col gap-4 sm:gap-8" hasSider>
-        
+
         {/* Mobile Sidebar Toggle */}
         <div className="lg:hidden mb-2">
-          <Button 
-            icon={<MenuUnfoldOutlined />} 
+          <Button
+            icon={<MenuUnfoldOutlined />}
             onClick={() => setIsMobileSidebarOpen(true)}
             className="flex items-center gap-2 font-medium"
           >
@@ -87,17 +85,17 @@ const UserLayout = () => {
         </div>
 
         {/* Desktop Sidebar */}
-        <Sider 
-          width={280} 
+        <Sider
+          width={280}
           theme="light"
           className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hidden lg:block"
           style={{ height: 'fit-content' }}
         >
           <div className="flex items-center gap-4 p-6 border-b border-slate-50">
-            <Avatar 
-              size={48} 
-              src={user?.avatar_url} 
-              icon={<UserOutlined />} 
+            <Avatar
+              size={48}
+              src={user?.avatar_url}
+              icon={<UserOutlined />}
               className="bg-orange-100 text-primary border border-orange-200"
             />
             <div className="overflow-hidden">
@@ -105,7 +103,7 @@ const UserLayout = () => {
               <Text type="secondary" className="text-xs truncate block">{user?.email}</Text>
             </div>
           </div>
-          
+
           <Menu
             mode="inline"
             theme="light"
@@ -138,7 +136,7 @@ const UserLayout = () => {
             className="border-none p-2"
           />
         </Drawer>
-        
+
         <Content className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-8 min-h-[500px] w-full">
           <Outlet />
         </Content>

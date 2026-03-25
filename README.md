@@ -22,12 +22,6 @@ VITE_API_BASE_URL=http://localhost:3000
 npm run dev
 ```
 
-## Kiem tra ket noi API
-Man hinh mac dinh se:
-- Goi `GET /health` de kiem tra backend.
-- Goi `GET /user/get-all` de hien thi danh sach user.
-- Co form tao user qua `POST /user/create`.
-
 ## Build
 ```bash
 npm run build

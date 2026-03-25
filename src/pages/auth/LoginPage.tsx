@@ -61,7 +61,7 @@ const LoginPage = () => {
 
         {/* Illustration Placeholder/Image */}
         <div className="relative w-full h-80 mt-auto rounded-2xl overflow-hidden shadow-2xl shadow-orange-900/10">
-          <div 
+          <div
             className="absolute inset-0 bg-cover bg-center"
             style={{ backgroundImage: "url('/src/design/image.png')" }}
           />
@@ -151,14 +151,10 @@ const LoginPage = () => {
 
           <Divider plain className="text-slate-400 font-normal text-sm my-8">Hoặc tiếp tục với</Divider>
 
-          <div className="grid grid-cols-2 gap-4 mb-8">
+          <div className="grid grid-cols-1 gap-4 mb-8">
             <Button className="h-12 rounded-lg flex items-center justify-center gap-2 font-semibold">
               <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" className="w-5 h-5" />
               Google
-            </Button>
-            <Button className="h-12 rounded-lg flex items-center justify-center gap-2 font-semibold">
-              <img src="https://www.svgrepo.com/show/475647/facebook-color.svg" alt="Facebook" className="w-5 h-5" />
-              Facebook
             </Button>
           </div>
 
