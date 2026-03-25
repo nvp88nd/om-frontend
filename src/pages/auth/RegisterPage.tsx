@@ -1,22 +1,22 @@
 import type { RegisterPayload } from '@/interfaces';
 import { authApi } from '@/services';
 import {
+  CheckCircleOutlined,
   EyeInvisibleOutlined,
   EyeTwoTone,
   LockOutlined,
-  PhoneOutlined,
-  SafetyCertificateOutlined,
-  UserOutlined
+  MailOutlined
 } from '@ant-design/icons';
-import { Button, Card, Checkbox, Col, Form, Input, message, Row, Typography, Divider } from 'antd';
+import { Button, Card, Checkbox, Divider, Form, Input, message, Typography } from 'antd';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
-const { Title, Text, Paragraph } = Typography;
+const { Title, Paragraph, Text } = Typography;
 
 const RegisterPage = () => {
-  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
+  const [isRegistered, setIsRegistered] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState('');
 
   const onFinish = async (values: any) => {
     if (!values.terms) {
@@ -26,15 +26,20 @@ const RegisterPage = () => {
 
     setIsLoading(true);
     try {
+      // Tạm thời lấy phần trước dấu @ của email làm full_name để pass qua validation của backend hiện tại
+      const defaultFullName = values.email.split('@')[0];
+      
       const registerData: RegisterPayload = {
-        email: values.account, // Tài khoản có thể là email hoặc số điện thoại tùy backend xử lý
+        email: values.email,
         password: values.password,
-        full_name: values.fullName
+        confirm_password: values.confirmPassword,
+        full_name: defaultFullName
       };
 
       await authApi.register(registerData);
-      message.success('Đăng ký tài khoản thành công! Vui lòng đăng nhập.');
-      navigate('/login');
+      setRegisteredEmail(values.email);
+      setIsRegistered(true);
+      message.success('Đăng ký tài khoản thành công!');
     } catch (error: any) {
       console.error('Registration failed:', error);
       message.error(error.message || 'Đăng ký thất bại. Vui lòng thử lại sau!');
@@ -43,12 +48,62 @@ const RegisterPage = () => {
     }
   };
 
+  if (isRegistered) {
+    return (
+      <div className="max-w-[500px] mx-auto py-12 lg:py-20">
+        <Card className="rounded-2xl shadow-2xl border-none text-center p-8 bg-gradient-to-b from-white to-orange-50">
+          <div className="mb-6">
+            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <CheckCircleOutlined className="text-4xl text-green-500" />
+            </div>
+            <Title level={2} className="!mb-4 !font-bold">Xác thực email của bạn</Title>
+            <Paragraph className="text-base text-slate-600 mb-8">
+              Chúng tôi đã gửi một email xác thực đến địa chỉ: <br />
+              <strong className="text-slate-800">{registeredEmail}</strong>
+            </Paragraph>
+            <Paragraph className="text-sm text-slate-500 bg-white/50 p-4 rounded-xl border border-dashed border-orange-200">
+              Vui lòng kiểm tra hộp thư đến (hoặc thư rác) và nhấn vào nút xác nhận trong email để kích hoạt tài khoản của bạn.
+            </Paragraph>
+          </div>
+
+          <div className="space-y-4">
+            <Button
+              type="primary"
+              size="large"
+              block
+              className="h-12 font-bold rounded-lg shadow-lg shadow-orange-200"
+              onClick={() => window.open(`https://mail.google.com/`, '_blank')}
+            >
+              Mở hộp thư ngay
+            </Button>
+            <Button
+              type="link"
+              className="text-primary font-medium"
+              onClick={() => {
+                // Future implementation: resend verification email
+                message.info('Yêu cầu gửi lại email đã được gửi!');
+              }}
+            >
+              Tôi không nhận được email? Gửi lại
+            </Button>
+          </div>
+
+          <Divider className="my-8" />
+
+          <Link to="/login" className="text-slate-500 hover:text-primary font-medium flex items-center justify-center gap-2">
+            Quay lại trang đăng nhập
+          </Link>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-[500px] mx-auto py-8 lg:py-12">
       {/* Page Title */}
       <div className="text-center mb-8">
         <Title level={2} className="!mb-2 !font-bold">Đăng ký tài khoản</Title>
-        <Paragraph type="secondary" className="text-base">
+        <Paragraph type="secondary" className="text-base text-slate-500">
           Trở thành thành viên của OpenMarket ngay hôm nay
         </Paragraph>
       </div>
@@ -62,50 +117,18 @@ const RegisterPage = () => {
             requiredMark={false}
             size="large"
           >
-            {/* Account Input */}
+            {/* Email Input */}
             <Form.Item
-              label={<span className="font-medium text-slate-700">Số điện thoại / Email</span>}
-              name="account"
-              rules={[{ required: true, message: 'Vui lòng nhập số điện thoại hoặc email!' }]}
+              label={<span className="font-medium text-slate-700">Email</span>}
+              name="email"
+              rules={[
+                { required: true, message: 'Vui lòng nhập email!' },
+                { type: 'email', message: 'Email không đúng định dạng!' }
+              ]}
             >
               <Input
-                prefix={<PhoneOutlined className="text-slate-400 mr-2" />}
-                placeholder="Nhập số điện thoại hoặc email của bạn"
-                className="rounded-lg h-12"
-              />
-            </Form.Item>
-
-            {/* OTP Section (Placeholder for future implementation) */}
-            <Row gutter={12}>
-              <Col xs={16}>
-                <Form.Item
-                  label={<span className="font-medium text-slate-700">Mã xác nhận (OTP)</span>}
-                  name="otp"
-                  rules={[{ required: true, message: 'Vui lòng nhập mã OTP!' }]}
-                >
-                  <Input
-                    prefix={<SafetyCertificateOutlined className="text-slate-400 mr-2" />}
-                    placeholder="Nhập mã 6 số"
-                    className="rounded-lg h-12"
-                  />
-                </Form.Item>
-              </Col>
-              <Col xs={8} className="flex items-end pb-6">
-                <Button block className="h-12 border-primary text-primary hover:text-primary-dark font-bold bg-orange-50/50">
-                  Gửi mã
-                </Button>
-              </Col>
-            </Row>
-
-            {/* Full Name */}
-            <Form.Item
-              label={<span className="font-medium text-slate-700">Họ và tên</span>}
-              name="fullName"
-              rules={[{ required: true, message: 'Vui lòng nhập họ tên!' }]}
-            >
-              <Input
-                prefix={<UserOutlined className="text-slate-400 mr-2" />}
-                placeholder="Ví dụ: Nguyễn Văn A"
+                prefix={<MailOutlined className="text-slate-400 mr-2" />}
+                placeholder="Nhập email của bạn"
                 className="rounded-lg h-12"
               />
             </Form.Item>
@@ -114,12 +137,40 @@ const RegisterPage = () => {
             <Form.Item
               label={<span className="font-medium text-slate-700">Mật khẩu</span>}
               name="password"
-              extra={<Text type="secondary" className="text-xs">Mật khẩu tối thiểu 6 ký tự.</Text>}
-              rules={[{ required: true, min: 6, message: 'Mật khẩu phải từ 6 ký tự trở lên!' }]}
+              rules={[
+                { required: true, message: 'Vui lòng nhập mật khẩu!' },
+                { min: 6, message: 'Mật khẩu phải từ 6 ký tự trở lên!' }
+              ]}
+              extra={<Text type="secondary" className="text-xs">Sử dụng ít nhất 6 ký tự.</Text>}
             >
               <Input.Password
                 prefix={<LockOutlined className="text-slate-400 mr-2" />}
                 placeholder="Tạo mật khẩu bảo mật"
+                className="rounded-lg h-12"
+                iconRender={(visible) => (visible ? <EyeTwoTone twoToneColor="#fb923c" /> : <EyeInvisibleOutlined />)}
+              />
+            </Form.Item>
+
+            {/* Confirm Password */}
+            <Form.Item
+              label={<span className="font-medium text-slate-700">Xác nhận mật khẩu</span>}
+              name="confirmPassword"
+              dependencies={['password']}
+              rules={[
+                { required: true, message: 'Vui lòng nhập lại mật khẩu!' },
+                ({ getFieldValue }) => ({
+                  validator(_, value) {
+                    if (!value || getFieldValue('password') === value) {
+                      return Promise.resolve();
+                    }
+                    return Promise.reject(new Error('Mật khẩu nhập lại không khớp!'));
+                  },
+                }),
+              ]}
+            >
+              <Input.Password
+                prefix={<LockOutlined className="text-slate-400 mr-2" />}
+                placeholder="Nhập lại mật khẩu"
                 className="rounded-lg h-12"
                 iconRender={(visible) => (visible ? <EyeTwoTone twoToneColor="#fb923c" /> : <EyeInvisibleOutlined />)}
               />

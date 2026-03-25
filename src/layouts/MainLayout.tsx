@@ -65,7 +65,7 @@ const MainLayout = () => {
   return (
     <Layout className="min-h-screen flex flex-col bg-white">
       {/* Sticky Header */}
-      <Header className="sticky top-0 z-50 w-full bg-white border-b border-slate-100 px-4 md:px-10 lg:px-20 xl:px-40 h-auto py-3 leading-none shadow-sm">
+      <Header className="sticky flex top-0 z-50 w-full bg-white border-b border-slate-100 px-4 md:px-10 lg:px-20 xl:px-40 h-auto py-3 leading-none shadow-sm">
         <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4">
 
           {/* Left: Logo & Mobile Menu Toggle */}
