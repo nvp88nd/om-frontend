@@ -1,5 +1,5 @@
-import { Card, Typography, Row, Col, Tag, Button, Empty, Space, Tabs } from 'antd';
-import { TagOutlined, ClockCircleOutlined, ShopOutlined, ShareAltOutlined } from '@ant-design/icons';
+import { ClockCircleOutlined, ShareAltOutlined, TagOutlined } from '@ant-design/icons';
+import { Button, Card, Col, Row, Tabs, Typography } from 'antd';
 
 const { Title, Text } = Typography;
 
@@ -61,7 +61,7 @@ const VoucherWalletPage = () => {
 
       <Row gutter={[24, 24]}>
         {mockVouchers.map((v) => (
-          <Col key={v.id} xs={24} lg={12}>
+          <Col key={v.id} xs={24}>
             <Card className="rounded-2xl border-none shadow-sm overflow-hidden p-0 h-full group">
               <div className="flex">
                 {/* Left part - Icon/Brand */}
@@ -82,13 +82,11 @@ const VoucherWalletPage = () => {
                     </div>
                     <Text className="text-xs text-slate-500">{v.desc}</Text>
                   </div>
-                  
-                  <div className="flex justify-between items-end mt-4 pt-4 border-t border-slate-50">
-                    <div className="flex flex-col">
-                      <Text type="secondary" className="text-[10px] flex items-center gap-1"><ClockCircleOutlined /> HSD: {v.expiry}</Text>
-                      <Text strong className="text-primary text-xs mt-1">Mã: {v.code}</Text>
-                    </div>
-                    <Button type="primary" size="small" className="rounded-lg text-xs font-bold shadow-sm">Dùng ngay</Button>
+
+                  <div className="flex flex-col">
+                    <Text type="secondary" className="flex items-center gap-1"><ClockCircleOutlined /> HSD: {v.expiry}</Text>
+                    <Text strong className="text-primary text-xs mt-1">Mã: {v.code}</Text>
+                    <Button type="primary" size="small" className="rounded-lg text-xs font-bold shadow-sm w-40">Dùng ngay</Button>
                   </div>
                 </div>
               </div>

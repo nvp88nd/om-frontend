@@ -4,6 +4,7 @@ import { productApi } from '@/services';
 import { ArrowRightOutlined, FireOutlined, ThunderboltFilled } from '@ant-design/icons';
 import { Button, Card, Col, Row, Space, Typography } from 'antd';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const { Title, Text } = Typography;
 
@@ -82,27 +83,31 @@ const HomePage = () => {
           <Title level={3} className="!m-0 !text-2xl font-bold flex items-center gap-2">
             Danh mục nổi bật
           </Title>
-          <Button type="link" className="text-primary font-bold flex items-center gap-1 p-0">
-            Tất cả danh mục <ArrowRightOutlined className="text-xs" />
-          </Button>
+          <Link to={`/categories`}>
+            <Button type="link" className="text-primary font-bold flex items-center gap-1 p-0">
+              Tất cả danh mục <ArrowRightOutlined className="text-xs" />
+            </Button>
+          </Link>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
-          {categories.map((cat) => (
-            <Card
-              key={cat.id}
-              className="rounded-2xl border-slate-100 hover:border-orange-200 hover:shadow-lg hover:shadow-orange-900/5 transition-all cursor-pointer group text-center"
-              bodyStyle={{ padding: '20px' }}
-            >
-              <div className="w-full aspect-square rounded-full bg-slate-50 overflow-hidden mb-4 relative p-2 group-hover:scale-105 transition-transform">
-                <img
-                  src={cat.img}
-                  className="w-full h-full object-cover rounded-full shadow-inner"
-                  alt={cat.name}
-                />
-              </div>
-              <Text className="font-bold text-lg block group-hover:text-primary transition-colors">{cat.name}</Text>
-              <Text type="secondary" className="text-xs">{cat.count} sản phẩm</Text>
-            </Card>
+          {categories.map((cat, index) => (
+            <Link to={`/categories/${index}`}>
+              <Card
+                key={cat.id}
+                className="rounded-2xl border-slate-100 hover:border-orange-200 hover:shadow-lg hover:shadow-orange-900/5 transition-all cursor-pointer group text-center"
+                bodyStyle={{ padding: '20px' }}
+              >
+                <div className="w-full aspect-square rounded-full bg-slate-50 overflow-hidden mb-4 relative p-2 group-hover:scale-105 transition-transform">
+                  <img
+                    src={cat.img}
+                    className="w-full h-full object-cover rounded-full shadow-inner"
+                    alt={cat.name}
+                  />
+                </div>
+                <Text className="font-bold text-lg block group-hover:text-primary transition-colors">{cat.name}</Text>
+                <Text type="secondary" className="text-xs">{cat.count} sản phẩm</Text>
+              </Card>
+            </Link>
           ))}
         </div>
       </div>

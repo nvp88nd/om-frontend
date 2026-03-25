@@ -105,7 +105,7 @@ const SellerLayout = () => {
         collapsed={collapsed}
         width={260}
         theme="light"
-        className="fixed left-0 top-0 bottom-0 z-50 border-r border-slate-100 shadow-sm overflow-auto"
+        className="min-h-screen fixed left-0 top-0 bottom-0 z-50 border-r border-slate-100 shadow-sm overflow-auto"
       >
         <div className="p-6 flex items-center gap-3">
           <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center flex-shrink-0">

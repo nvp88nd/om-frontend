@@ -39,7 +39,7 @@ const ProductCard = ({ product, loading }: ProductCardProps) => {
           </div>
         }
       >
-        <div className="flex flex-col h-[100px] justify-between">
+        <div className="flex flex-col justify-between">
           <Paragraph
             ellipsis={{ rows: 2 }}
             className="!mb-1 font-medium text-slate-800 group-hover:text-primary transition-colors h-10"
@@ -49,7 +49,12 @@ const ProductCard = ({ product, loading }: ProductCardProps) => {
 
           <div>
             <div className="flex items-center gap-1 mb-1">
-              <Rate disabled defaultValue={4.5} className="text-[10px]" />
+              <Rate
+                disabled
+                defaultValue={4.5}
+                style={{ fontSize: 12 }}
+                className="flex items-center"
+              />
               <span className="text-[10px] text-slate-400">(128)</span>
             </div>
 

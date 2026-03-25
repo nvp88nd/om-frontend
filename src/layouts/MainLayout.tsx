@@ -3,7 +3,6 @@ import { useCart } from '@/contexts/CartContext';
 import {
   AppstoreOutlined,
   LogoutOutlined,
-  MenuOutlined,
   SafetyCertificateOutlined,
   SearchOutlined,
   SettingOutlined,
@@ -38,11 +37,19 @@ const MainLayout = () => {
       label: <Link to="/user/profile">Thông tin cá nhân</Link>,
       icon: <UserOutlined />,
     },
-    ...(user?.role?.code === 'ADMIN' ? [{
+    // ...(user?.role?.code === 'ADMIN' ? [{
+    {
       key: 'admin-panel',
       label: <Link to="/admin/dashboard">Quản trị hệ thống</Link>,
       icon: <SafetyCertificateOutlined />,
-    }] : []),
+      // }] : []),
+    },
+    {
+      key: 'seller-panel',
+      label: <Link to="/seller-center/dashboard">Quản lý gian hàng</Link>,
+      icon: <SafetyCertificateOutlined />,
+      // }] : []),
+    },
     {
       key: 'address',
       label: <Link to="/user/address">Địa chỉ của tôi</Link>,
@@ -65,24 +72,25 @@ const MainLayout = () => {
   return (
     <Layout className="min-h-screen flex flex-col bg-white">
       {/* Sticky Header */}
-      <Header className="sticky top-0 z-50 w-full bg-white border-b border-slate-100 px-4 md:px-10 lg:px-20 xl:px-40 h-auto py-3 leading-none shadow-sm">
-        <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4 mt-3">
+      <Header className="sticky top-0 z-50 px-0 w-full bg-white border-b border-slate-100 h-16 flex items-center shadow-sm">
+        <div className="max-w-[1400px] w-full mx-auto flex items-center justify-between gap-4">
 
           {/* Left: Logo & Mobile Menu Toggle */}
           <div className="flex items-center gap-2">
-            <Button
+            {/* <Button
               type="text"
               icon={<MenuOutlined className="text-xl" />}
-              className="lg:hidden p-0 w-10 h-10"
+              className="hidden md:inline-flex p-0 w-10 h-10"
               onClick={() => setIsMobileMenuOpen(true)}
-            />
-            <Link to="/" className="flex items-center gap-2 text-primary hover:text-primary-dark transition-colors">
+            /> */}
+            <Link to="/" className="flex items-center gap-2 text-primary hover:text-primary-dark transition-colors select-none">
               <div className="w-8 h-8">
-                <svg className="w-full h-full" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M44 4H30.6666V17.3334H17.3334V30.6666H4V44H44V4Z" fill="currentColor"></path>
-                </svg>
+                {/* <svg className="w-full h-full" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M44 4H30.6666V17.3334H17.3334V30.6666H4V44H44V4Z" fill="#fb923c"></path>
+                </svg> */}
+                <img src="/public/favicon.svg" alt="" />
               </div>
-              <h2 className="text-xl font-bold tracking-tight m-0 text-slate-900 hidden xs:block">OpenMarket</h2>
+              <h2 className="text-xl font-bold tracking-tight m-0 text-slate-900 hidden lg:block">OpenMarket</h2>
             </Link>
           </div>
 

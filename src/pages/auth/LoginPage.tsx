@@ -117,14 +117,21 @@ const LoginPage = () => {
                 className="rounded-lg h-12"
               />
             </Form.Item>
-
+            <div className="flex justify-between mb-2">
+              <label className="font-medium text-slate-700">Mật khẩu</label>
+              <Link to="/forgot-password" className="text-primary font-medium" tabIndex={-1}>
+                Quên mật khẩu?
+              </Link>
+            </div>
             <Form.Item
-              label={
-                <div className="flex justify-between w-full">
-                  <span className="font-medium text-slate-700">Mật khẩu</span>
-                  <Link to="/forgot-password" className="text-primary font-medium hover:text-primary-dark">Quên mật khẩu?</Link>
-                </div>
-              }
+              // label={
+              //   <div className="flex w-full justify-between">
+              //     <span className="font-medium text-slate-700">Mật khẩu</span>
+              //     <span>
+              //       <Link to="/forgot-password" className="text-primary font-medium hover:text-primary-dark">Quên mật khẩu?</Link>
+              //     </span>
+              //   </div>
+              // }
               name="password"
               rules={[{ required: true, message: 'Vui lòng nhập mật khẩu!' }]}
             >

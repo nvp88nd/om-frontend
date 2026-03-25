@@ -1,6 +1,7 @@
 import { useAuth } from '@/contexts/AuthContext';
 import {
   AppstoreOutlined,
+  ArrowLeftOutlined,
   BellOutlined,
   DashboardOutlined,
   FileTextOutlined,
@@ -11,7 +12,6 @@ import {
   SettingOutlined,
   ShopOutlined,
   ShoppingOutlined,
-  TransactionOutlined,
   UserOutlined
 } from '@ant-design/icons';
 import { Avatar, Badge, Button, Dropdown, Layout, Menu, Space, Typography, message, type MenuProps } from 'antd';
@@ -58,11 +58,11 @@ const AdminLayout = () => {
       icon: <SafetyCertificateOutlined />,
       label: <Link to="/admin/complaints">Xử lý khiếu nại</Link>,
     },
-    {
-      key: '/admin/finance',
-      icon: <TransactionOutlined />,
-      label: <Link to="/admin/finance">Tài chính & Đối soát</Link>,
-    },
+    // {
+    //   key: '/admin/finance',
+    //   icon: <TransactionOutlined />,
+    //   label: <Link to="/admin/finance">Tài chính & Đối soát</Link>,
+    // },
     {
       key: '/admin/content',
       icon: <FileTextOutlined />,
@@ -84,6 +84,11 @@ const AdminLayout = () => {
       key: 'profile',
       label: 'Hồ sơ cá nhân',
       icon: <UserOutlined />,
+    },
+    {
+      key: 'back-home',
+      label: <Link to="/">Quay lại OpenMarket</Link>,
+      icon: <ArrowLeftOutlined />,
     },
     {
       type: 'divider',
@@ -109,7 +114,7 @@ const AdminLayout = () => {
         collapsed={collapsed}
         width={260}
         theme="dark"
-        className="fixed left-0 top-0 bottom-0 z-50 shadow-xl overflow-auto"
+        className="min-h-screen fixed left-0 top-0 bottom-0 z-50 shadow-xl overflow-auto"
       >
         <div className="p-6 flex items-center gap-3">
           <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center flex-shrink-0">

@@ -1,6 +1,5 @@
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  BellOutlined,
   EnvironmentOutlined,
   HistoryOutlined,
   LockOutlined,
@@ -57,11 +56,11 @@ const UserLayout = () => {
       icon: <HistoryOutlined />,
       label: <Link to="/user/orders" onClick={() => setIsMobileSidebarOpen(false)}>Lịch sử đơn hàng</Link>,
     },
-    {
-      key: '/user/notifications',
-      icon: <BellOutlined />,
-      label: <Link to="/user/notifications" onClick={() => setIsMobileSidebarOpen(false)}>Thông báo</Link>,
-    },
+    // {
+    //   key: '/user/notifications',
+    //   icon: <BellOutlined />,
+    //   label: <Link to="/user/notifications" onClick={() => setIsMobileSidebarOpen(false)}>Thông báo</Link>,
+    // },
     // {
     //   key: '/user/wishlist',
     //   icon: <HeartOutlined />,
@@ -70,11 +69,11 @@ const UserLayout = () => {
   ];
 
   return (
-    <div className="container mx-auto py-4 sm:py-8 px-2 sm:px-6 lg:px-8">
+    <div className="container mx-auto">
       <Layout className="bg-transparent lg:flex-row flex-col gap-4 sm:gap-8" hasSider>
 
         {/* Mobile Sidebar Toggle */}
-        <div className="lg:hidden mb-2">
+        <div className="hidden mb-2">
           <Button
             icon={<MenuUnfoldOutlined />}
             onClick={() => setIsMobileSidebarOpen(true)}
