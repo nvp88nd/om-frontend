@@ -1,21 +1,21 @@
-import { Layout, Menu, Typography, Avatar, Button, Dropdown, Space, message } from 'antd';
-import { 
-  DashboardOutlined, 
-  ShoppingOutlined, 
-  UnorderedListOutlined, 
-  UserOutlined, 
-  ShopOutlined,
-  LogoutOutlined,
-  BellOutlined,
+import { useAuth } from '@/contexts/AuthContext';
+import {
   ArrowLeftOutlined,
+  BarChartOutlined,
+  BellOutlined,
+  DashboardOutlined,
+  DollarCircleOutlined,
+  LogoutOutlined,
   MenuUnfoldOutlined,
   SettingOutlined,
-  DollarCircleOutlined,
-  BarChartOutlined
+  ShopOutlined,
+  ShoppingOutlined,
+  UnorderedListOutlined,
+  UserOutlined
 } from '@ant-design/icons';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '@/contexts/AuthContext';
+import { Avatar, Button, Dropdown, Layout, Menu, Space, Typography, message, type MenuProps } from 'antd';
 import { useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 const { Header, Sider, Content } = Layout;
 const { Title, Text } = Typography;
@@ -74,7 +74,7 @@ const SellerLayout = () => {
     },
   ];
 
-  const userMenuItems = [
+  const userMenuItems: MenuProps['items'] = [
     {
       key: 'back-home',
       label: <Link to="/">Quay lại OpenMarket</Link>,
@@ -99,9 +99,9 @@ const SellerLayout = () => {
   return (
     <Layout className="min-h-screen bg-slate-50">
       {/* Sider */}
-      <Sider 
-        trigger={null} 
-        collapsible 
+      <Sider
+        trigger={null}
+        collapsible
         collapsed={collapsed}
         width={260}
         theme="light"
@@ -126,10 +126,10 @@ const SellerLayout = () => {
       </Sider>
 
       {/* Main Layout */}
-      <Layout 
-        style={{ 
-          marginLeft: collapsed ? 80 : 260, 
-          transition: 'margin-left 0.2s' 
+      <Layout
+        style={{
+          // marginLeft: collapsed ? 80 : 260, 
+          transition: 'margin-left 0.2s'
         }}
       >
         {/* Top Header */}
