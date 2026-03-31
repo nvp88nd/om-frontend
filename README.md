@@ -18,10 +18,6 @@ Dưới đây là các phần quan trọng đã được code trong thư mục `
 - **Context:** `AuthContext.tsx` quản lý trạng thái đăng nhập toàn cục.
 - **Services:** `authApi.ts` xử lý các tác vụ xác thực với backend.
 
-## Build
-```bash
-npm run build
-```
 ### 2. 🏠 Giao diện chính & Người dùng
 - **Layouts:** `MainLayout`, `UserLayout`, `AdminLayout`, `SellerLayout`.
 - **User Pages:** Profile, Address, Order History, Change Password, Wallet, Wishlist, Chat.
@@ -39,10 +35,3 @@ npm run build
 ### 6. 🏗️ Core & Utils
 - **Interfaces:** Hệ thống TypeScript interfaces đầy đủ cho toàn bộ model (user, shop, product, order, chat, etc.).
 - **Services/Core:** Cấu hình Axios chung (`api.ts`) và config tập trung.
-
-## ⚙️ Cài đặt & Chạy
-- **Node.js**: 20+
-- **Cài đặt**: `npm install`
-- **Chạy dev**: `npm run dev`
-- **Biến môi trường**: Tạo `.env` từ `.env.example`.
-- **API URL**: `VITE_API_BASE_URL` trong file `.env`.

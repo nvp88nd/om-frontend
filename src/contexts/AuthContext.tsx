@@ -53,7 +53,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       localStorage.setItem('access_token', response.accessToken);
       // Optional: Store refresh token
       localStorage.setItem('refresh_token', response.refreshToken);
-      setUser(response.user);
+      // setUser(response.user);
+      refreshUser();
     } catch (error) {
       throw error;
     }

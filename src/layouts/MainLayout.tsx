@@ -37,19 +37,16 @@ const MainLayout = () => {
       label: <Link to="/user/profile">Thông tin cá nhân</Link>,
       icon: <UserOutlined />,
     },
-    // ...(user?.role?.code === 'ADMIN' ? [{
-    {
+    ...(user?.role?.code === 'ADMIN' ? [{
       key: 'admin-panel',
       label: <Link to="/admin/dashboard">Quản trị hệ thống</Link>,
       icon: <SafetyCertificateOutlined />,
-      // }] : []),
-    },
-    {
+    }] : []),
+    ...(user?.role?.code === 'SHOP' ? [{
       key: 'seller-panel',
       label: <Link to="/seller-center/dashboard">Quản lý gian hàng</Link>,
       icon: <SafetyCertificateOutlined />,
-      // }] : []),
-    },
+    }] : []),
     {
       key: 'address',
       label: <Link to="/user/address">Địa chỉ của tôi</Link>,

@@ -14,6 +14,11 @@ export interface RefreshTokenPayload {
   refreshToken: string;
 }
 
+export interface VerifyOtpPayload {
+  email: string;
+  otp: string;
+}
+
 export interface AuthResponse {
   message: string;
   user: {

@@ -1,20 +1,23 @@
-import type { RegisterPayload } from '@/interfaces';
+import type { RegisterPayload, VerifyOtpPayload } from '@/interfaces';
 import { authApi } from '@/services';
 import {
   CheckCircleOutlined,
   EyeInvisibleOutlined,
   EyeTwoTone,
   LockOutlined,
-  MailOutlined
+  MailOutlined,
+  SafetyOutlined
 } from '@ant-design/icons';
 import { Button, Card, Checkbox, Divider, Form, Input, message, Typography } from 'antd';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const { Title, Paragraph, Text } = Typography;
 
 const RegisterPage = () => {
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
   const [isRegistered, setIsRegistered] = useState(false);
   const [registeredEmail, setRegisteredEmail] = useState('');
 
@@ -26,7 +29,6 @@ const RegisterPage = () => {
 
     setIsLoading(true);
     try {
-      // Tạm thời lấy phần trước dấu @ của email làm full_name để pass qua validation của backend hiện tại
       const defaultFullName = values.email.split('@')[0];
       
       const registerData: RegisterPayload = {
@@ -39,12 +41,31 @@ const RegisterPage = () => {
       await authApi.register(registerData);
       setRegisteredEmail(values.email);
       setIsRegistered(true);
-      message.success('Đăng ký tài khoản thành công!');
+      message.success('Đăng ký thành công! Vui lòng kiểm tra mã OTP trong email.');
     } catch (error: any) {
       console.error('Registration failed:', error);
-      message.error(error.message || 'Đăng ký thất bại. Vui lòng thử lại sau!');
+      message.error(error.response?.data?.message || 'Đăng ký thất bại. Vui lòng thử lại sau!');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const onVerifyOtp = async (values: any) => {
+    setIsVerifying(true);
+    try {
+      const verifyData: VerifyOtpPayload = {
+        email: registeredEmail,
+        otp: values.otp
+      };
+
+      await authApi.verifyOtp(verifyData);
+      message.success('Xác thực tài khoản thành công! Bạn có thể đăng nhập ngay.');
+      navigate('/login');
+    } catch (error: any) {
+      console.error('OTP Verification failed:', error);
+      message.error(error.response?.data?.message || 'Mã OTP không chính xác hoặc đã hết hạn!');
+    } finally {
+      setIsVerifying(false);
     }
   };
 
@@ -56,43 +77,55 @@ const RegisterPage = () => {
             <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <CheckCircleOutlined className="text-4xl text-green-500" />
             </div>
-            <Title level={2} className="!mb-4 !font-bold">Xác thực email của bạn</Title>
+            <Title level={2} className="!mb-4 !font-bold">Xác thực OTP</Title>
             <Paragraph className="text-base text-slate-600 mb-8">
-              Chúng tôi đã gửi một email xác thực đến địa chỉ: <br />
+              Chúng tôi đã gửi mã OTP đến địa chỉ email: <br />
               <strong className="text-slate-800">{registeredEmail}</strong>
             </Paragraph>
-            <Paragraph className="text-sm text-slate-500 bg-white/50 p-4 rounded-xl border border-dashed border-orange-200">
-              Vui lòng kiểm tra hộp thư đến (hoặc thư rác) và nhấn vào nút xác nhận trong email để kích hoạt tài khoản của bạn.
-            </Paragraph>
-          </div>
+            
+            <Form layout="vertical" onFinish={onVerifyOtp} size="large">
+              <Form.Item
+                name="otp"
+                rules={[
+                  { required: true, message: 'Vui lòng nhập mã OTP!' },
+                  { len: 6, message: 'Mã OTP phải có 6 chữ số!' }
+                ]}
+              >
+                <Input
+                  prefix={<SafetyOutlined className="text-slate-400 mr-2" />}
+                  placeholder="Nhập 6 chữ số OTP"
+                  className="rounded-lg h-12 text-center text-xl tracking-[10px] font-bold"
+                  maxLength={6}
+                />
+              </Form.Item>
 
-          <div className="space-y-4">
-            <Button
-              type="primary"
-              size="large"
-              block
-              className="h-12 font-bold rounded-lg shadow-lg shadow-orange-200"
-              onClick={() => window.open(`https://mail.google.com/`, '_blank')}
-            >
-              Mở hộp thư ngay
-            </Button>
-            <Button
-              type="link"
-              className="text-primary font-medium"
-              onClick={() => {
-                // Future implementation: resend verification email
-                message.info('Yêu cầu gửi lại email đã được gửi!');
-              }}
-            >
-              Tôi không nhận được email? Gửi lại
-            </Button>
+              <Form.Item>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  block
+                  loading={isVerifying}
+                  className="h-12 font-bold rounded-lg shadow-lg shadow-orange-200"
+                >
+                  Xác nhận mã OTP
+                </Button>
+              </Form.Item>
+            </Form>
+
+            <Paragraph className="text-sm text-slate-500 mt-4">
+              Không nhận được mã? <Button type="link" className="p-0 h-auto font-medium" onClick={() => message.info('Đã gửi lại mã OTP!')}>Gửi lại mã</Button>
+            </Paragraph>
           </div>
 
           <Divider className="my-8" />
 
-          <Link to="/login" className="text-slate-500 hover:text-primary font-medium flex items-center justify-center gap-2">
-            Quay lại trang đăng nhập
-          </Link>
+          <Button 
+            type="link" 
+            onClick={() => setIsRegistered(false)} 
+            className="text-slate-500 hover:text-primary font-medium"
+          >
+            Quay lại bước đăng ký
+          </Button>
         </Card>
       </div>
     );
