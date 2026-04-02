@@ -1,8 +1,8 @@
 export enum ProductStatus {
-  PENDING = 'PENDING',
-  APPROVED = 'APPROVED',
-  REJECTED = 'REJECTED',
-  HIDDEN = 'HIDDEN',
+  DRAFT = 0,
+  PENDING = 1,
+  APPROVED = 2,
+  REJECTED = 3,
 }
 
 export interface ProductVariant {
@@ -21,17 +21,25 @@ export interface ProductImage {
 
 export interface Product {
   id: string;
-  shop_id: string;
-  category_id: string;
+  shop_id?: string;
+  category_id?: string;
   name: string;
   slug: string;
   description?: string;
   base_price: number;
-  status: ProductStatus;
+  status: ProductStatus | number | string;
   variants: ProductVariant[];
   images: ProductImage[];
-  createdAt: string;
-  updatedAt: string;
+  category?: Category;
+  shop?: {
+    id: string;
+    name: string;
+    slug?: string;
+  };
+  createdAt?: string;
+  updatedAt?: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface CreateProductPayload {
@@ -51,19 +59,13 @@ export interface ProductFilter {
   category_id?: string;
   minPrice?: number;
   maxPrice?: number;
-  status?: ProductStatus;
+  status?: ProductStatus | number;
 }
 
 export interface Category {
   id: string;
-  parent_id?: string;
   name: string;
   slug: string;
-  description?: string;
-  level: number;
-  icon_url?: string;
-  is_active: boolean;
-  children?: Category[];
 }
 
 export interface Attribute {

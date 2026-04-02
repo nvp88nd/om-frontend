@@ -1,33 +1,23 @@
 export enum PromotionType {
-  PERCENTAGE = 'PERCENTAGE',
-  FIXED_AMOUNT = 'FIXED_AMOUNT',
+  PRODUCT = 1,
+  SHOP = 2,
+  SYSTEM = 3,
 }
 
 export interface Promotion {
   id: string;
-  code: string;
-  description?: string;
-  discount_type: PromotionType;
+  name: string;
+  type: PromotionType | number;
   discount_value: number;
-  min_order_amount?: number;
-  max_discount_amount?: number;
-  start_date: string;
-  end_date: string;
-  usage_limit?: number;
-  usage_count: number;
-  is_active: boolean;
-  createdAt: string;
-  updatedAt: string;
+  start_at: string;
+  end_at: string;
 }
 
 export interface CreatePromotionPayload {
-  code: string;
-  description?: string;
-  discount_type: PromotionType;
+  name: string;
+  type: PromotionType | number;
   discount_value: number;
-  min_order_amount?: number;
-  max_discount_amount?: number;
-  start_date: string;
-  end_date: string;
-  usage_limit?: number;
+  start_at: string;
+  end_at: string;
+  product_ids?: string[];
 }

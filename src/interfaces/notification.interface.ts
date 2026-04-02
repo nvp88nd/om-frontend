@@ -1,9 +1,8 @@
 export enum NotificationType {
-  SYSTEM = 'SYSTEM',
-  ORDER = 'ORDER',
-  PROMOTION = 'PROMOTION',
-  SHOP = 'SHOP',
-  CHAT = 'CHAT',
+  ORDER = 1,
+  PROMOTION = 2,
+  SYSTEM = 3,
+  CHAT = 4,
 }
 
 export interface Notification {
@@ -11,11 +10,11 @@ export interface Notification {
   user_id: string;
   title: string;
   content: string;
-  type: NotificationType;
-  is_read: boolean;
+  type: NotificationType | number;
+  is_read: boolean | number;
   reference_id?: string;
-  reference_type?: string;
-  createdAt: string;
+  createdAt?: string;
+  created_at?: string;
 }
 
 export interface NotificationFilter {

@@ -1,62 +1,103 @@
-import { Table, Button, Space, Input, Tag, Card, Typography, Avatar, Badge, Dropdown, message } from 'antd';
-import { 
-  SearchOutlined, 
-  MoreOutlined, 
-  LockOutlined, 
-  UnlockOutlined, 
-  UserOutlined,
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  Input,
+  Select,
+  Space,
+  Table,
+  Tag,
+  Typography,
+  message,
+} from 'antd';
+import {
   FilterOutlined,
-  ExportOutlined
+  LockOutlined,
+  ReloadOutlined,
+  SearchOutlined,
+  ShopOutlined,
+  UnlockOutlined,
+  UserOutlined,
 } from '@ant-design/icons';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { adminApi } from '@/services';
+import type { AdminUser } from '@/interfaces/admin.interface';
 
 const { Title, Text } = Typography;
 
+const ROLE_COLORS: Record<string, string> = {
+  ADMIN: 'volcano',
+  SHOP_OWNER: 'purple',
+  USER: 'blue',
+};
+
 const UserManagementPage = () => {
-  // Mock data cho danh sách người dùng
-  const mockUsers = [
-    {
-      id: '1',
-      fullName: 'Nguyễn Văn A',
-      email: 'vana@gmail.com',
-      phone: '0901234567',
-      role: 'BUYER',
-      status: 'ACTIVE',
-      createdAt: '2024-01-15',
-    },
-    {
-      id: '2',
-      fullName: 'Trần Thị B',
-      email: 'thib@gmail.com',
-      phone: '0902345678',
-      role: 'SELLER',
-      status: 'ACTIVE',
-      createdAt: '2024-02-10',
-    },
-    {
-      id: '3',
-      fullName: 'Lê Văn C',
-      email: 'vanc@gmail.com',
-      phone: '0903456789',
-      role: 'BUYER',
-      status: 'LOCKED',
-      createdAt: '2024-02-20',
-    },
-    {
-      id: '4',
-      fullName: 'Phạm Minh D',
-      email: 'minhd@gmail.com',
-      phone: '0904567890',
-      role: 'ADMIN',
-      status: 'ACTIVE',
-      createdAt: '2023-12-01',
-    },
-  ];
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<number | undefined>(undefined);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+
+  const fetchUsers = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const response = await adminApi.getUsers({
+        page,
+        limit: 10,
+        search: search.trim() || undefined,
+        status: statusFilter,
+      });
+      setUsers(response.items ?? []);
+      setTotal(response.total ?? 0);
+    } catch (error: any) {
+      message.error(error.message || 'Unable to fetch users');
+      setUsers([]);
+      setTotal(0);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [page, search, statusFilter]);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
+  const handleToggleUser = async (user: AdminUser) => {
+    const nextStatus = Number(user.status) === 1 ? 2 : 1;
+
+    try {
+      await adminApi.updateUserStatus(
+        user.id,
+        nextStatus,
+        nextStatus === 1 ? undefined : 'Locked by admin from user management page',
+      );
+      message.success(nextStatus === 1 ? 'User unlocked successfully' : 'User locked successfully');
+      await fetchUsers();
+    } catch (error: any) {
+      message.error(error.message || 'Failed to update user status');
+    }
+  };
+
+  const rows = useMemo(
+    () =>
+      users.map((user) => ({
+        key: user.id,
+        ...user,
+        roleCode: user.role?.code || 'USER',
+        fullName: user.full_name || 'Not set',
+        phone: user.phone || '-',
+        firstShop: user.shops?.[0],
+      })),
+    [users],
+  );
 
   const columns = [
     {
-      title: 'Người dùng',
+      title: 'User',
       key: 'user',
-      render: (_: any, record: any) => (
+      render: (_: unknown, record: any) => (
         <Space>
           <Avatar icon={<UserOutlined />} className="bg-primary" />
           <div className="flex flex-col">
@@ -67,96 +108,108 @@ const UserManagementPage = () => {
       ),
     },
     {
-      title: 'Số điện thoại',
+      title: 'Phone',
       dataIndex: 'phone',
       key: 'phone',
     },
     {
-      title: 'Vai trò',
-      dataIndex: 'role',
-      key: 'role',
-      render: (role: string) => {
-        const roleColors: any = { BUYER: 'blue', SELLER: 'purple', ADMIN: 'volcano' };
-        return <Tag color={roleColors[role]}>{role}</Tag>;
-      },
+      title: 'Role',
+      dataIndex: 'roleCode',
+      key: 'roleCode',
+      render: (roleCode: string) => <Tag color={ROLE_COLORS[roleCode] || 'default'}>{roleCode}</Tag>,
     },
     {
-      title: 'Trạng thái',
-      dataIndex: 'status',
-      key: 'status',
-      render: (status: string) => (
-        <Badge status={status === 'ACTIVE' ? 'success' : 'error'} text={status === 'ACTIVE' ? 'Đang hoạt động' : 'Đã khóa'} />
+      title: 'Shop',
+      key: 'shop',
+      render: (_: unknown, record: any) => (
+        <Space>
+          <ShopOutlined className="text-primary" />
+          <Text>{record.firstShop?.name || '-'}</Text>
+        </Space>
       ),
     },
     {
-      title: 'Ngày tham gia',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      render: (status: number) => (
+        <Badge status={Number(status) === 1 ? 'success' : 'error'} text={Number(status) === 1 ? 'Active' : 'Locked'} />
+      ),
     },
     {
-      title: 'Thao tác',
+      title: 'Joined',
+      dataIndex: 'created_at',
+      key: 'created_at',
+      render: (value: string | undefined) => (value ? new Date(value).toLocaleDateString('vi-VN') : '-'),
+    },
+    {
+      title: 'Actions',
       key: 'action',
-      render: (_: any, record: any) => (
-        <Space size="middle">
-          <Button type="link" size="small">Chi tiết</Button>
-          <Dropdown
-            menu={{
-              items: [
-                {
-                  key: 'lock',
-                  label: record.status === 'ACTIVE' ? 'Khóa tài khoản' : 'Mở khóa tài khoản',
-                  icon: record.status === 'ACTIVE' ? <LockOutlined /> : <UnlockOutlined />,
-                  danger: record.status === 'ACTIVE',
-                  onClick: () => message.info('Đã cập nhật trạng thái người dùng')
-                },
-                {
-                  key: 'role',
-                  label: 'Thay đổi vai trò',
-                  icon: <UserOutlined />,
-                },
-              ],
-            }}
-          >
-            <Button type="text" icon={<MoreOutlined />} />
-          </Dropdown>
-        </Space>
+      render: (_: unknown, record: any) => (
+        <Button
+          size="small"
+          icon={Number(record.status) === 1 ? <LockOutlined /> : <UnlockOutlined />}
+          danger={Number(record.status) === 1}
+          onClick={() => handleToggleUser(record)}
+        >
+          {Number(record.status) === 1 ? 'Lock' : 'Unlock'}
+        </Button>
       ),
     },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-end">
+      <div className="flex justify-between items-end gap-3">
         <div>
-          <Title level={2} className="!m-0 font-black">Quản lý người dùng</Title>
-          <Text type="secondary">Xem danh sách và quản lý tài khoản trên toàn hệ thống</Text>
+          <Title level={2} className="!m-0 font-black">User Management</Title>
+          <Text type="secondary">Manage all system users via admin API</Text>
         </div>
-        <Button icon={<ExportOutlined />} className="rounded-xl font-bold">Xuất dữ liệu</Button>
+        <Button icon={<ReloadOutlined />} onClick={fetchUsers} className="rounded-xl" />
       </div>
 
       <Card className="rounded-2xl border-none shadow-sm">
         <div className="flex flex-col md:flex-row gap-4 mb-6">
           <Input
-            placeholder="Tìm theo tên, email, số điện thoại..."
+            placeholder="Search by name, email, phone..."
             prefix={<SearchOutlined className="text-slate-400" />}
             className="max-w-md h-10 rounded-xl"
             allowClear
+            value={search}
+            onChange={(event) => {
+              setPage(1);
+              setSearch(event.target.value);
+            }}
           />
-          <Button icon={<FilterOutlined />} className="h-10 rounded-xl">Bộ lọc nâng cao</Button>
-          <div className="flex-1"></div>
-          <Space>
-            <Button type="link" className="font-bold">Tất cả (4.2k)</Button>
-            <Button type="link" className="text-slate-500">Người mua (3.8k)</Button>
-            <Button type="link" className="text-slate-500">Người bán (350)</Button>
-            <Button type="link" className="text-slate-500">Quản trị (15)</Button>
-          </Space>
+          <Select
+            allowClear
+            placeholder="Filter status"
+            className="w-44"
+            value={statusFilter}
+            onChange={(value) => {
+              setPage(1);
+              setStatusFilter(value);
+            }}
+            options={[
+              { label: 'Active', value: 1 },
+              { label: 'Locked', value: 2 },
+            ]}
+            suffixIcon={<FilterOutlined />}
+          />
         </div>
 
         <Table
-          columns={columns}
-          dataSource={mockUsers}
+          columns={columns as any}
+          dataSource={rows}
           rowKey="id"
-          pagination={{ pageSize: 10, total: 4200 }}
+          loading={isLoading}
+          pagination={{
+            current: page,
+            total,
+            pageSize: 10,
+            onChange: (nextPage) => setPage(nextPage),
+          }}
+          locale={{ emptyText: 'No users found' }}
         />
       </Card>
     </div>

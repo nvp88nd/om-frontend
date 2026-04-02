@@ -37,3 +37,20 @@ export interface CreateAddressPayload {
   detail_address: string;
   is_default?: number;
 }
+
+export interface UserWalletTransaction {
+  id: string;
+  type: 'IN' | 'OUT';
+  amount: number;
+  reference_id: string;
+  created_at: string;
+}
+
+export interface UserWallet {
+  balance: number;
+  page: number;
+  limit: number;
+  total: number;
+  total_pages: number;
+  transactions: UserWalletTransaction[];
+}

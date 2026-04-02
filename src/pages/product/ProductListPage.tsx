@@ -31,24 +31,12 @@ const ProductListPage = () => {
         category_id: categoryId,
       };
       const data = await productApi.getProducts(filter);
-      // Giả lập dữ liệu vì API có thể chưa có thật hoặc rỗng
-      if (data && data.length > 0) {
-        setProducts(data);
-        setTotal(100); // Giả lập tổng số
-      } else {
-        // Mock data để demo giao diện
-        const mockProducts: any[] = Array.from({ length: 8 }).map((_, i) => ({
-          id: `prod-${i}`,
-          name: `Sản phẩm mẫu OpenMarket ${i + 1} - Chất lượng cao cấp, giao hàng nhanh`,
-          base_price: 150000 + i * 50000,
-          images: [{ image_url: 'https://picsum.photos/400/400?random=' + i, is_main: true }],
-          rating: 4.5,
-        }));
-        setProducts(mockProducts);
-        setTotal(40);
-      }
+      setProducts(data.items ?? []);
+      setTotal(data.total ?? 0);
     } catch (error) {
       console.error('Failed to fetch products');
+      setProducts([]);
+      setTotal(0);
     } finally {
       setIsLoading(false);
     }

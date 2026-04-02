@@ -44,3 +44,35 @@ export interface CreateOrderPayload {
   payment_method: PaymentMethod;
   shipping_address_id: string;
 }
+
+export interface ShopOrderItem {
+  id: string;
+  quantity: number;
+  price: number;
+  subtotal: number;
+  variant?: {
+    id: string;
+    sku?: string;
+    product?: {
+      id: string;
+      name: string;
+    };
+  };
+}
+
+export interface ShopOrder {
+  id: string;
+  subtotal: number;
+  status: number | string;
+  order: {
+    id: string;
+    payment_method: string;
+    created_at: string;
+    user?: {
+      id: string;
+      full_name?: string;
+      email?: string;
+    };
+  };
+  items: ShopOrderItem[];
+}

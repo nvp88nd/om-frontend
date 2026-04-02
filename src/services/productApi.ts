@@ -7,11 +7,28 @@ import type {
   Category,
   Attribute
 } from '@/interfaces/product.interface';
+import type { PaginatedResult } from '@/interfaces/api.interface';
+
+const mapProductFilter = (filter?: ProductFilter) => {
+  if (!filter) return undefined;
+
+  return {
+    page: filter.page,
+    limit: filter.limit,
+    search: filter.search,
+    category_id: filter.category_id,
+    min_price: filter.minPrice,
+    max_price: filter.maxPrice,
+    status: filter.status,
+  };
+};
 
 export const productApi = {
   // Products
-  getProducts: (filter?: ProductFilter) => api.get<Product[]>('/products', filter),
-  getMyShopProducts: (filter?: ProductFilter) => api.get<Product[]>('/products/my-shop', filter),
+  getProducts: (filter?: ProductFilter) =>
+    api.get<PaginatedResult<Product>>('/products', mapProductFilter(filter)),
+  getMyShopProducts: (filter?: ProductFilter) =>
+    api.get<PaginatedResult<Product>>('/products/my-shop', mapProductFilter(filter)),
   getProductById: (id: string) => api.get<Product>(`/products/${id}`),
   createProduct: (data: CreateProductPayload) => api.post<Product>('/products', data),
   updateProduct: (id: string, data: Partial<CreateProductPayload>) => api.patch<Product>(`/products/${id}`, data),

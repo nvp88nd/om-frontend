@@ -1,92 +1,133 @@
-import { List, Typography, Avatar, Card, Badge, Button, Tabs, Space } from 'antd';
-import { 
-  BellOutlined, 
-  ShoppingCartOutlined, 
-  DollarCircleOutlined, 
-  TagOutlined, 
+import {
+  Badge,
+  Button,
+  Card,
+  List,
+  Tabs,
+  Typography,
+  message,
+} from 'antd';
+import {
+  BellOutlined,
   InfoCircleOutlined,
-  CheckCircleOutlined
+  ShoppingCartOutlined,
+  TagOutlined,
 } from '@ant-design/icons';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { notificationApi } from '@/services';
+import type { Notification } from '@/interfaces/notification.interface';
 
 const { Title, Text } = Typography;
 
 const NotificationPage = () => {
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState('all');
+
+  const fetchNotifications = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const data = await notificationApi.getNotifications({ page: 1, limit: 100 });
+      setNotifications(data.items ?? []);
+    } catch (error: any) {
+      message.error(error.message || 'Kh�ng th? t?i danh s�ch th�ng b�o');
+      setNotifications([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchNotifications();
+  }, [fetchNotifications]);
+
   const tabs = [
-    { key: 'all', label: 'Tất cả' },
-    { key: 'order', label: 'Đơn hàng' },
-    { key: 'promo', label: 'Khuyến mãi' },
-    { key: 'system', label: 'Hệ thống' },
+    { key: 'all', label: 'T?t c?' },
+    { key: '1', label: '�on h�ng' },
+    { key: '2', label: 'Khuy?n m�i' },
+    { key: '3', label: 'H? th?ng' },
+    { key: '4', label: 'Chat' },
   ];
 
-  const mockNotifications = [
-    {
-      id: '1',
-      title: 'Đơn hàng #ORD-9921 đã giao thành công',
-      desc: 'Sản phẩm "iPhone 15 Pro Max" đã được giao tới bạn. Vui lòng đánh giá sản phẩm để nhận được xu!',
-      time: '10 phút trước',
-      type: 'order',
-      isRead: false,
-    },
-    {
-      id: '2',
-      title: 'Voucher 50k dành riêng cho bạn',
-      desc: 'Nhập mã OPEM50 để được giảm trực tiếp 50k cho đơn hàng từ 500k. Hạn dùng đến hết hôm nay!',
-      time: '1 giờ trước',
-      type: 'promo',
-      isRead: true,
-    },
-    {
-      id: '3',
-      title: 'Bảo trì hệ thống định kỳ',
-      desc: 'Hệ thống sẽ bảo trì từ 00:00 đến 02:00 ngày 25/03/2026. Một số tính năng có thể bị gián đoạn.',
-      time: '5 giờ trước',
-      type: 'system',
-      isRead: true,
-    },
-  ];
+  const getIcon = (type: number) => {
+    if (type === 1) {
+      return <div className="w-10 h-10 bg-blue-100 text-blue-500 rounded-full flex items-center justify-center"><ShoppingCartOutlined /></div>;
+    }
+    if (type === 2) {
+      return <div className="w-10 h-10 bg-orange-100 text-orange-500 rounded-full flex items-center justify-center"><TagOutlined /></div>;
+    }
+    return <div className="w-10 h-10 bg-slate-100 text-slate-500 rounded-full flex items-center justify-center"><InfoCircleOutlined /></div>;
+  };
 
-  const getIcon = (type: string) => {
-    switch (type) {
-      case 'order': return <div className="w-10 h-10 bg-blue-100 text-blue-500 rounded-full flex items-center justify-center"><ShoppingCartOutlined /></div>;
-      case 'promo': return <div className="w-10 h-10 bg-orange-100 text-orange-500 rounded-full flex items-center justify-center"><TagOutlined /></div>;
-      default: return <div className="w-10 h-10 bg-slate-100 text-slate-500 rounded-full flex items-center justify-center"><InfoCircleOutlined /></div>;
+  const filteredNotifications = useMemo(() => {
+    if (activeTab === 'all') return notifications;
+    return notifications.filter((item) => String(item.type) === activeTab);
+  }, [notifications, activeTab]);
+
+  const handleMarkAsRead = async (id: string) => {
+    try {
+      await notificationApi.markAsRead(id);
+      setNotifications((prev) => prev.map((item) => (item.id === id ? { ...item, is_read: true } : item)));
+    } catch (error: any) {
+      message.error(error.message || 'Kh�ng th? d�nh ??u d� ??c');
+    }
+  };
+
+  const handleMarkAllAsRead = async () => {
+    try {
+      await notificationApi.markAllAsRead();
+      setNotifications((prev) => prev.map((item) => ({ ...item, is_read: true })));
+      message.success('�� d�nh ??u t?t c? th�ng b�o l� d� ??c');
+    } catch (error: any) {
+      message.error(error.message || 'Kh�ng th? c?p nh?t th�ng b�o');
     }
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <Title level={3} className="!m-0 font-black flex items-center gap-2"><BellOutlined /> Thông báo của tôi</Title>
-        <Button type="link">Đánh dấu tất cả đã đọc</Button>
+      <div className="flex justify-between items-center gap-3">
+        <Title level={3} className="!m-0 font-black flex items-center gap-2"><BellOutlined /> Th�ng b�o c?a t�i</Title>
+        <Button type="link" onClick={handleMarkAllAsRead}>��nh ??u t?t c? d� ??c</Button>
       </div>
 
       <Card className="rounded-2xl border-none shadow-sm overflow-hidden p-0">
-        <Tabs items={tabs} className="px-6 border-b border-slate-100" />
+        <Tabs activeKey={activeTab} onChange={setActiveTab} items={tabs} className="px-6 border-b border-slate-100" />
         <List
+          loading={isLoading}
           itemLayout="horizontal"
-          dataSource={mockNotifications}
+          dataSource={filteredNotifications}
+          locale={{ emptyText: 'Chua c� th�ng b�o n�o' }}
           className="notification-list"
-          renderItem={(item) => (
-            <List.Item 
-              className={`px-6 cursor-pointer hover:bg-slate-50 transition-colors border-b border-slate-50 last:border-none ${!item.isRead ? 'bg-orange-50/30' : ''}`}
-            >
-              <List.Item.Meta
-                avatar={getIcon(item.type)}
-                title={
-                  <div className="flex justify-between items-start">
-                    <Text strong className={!item.isRead ? 'text-slate-900' : 'text-slate-600'}>{item.title}</Text>
-                    {!item.isRead && <Badge status="processing" color="orange" />}
-                  </div>
-                }
-                description={
-                  <div className="flex flex-col gap-1">
-                    <Text className="text-sm line-clamp-2">{item.desc}</Text>
-                    <Text type="secondary" className="text-xs">{item.time}</Text>
-                  </div>
-                }
-              />
-            </List.Item>
-          )}
+          renderItem={(item) => {
+            const isRead = item.is_read === true || Number(item.is_read) === 1;
+            const created = item.created_at || item.createdAt;
+            return (
+              <List.Item
+                className={`px-6 cursor-pointer hover:bg-slate-50 transition-colors border-b border-slate-50 last:border-none ${!isRead ? 'bg-orange-50/30' : ''}`}
+                onClick={() => {
+                  if (!isRead) {
+                    handleMarkAsRead(item.id);
+                  }
+                }}
+              >
+                <List.Item.Meta
+                  avatar={getIcon(Number(item.type))}
+                  title={
+                    <div className="flex justify-between items-start gap-3">
+                      <Text strong className={!isRead ? 'text-slate-900' : 'text-slate-600'}>{item.title}</Text>
+                      {!isRead && <Badge status="processing" color="orange" />}
+                    </div>
+                  }
+                  description={
+                    <div className="flex flex-col gap-1">
+                      <Text className="text-sm line-clamp-2">{item.content}</Text>
+                      <Text type="secondary" className="text-xs">{created ? new Date(created).toLocaleString('vi-VN') : '-'}</Text>
+                    </div>
+                  }
+                />
+              </List.Item>
+            );
+          }}
         />
       </Card>
     </div>
@@ -94,3 +135,4 @@ const NotificationPage = () => {
 };
 
 export default NotificationPage;
+

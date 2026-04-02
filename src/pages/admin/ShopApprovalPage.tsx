@@ -1,103 +1,144 @@
-import { Table, Button, Space, Tag, Card, Typography, Modal, Descriptions, Badge, message } from 'antd';
-import { 
-  CheckCircleOutlined, 
-  CloseCircleOutlined, 
-  EyeOutlined, 
+import {
+  Badge,
+  Button,
+  Card,
+  Descriptions,
+  Modal,
+  Space,
+  Table,
+  Tag,
+  Typography,
+  message,
+} from 'antd';
+import {
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  EyeOutlined,
+  ReloadOutlined,
   ShopOutlined,
-  FileSearchOutlined
 } from '@ant-design/icons';
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { shopApi } from '@/services';
+import type { Shop } from '@/interfaces/shop.interface';
 
 const { Title, Text } = Typography;
 
-const ShopApprovalPage = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedShop, setSelectedShop] = useState<any>(null);
+const getShopStatusMeta = (status: number) => {
+  if (status === 0) return { text: 'Ch? ph� duy?t', badge: 'processing' as const, color: 'blue' };
+  if (status === 1) return { text: '�ang ho?t d?ng', badge: 'success' as const, color: 'green' };
+  if (status === 2) return { text: 'T? ch?i', badge: 'error' as const, color: 'red' };
+  return { text: '�� kh�a', badge: 'default' as const, color: 'default' };
+};
 
-  const mockPendingShops = [
-    {
-      id: '1',
-      shopName: 'Gia Dụng Thông Minh 247',
-      ownerName: 'Nguyễn Văn A',
-      email: 'vana@gmail.com',
-      phone: '0901234567',
-      category: 'Gia dụng',
-      taxCode: '123456789',
-      address: '123 Đường ABC, Quận 1, TP.HCM',
-      status: 'PENDING',
-      createdAt: '2024-03-22 10:00',
-    },
-    {
-      id: '2',
-      shopName: 'Thời Trang Mix & Match',
-      ownerName: 'Trần Thị B',
-      email: 'thib@gmail.com',
-      phone: '0902345678',
-      category: 'Thời trang',
-      taxCode: '987654321',
-      address: '456 Đường XYZ, Quận 3, TP.HCM',
-      status: 'PENDING',
-      createdAt: '2024-03-22 09:30',
-    },
-  ];
+const ShopApprovalPage = () => {
+  const [shops, setShops] = useState<Shop[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isActionLoading, setIsActionLoading] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
+
+  const fetchShops = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const data = await shopApi.getShops();
+      setShops(data ?? []);
+    } catch (error: any) {
+      message.error(error.message || 'Kh�ng th? t?i danh s�ch shop');
+      setShops([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchShops();
+  }, [fetchShops]);
+
+  const handleUpdateStatus = async (shopId: string, status: number, reason?: string) => {
+    setIsActionLoading(true);
+    try {
+      await shopApi.updateShopStatus(shopId, status, reason);
+      message.success(status === 1 ? '�� ph� duy?t gian h�ng' : '�� t? ch?i gian h�ng');
+      await fetchShops();
+      if (selectedShop?.id === shopId) {
+        setIsModalOpen(false);
+      }
+    } catch (error: any) {
+      message.error(error.message || 'C?p nh?t tr?ng th�i shop th?t b?i');
+    } finally {
+      setIsActionLoading(false);
+    }
+  };
+
+  const pendingShops = useMemo(
+    () => shops.filter((shop) => Number(shop.status) === 0),
+    [shops],
+  );
 
   const columns = [
     {
-      title: 'Tên gian hàng',
-      dataIndex: 'shopName',
-      key: 'shopName',
-      render: (text: string) => <Text strong className="text-primary">{text}</Text>,
+      title: 'T�n gian h�ng',
+      dataIndex: 'name',
+      key: 'name',
+      render: (value: string) => <Text strong className="text-primary">{value}</Text>,
     },
     {
-      title: 'Chủ sở hữu',
-      dataIndex: 'ownerName',
-      key: 'ownerName',
+      title: 'Ch? s? h?u',
+      key: 'owner',
+      render: (_: unknown, record: Shop) => (
+        <div className="flex flex-col">
+          <Text>{record.owner?.full_name || 'Chua c?p nh?t'}</Text>
+          <Text type="secondary" className="text-xs">{record.owner?.email || '-'}</Text>
+        </div>
+      ),
     },
     {
-      title: 'Ngành hàng',
-      dataIndex: 'category',
-      key: 'category',
-      render: (cat: string) => <Tag color="blue">{cat}</Tag>,
-    },
-    {
-      title: 'Ngày gửi yêu cầu',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-    },
-    {
-      title: 'Trạng thái',
+      title: 'Tr?ng th�i',
       dataIndex: 'status',
       key: 'status',
-      render: () => <Badge status="processing" text="Chờ phê duyệt" />,
+      render: (status: number) => {
+        const meta = getShopStatusMeta(Number(status));
+        return <Badge status={meta.badge} text={meta.text} />;
+      },
     },
     {
-      title: 'Thao tác',
+      title: 'Ng�y g?i y�u c?u',
+      key: 'created_at',
+      render: (_: unknown, record: Shop) => {
+        const created = record.created_at || record.createdAt;
+        return created ? new Date(created).toLocaleString('vi-VN') : '-';
+      },
+    },
+    {
+      title: 'Thao t�c',
       key: 'action',
-      render: (_: any, record: any) => (
+      render: (_: unknown, record: Shop) => (
         <Space size="middle">
-          <Button 
-            icon={<EyeOutlined />} 
+          <Button
+            icon={<EyeOutlined />}
             onClick={() => {
               setSelectedShop(record);
               setIsModalOpen(true);
             }}
           >
-            Xem hồ sơ
+            Xem h? so
           </Button>
-          <Button 
-            type="primary" 
-            icon={<CheckCircleOutlined />} 
+          <Button
+            type="primary"
+            icon={<CheckCircleOutlined />}
             className="bg-green-500 hover:bg-green-600 border-none"
-            onClick={() => message.success('Đã phê duyệt gian hàng!')}
+            loading={isActionLoading}
+            onClick={() => handleUpdateStatus(record.id, 1)}
           >
-            Duyệt
+            Duy?t
           </Button>
-          <Button 
-            danger 
+          <Button
+            danger
             icon={<CloseCircleOutlined />}
-            onClick={() => message.error('Đã từ chối yêu cầu!')}
+            loading={isActionLoading}
+            onClick={() => handleUpdateStatus(record.id, 2, 'Kh�ng d?t ti�u ch� ki?m duy?t')}
           >
-            Từ chối
+            T? ch?i
           </Button>
         </Space>
       ),
@@ -106,65 +147,87 @@ const ShopApprovalPage = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <Title level={2} className="!m-0 font-black text-slate-800">Phê duyệt gian hàng</Title>
-        <Text type="secondary">Thẩm định hồ sơ và cấp phép kinh doanh cho các chủ shop mới</Text>
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <Title level={2} className="!m-0 font-black text-slate-800">Ph� duy?t gian h�ng</Title>
+          <Text type="secondary">Th?m ??nh h? so v� c?p quy?n b�n cho shop m?i</Text>
+        </div>
+        <Button icon={<ReloadOutlined />} onClick={fetchShops} className="rounded-xl" />
       </div>
 
       <Card className="rounded-2xl border-none shadow-sm">
         <Table
-          columns={columns}
-          dataSource={mockPendingShops}
+          columns={columns as any}
+          dataSource={pendingShops}
           rowKey="id"
           pagination={{ pageSize: 10 }}
+          loading={isLoading}
+          locale={{ emptyText: 'Kh�ng c� shop n�o ch? duy?t' }}
         />
       </Card>
 
-      {/* Detail Modal */}
       <Modal
-        title={<span className="text-xl font-bold flex items-center gap-2"><FileSearchOutlined /> Chi tiết hồ sơ gian hàng</span>}
+        title={
+          <span className="text-xl font-bold flex items-center gap-2">
+            <ShopOutlined /> Chi ti?t h? so gian h�ng
+          </span>
+        }
         open={isModalOpen}
         onCancel={() => setIsModalOpen(false)}
-        footer={[
-          <Button key="close" onClick={() => setIsModalOpen(false)}>Đóng</Button>,
-          <Button key="reject" danger onClick={() => setIsModalOpen(false)}>Từ chối yêu cầu</Button>,
-          <Button key="approve" type="primary" onClick={() => setIsModalOpen(false)}>Phê duyệt ngay</Button>,
-        ]}
-        width={800}
-        className="rounded-2xl overflow-hidden"
+        footer={
+          selectedShop
+            ? [
+                <Button key="close" onClick={() => setIsModalOpen(false)}>
+                  ��ng
+                </Button>,
+                <Button
+                  key="reject"
+                  danger
+                  loading={isActionLoading}
+                  onClick={() => handleUpdateStatus(selectedShop.id, 2, 'Kh�ng d?t ti�u ch� ki?m duy?t')}
+                >
+                  T? ch?i y�u c?u
+                </Button>,
+                <Button
+                  key="approve"
+                  type="primary"
+                  loading={isActionLoading}
+                  onClick={() => handleUpdateStatus(selectedShop.id, 1)}
+                >
+                  Ph� duy?t ngay
+                </Button>,
+              ]
+            : undefined
+        }
+        width={760}
       >
         {selectedShop && (
-          <div className="py-4 space-y-6">
-            <div className="flex items-center gap-4 bg-slate-50 p-6 rounded-2xl">
-              <div className="w-16 h-16 bg-primary rounded-xl flex items-center justify-center">
-                <ShopOutlined className="text-white text-3xl" />
+          <div className="py-2 space-y-5">
+            <div className="flex items-center gap-4 bg-slate-50 p-5 rounded-2xl">
+              <div className="w-14 h-14 bg-primary rounded-xl flex items-center justify-center">
+                <ShopOutlined className="text-white text-2xl" />
               </div>
               <div>
-                <Title level={3} className="!m-0">{selectedShop.shopName}</Title>
-                <Tag color="blue">{selectedShop.category}</Tag>
+                <Title level={4} className="!m-0">{selectedShop.name}</Title>
+                <Tag color={getShopStatusMeta(Number(selectedShop.status)).color}>
+                  {getShopStatusMeta(Number(selectedShop.status)).text}
+                </Tag>
               </div>
             </div>
 
-            <Descriptions title="Thông tin cơ bản" bordered column={2} className="bg-white">
-              <Descriptions.Item label="Chủ sở hữu">{selectedShop.ownerName}</Descriptions.Item>
-              <Descriptions.Item label="Số điện thoại">{selectedShop.phone}</Descriptions.Item>
-              <Descriptions.Item label="Email" span={2}>{selectedShop.email}</Descriptions.Item>
-              <Descriptions.Item label="Mã số thuế">{selectedShop.taxCode}</Descriptions.Item>
-              <Descriptions.Item label="Ngày đăng ký">{selectedShop.createdAt}</Descriptions.Item>
-              <Descriptions.Item label="Địa chỉ kinh doanh" span={2}>{selectedShop.address}</Descriptions.Item>
+            <Descriptions title="Th�ng tin co b?n" bordered column={2}>
+              <Descriptions.Item label="Ch? s? h?u">{selectedShop.owner?.full_name || '-'}</Descriptions.Item>
+              <Descriptions.Item label="S? di?n tho?i">{selectedShop.owner?.phone || '-'}</Descriptions.Item>
+              <Descriptions.Item label="Email" span={2}>{selectedShop.owner?.email || '-'}</Descriptions.Item>
+              <Descriptions.Item label="�?a ch?" span={2}>{selectedShop.address || '-'}</Descriptions.Item>
+              <Descriptions.Item label="Slug">{selectedShop.slug}</Descriptions.Item>
+              <Descriptions.Item label="Ng�y t?o">
+                {selectedShop.created_at || selectedShop.createdAt
+                  ? new Date(selectedShop.created_at || (selectedShop.createdAt as string)).toLocaleString('vi-VN')
+                  : '-'}
+              </Descriptions.Item>
+              <Descriptions.Item label="M� t?" span={2}>{selectedShop.description || '-'}</Descriptions.Item>
             </Descriptions>
-
-            <div className="space-y-3">
-              <Text strong className="text-lg">Tài liệu đính kèm (CCCD/Giấy phép KD)</Text>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="aspect-video bg-slate-100 rounded-xl flex items-center justify-center border-2 border-dashed border-slate-200">
-                  <Text type="secondary">Mặt trước CCCD</Text>
-                </div>
-                <div className="aspect-video bg-slate-100 rounded-xl flex items-center justify-center border-2 border-dashed border-slate-200">
-                  <Text type="secondary">Mặt sau CCCD</Text>
-                </div>
-              </div>
-            </div>
           </div>
         )}
       </Modal>
@@ -173,3 +236,4 @@ const ShopApprovalPage = () => {
 };
 
 export default ShopApprovalPage;
+

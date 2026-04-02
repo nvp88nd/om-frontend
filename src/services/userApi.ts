@@ -2,6 +2,7 @@ import { api } from './core/api';
 import type {
   UserProfile,
   UserAddress,
+  UserWallet,
   UpdateProfilePayload,
   CreateAddressPayload
 } from '@/interfaces/user.interface';
@@ -17,4 +18,8 @@ export const userApi = {
   updateAddress: (id: string, data: Partial<CreateAddressPayload>) => api.patch<UserAddress>(`/user/addresses/${id}`, data),
   deleteAddress: (id: string) => api.delete<void>(`/user/addresses/${id}`),
   setAddressDefault: (id: string) => api.patch<UserAddress>(`/user/addresses/${id}/default`),
+
+  // Wallet
+  getWallet: (params?: { page?: number; limit?: number }) => api.get<UserWallet>('/user/wallet', params),
+  topupWallet: (data: { amount: number; note?: string }) => api.post<{ message: string; wallet: UserWallet }>('/user/wallet/topup', data),
 };

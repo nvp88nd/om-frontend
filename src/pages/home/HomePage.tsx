@@ -10,36 +10,32 @@ const { Title, Text } = Typography;
 
 const HomePage = () => {
   const [recommendProducts, setRecommendProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<
+    Array<{ id: string; name: string; count?: string; img?: string }>
+  >([]);
   const [isLoading, setIsLoading] = useState(false);
-
-  // Mock data for categories
-  const categories = [
-    { id: '1', name: 'Thời trang', count: '10k+', img: 'https://picsum.photos/200/200?random=10' },
-    { id: '2', name: 'Điện tử', count: '5k+', img: 'https://picsum.photos/200/200?random=11' },
-    { id: '3', name: 'Nhà cửa', count: '8k+', img: 'https://picsum.photos/200/200?random=12' },
-    { id: '4', name: 'Làm đẹp', count: '12k+', img: 'https://picsum.photos/200/200?random=13' },
-    { id: '5', name: 'Sách', count: '3k+', img: 'https://picsum.photos/200/200?random=14' },
-    { id: '6', name: 'Thể thao', count: '4k+', img: 'https://picsum.photos/200/200?random=15' },
-  ];
 
   const fetchRecommends = async () => {
     setIsLoading(true);
     try {
-      const data = await productApi.getProducts({ limit: 12 });
-      if (data && data.length > 0) {
-        setRecommendProducts(data);
-      } else {
-        // Mock products for demo
-        const mock: any[] = Array.from({ length: 12 }).map((_, i) => ({
-          id: `p-${i}`,
-          name: `Sản phẩm nổi bật ${i + 1} - OpenMarket chất lượng cao`,
-          base_price: 250000 + i * 100000,
-          images: [{ image_url: `https://picsum.photos/400/400?random=${i}`, is_main: true }],
-        }));
-        setRecommendProducts(mock);
-      }
+      const [productsResp, categoryResp] = await Promise.all([
+        productApi.getProducts({ limit: 12 }),
+        productApi.getCategories(),
+      ]);
+
+      setRecommendProducts(productsResp.items ?? []);
+      setCategories(
+        (categoryResp ?? []).slice(0, 6).map((cat, idx) => ({
+          id: cat.id,
+          name: cat.name,
+          count: 'Nhi?u',
+          img: `https://picsum.photos/200/200?random=${idx + 10}`,
+        })),
+      );
     } catch (error) {
       console.error('Failed to fetch recommendations');
+      setRecommendProducts([]);
+      setCategories([]);
     } finally {
       setIsLoading(false);
     }
@@ -60,18 +56,18 @@ const HomePage = () => {
       >
         <div className="max-w-[650px] z-10 backdrop-blur-sm bg-white/5 p-8 rounded-2xl border border-white/10">
           <h1 className="text-white text-5xl md:text-6xl font-black mb-6 leading-tight tracking-tight drop-shadow-lg">
-            Khám phá thế giới<br />
-            <span className="text-primary italic">Mua sắm tiện lợi</span>
+            Kh�m ph� th? gi?i<br />
+            <span className="text-primary italic">Mua s?m ti?n l?i</span>
           </h1>
           <p className="text-slate-100 text-lg md:text-xl mb-10 leading-relaxed drop-shadow-md">
-            Hàng ngàn ưu đãi hấp dẫn đang chờ đón bạn tại OpenMarket. Giao hàng siêu tốc trong 2h!
+            H�ng ng�n uu d�i h?p ??n dang ch? d�n b?n t?i OpenMarket. Giao h�ng si�u t?c trong 2h!
           </p>
           <Space size="middle">
             <Button type="primary" size="large" className="h-14 px-10 font-bold text-lg shadow-lg hover:scale-105 transition-transform border-none">
-              Mua sắm ngay
+              Mua s?m ngay
             </Button>
             <Button size="large" className="h-14 px-10 font-bold text-lg bg-white/10 text-white border-white/30 hover:bg-white/20 backdrop-blur-md">
-              Tìm hiểu thêm
+              T�m hi?u th�m
             </Button>
           </Space>
         </div>
@@ -81,19 +77,18 @@ const HomePage = () => {
       <div>
         <div className="flex items-center justify-between mb-6 px-2">
           <Title level={3} className="!m-0 !text-2xl font-bold flex items-center gap-2">
-            Danh mục nổi bật
+            Danh m?c n?i b?t
           </Title>
           <Link to={`/categories`}>
             <Button type="link" className="text-primary font-bold flex items-center gap-1 p-0">
-              Tất cả danh mục <ArrowRightOutlined className="text-xs" />
+              T?t c? danh m?c <ArrowRightOutlined className="text-xs" />
             </Button>
           </Link>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
-          {categories.map((cat, index) => (
-            <Link to={`/categories/${index}`}>
+          {categories.map((cat) => (
+            <Link key={cat.id} to={`/categories/${cat.id}`}>
               <Card
-                key={cat.id}
                 className="rounded-2xl border-slate-100 hover:border-orange-200 hover:shadow-lg hover:shadow-orange-900/5 transition-all cursor-pointer group text-center"
                 bodyStyle={{ padding: '20px' }}
               >
@@ -105,7 +100,7 @@ const HomePage = () => {
                   />
                 </div>
                 <Text className="font-bold text-lg block group-hover:text-primary transition-colors">{cat.name}</Text>
-                <Text type="secondary" className="text-xs">{cat.count} sản phẩm</Text>
+                <Text type="secondary" className="text-xs">{cat.count} s?n ph?m</Text>
               </Card>
             </Link>
           ))}
@@ -129,7 +124,7 @@ const HomePage = () => {
               </div>
             </div>
             <Button type="link" className="text-red-600 font-bold text-lg flex items-center gap-1">
-              Xem tất cả <ArrowRightOutlined />
+              Xem t?t c? <ArrowRightOutlined />
             </Button>
           </div>
 
@@ -152,8 +147,8 @@ const HomePage = () => {
       <div>
         <div className="flex items-center justify-between mb-8 px-2 border-l-4 border-primary pl-4">
           <div>
-            <Title level={3} className="!m-0 !text-2xl font-bold">Gợi ý cho bạn</Title>
-            <Text type="secondary">Những sản phẩm bạn có thể thích</Text>
+            <Title level={3} className="!m-0 !text-2xl font-bold">G?i � cho b?n</Title>
+            <Text type="secondary">Nh?ng s?n ph?m b?n c� th? th�ch</Text>
           </div>
           <FireOutlined className="text-3xl text-orange-500 hidden sm:block" />
         </div>
@@ -168,7 +163,7 @@ const HomePage = () => {
 
         <div className="mt-12 text-center">
           <Button size="large" className="h-14 px-16 rounded-full border-primary text-primary font-bold hover:bg-orange-50">
-            Xem thêm sản phẩm
+            Xem th�m s?n ph?m
           </Button>
         </div>
       </div>

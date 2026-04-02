@@ -1,6 +1,6 @@
 import ProductCard from '@/components/common/ProductCard';
 import type { Product } from '@/interfaces';
-import { productApi } from '@/services';
+import { productApi, reviewApi } from '@/services';
 import {
   SafetyOutlined,
   ShareAltOutlined,
@@ -12,6 +12,7 @@ import {
 import { Avatar, Breadcrumb, Button, Card, Col, Divider, Empty, InputNumber, Rate, Row, Space, Tabs, Tag, Typography, message } from 'antd';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useCart } from '@/contexts/CartContext';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -23,42 +24,29 @@ const ProductDetailPage = () => {
   const [quantity, setQuantity] = useState(1);
   const [selectedVariant, setSelectedVariant] = useState<any>(null);
   const [activeImage, setActiveImage] = useState('');
+  const [reviews, setReviews] = useState<any[]>([]);
+  const { addToCart } = useCart();
 
   const fetchProductDetail = async () => {
     setIsLoading(true);
     try {
       if (id) {
         const data = await productApi.getProductById(id);
-        setProduct(data);
-        const mainImg = data.images.find(img => img.is_main)?.image_url || data.images[0]?.image_url;
+        setProduct(data as any);
+        const mainImg =
+          data.images.find((img) => img.is_main)?.image_url || data.images[0]?.image_url;
         setActiveImage(mainImg || '');
         if (data.variants && data.variants.length > 0) {
           setSelectedVariant(data.variants[0]);
         }
+
+        const reviewData = await reviewApi.getReviewsByProduct(id);
+        setReviews(reviewData ?? []);
       }
     } catch (error) {
       console.error('Failed to fetch product');
-      // Mock data for demo if API fails
-      const mockProduct: any = {
-        id: id,
-        name: 'Điện thoại Smartphone X Pro - 256GB - Camera 108MP - Pin 5000mAh',
-        base_price: 18500000,
-        description: 'Sản phẩm cao cấp với hiệu năng mạnh mẽ, camera sắc nét và thời lượng pin ấn tượng...',
-        images: [
-          { image_url: 'https://picsum.photos/600/600?random=1', is_main: true },
-          { image_url: 'https://picsum.photos/600/600?random=2' },
-          { image_url: 'https://picsum.photos/600/600?random=3' },
-        ],
-        variants: [
-          { id: 'v1', price: 18500000, stock: 50, attribute_value_ids: ['Đen'] },
-          { id: 'v2', price: 19500000, stock: 20, attribute_value_ids: ['Trắng'] },
-        ],
-        status: 'APPROVED',
-        shop_id: 'shop-123',
-      };
-      setProduct(mockProduct);
-      setActiveImage(mockProduct.images[0].image_url);
-      setSelectedVariant(mockProduct.variants[0]);
+      setProduct(null);
+      setReviews([]);
     } finally {
       setIsLoading(false);
     }
@@ -73,23 +61,49 @@ const ProductDetailPage = () => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
   };
 
-  const handleAddToCart = () => {
-    message.success('Đã thêm sản phẩm vào giỏ hàng!');
+  const handleAddToCart = async () => {
+    if (!selectedVariant?.id) {
+      message.warning('Vui l�ng ch?n bi?n th? s?n ph?m');
+      return;
+    }
+
+    try {
+      await addToCart({
+        variant_id: selectedVariant.id,
+        quantity,
+      });
+      message.success('�� th�m s?n ph?m v�o gi? h�ng!');
+    } catch (error: any) {
+      message.error(error.message || 'Kh�ng th? th�m v�o gi? h�ng');
+    }
   };
 
-  const handleBuyNow = () => {
-    navigate('/checkout');
+  const handleBuyNow = async () => {
+    if (!selectedVariant?.id) {
+      message.warning('Vui l�ng ch?n bi?n th? s?n ph?m');
+      return;
+    }
+
+    try {
+      await addToCart({
+        variant_id: selectedVariant.id,
+        quantity,
+      });
+      navigate('/checkout', { state: { selectedVariantIds: [selectedVariant.id] } });
+    } catch (error: any) {
+      message.error(error.message || 'Kh�ng th? mua ngay l�c n�y');
+    }
   };
 
-  if (isLoading) return <div className="py-20 text-center">Đang tải thông tin sản phẩm...</div>;
-  if (!product) return <div className="py-20 text-center">Không tìm thấy sản phẩm.</div>;
+  if (isLoading) return <div className="py-20 text-center">�ang t?i th�ng tin s?n ph?m...</div>;
+  if (!product) return <div className="py-20 text-center">Kh�ng t�m th?y s?n ph?m.</div>;
 
   return (
     <div className="container mx-auto pb-20">
       <div className="py-4">
         <Breadcrumb items={[
-          { title: <a href="/">Trang chủ</a> },
-          { title: <a href="/products">Sản phẩm</a> },
+          { title: <a href="/">Trang ch?</a> },
+          { title: <a href="/products">S?n ph?m</a> },
           { title: product.name },
         ]} />
       </div>
@@ -121,7 +135,7 @@ const ProductDetailPage = () => {
             <div className="space-y-6">
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <Tag color="orange" className="font-bold border-none">Yêu thích</Tag>
+                  <Tag color="orange" className="font-bold border-none">Y�u th�ch</Tag>
                   <Text type="secondary" className="text-xs">SKU: PROD-88291</Text>
                 </div>
                 <Title level={2} className="!mt-0 !mb-4 leading-tight">{product.name}</Title>
@@ -131,9 +145,9 @@ const ProductDetailPage = () => {
                     <Text className="text-primary font-bold underline">4.8</Text>
                   </div>
                   <Divider type="vertical" className="bg-slate-200 h-4" />
-                  <Text><span className="font-bold border-b border-slate-800">1.2k</span> Đánh giá</Text>
+                  <Text><span className="font-bold border-b border-slate-800">1.2k</span> ��nh gi�</Text>
                   <Divider type="vertical" className="bg-slate-200 h-4" />
-                  <Text><span className="font-bold border-b border-slate-800">3.5k</span> Đã bán</Text>
+                  <Text><span className="font-bold border-b border-slate-800">3.5k</span> �� b�n</Text>
                 </div>
               </div>
 
@@ -152,14 +166,19 @@ const ProductDetailPage = () => {
               {/* Variations */}
               <div className="space-y-4">
                 <div className="flex items-center gap-4">
-                  <Text className="w-24 text-slate-500">Màu sắc</Text>
+                  <Text className="w-24 text-slate-500">M�u s?c</Text>
                   <Space wrap>
-                    {['Đen', 'Trắng', 'Xanh', 'Vàng'].map(color => (
+                    {(product.variants || []).map((variant: any, index: number) => (
                       <Button
-                        key={color}
-                        className={`rounded-md px-6 ${selectedVariant?.attribute_value_ids.includes(color) ? 'border-primary text-primary bg-orange-50' : ''}`}
+                        key={variant.id}
+                        className={`rounded-md px-6 ${
+                          selectedVariant?.id === variant.id
+                            ? 'border-primary text-primary bg-orange-50'
+                            : ''
+                        }`}
+                        onClick={() => setSelectedVariant(variant)}
                       >
-                        {color}
+                        {variant.sku || `Bi?n th? ${index + 1}`}
                       </Button>
                     ))}
                   </Space>
@@ -168,10 +187,10 @@ const ProductDetailPage = () => {
 
               {/* Quantity */}
               <div className="flex items-center gap-4">
-                <Text className="w-24 text-slate-500">Số lượng</Text>
+                <Text className="w-24 text-slate-500">S? l??ng</Text>
                 <Space>
                   <InputNumber min={1} max={selectedVariant?.stock || 100} value={quantity} onChange={(v) => setQuantity(v || 1)} className="rounded-md" />
-                  <Text type="secondary" className="text-xs">{selectedVariant?.stock || 0} sản phẩm có sẵn</Text>
+                  <Text type="secondary" className="text-xs">{selectedVariant?.stock || 0} s?n ph?m c� s?n</Text>
                 </Space>
               </div>
 
@@ -183,7 +202,7 @@ const ProductDetailPage = () => {
                   className="h-14 px-8 border-primary text-primary font-bold bg-orange-50 hover:bg-orange-100 flex-1 md:flex-none"
                   onClick={handleAddToCart}
                 >
-                  Thêm vào giỏ hàng
+                  Th�m v�o gi? h�ng
                 </Button>
                 <Button
                   type="primary"
@@ -201,15 +220,15 @@ const ProductDetailPage = () => {
               <div className="flex flex-wrap gap-8">
                 <div className="flex items-center gap-2">
                   <SafetyOutlined className="text-green-500 text-lg" />
-                  <Text className="text-xs font-medium">7 ngày miễn phí trả hàng</Text>
+                  <Text className="text-xs font-medium">7 ng�y mi?n ph� tr? h�ng</Text>
                 </div>
                 <div className="flex items-center gap-2">
                   <VerifiedOutlined className="text-green-500 text-lg" />
-                  <Text className="text-xs font-medium">Hàng chính hãng 100%</Text>
+                  <Text className="text-xs font-medium">H�ng ch�nh h�ng 100%</Text>
                 </div>
                 <div className="flex items-center gap-2">
                   <TruckOutlined className="text-green-500 text-lg" />
-                  <Text className="text-xs font-medium">Miễn phí vận chuyển</Text>
+                  <Text className="text-xs font-medium">Mi?n ph� v?n chuy?n</Text>
                 </div>
               </div>
             </div>
@@ -226,34 +245,34 @@ const ProductDetailPage = () => {
               <Title level={4} className="!m-0">OpenMarket Flagship Store</Title>
               <div className="flex items-center gap-2 mt-1">
                 <Tag color="blue" className="rounded-full px-2 text-[10px]">Official</Tag>
-                <Text type="secondary" className="text-xs">Online 5 phút trước</Text>
+                <Text type="secondary" className="text-xs">Online 5 ph�t tr??c</Text>
               </div>
               <div className="flex gap-2 mt-3">
                 <Button icon={<ShopOutlined />} size="small" className="rounded-md">Xem Shop</Button>
-                <Button icon={<ShareAltOutlined />} size="small" className="rounded-md">Chia sẻ</Button>
+                <Button icon={<ShareAltOutlined />} size="small" className="rounded-md">Chia s?</Button>
               </div>
             </div>
           </div>
 
           <div className="flex-1 grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-8 text-center md:text-left px-4">
             <div>
-              <Text type="secondary" className="text-xs">Đánh giá:</Text>
+              <Text type="secondary" className="text-xs">��nh gi�:</Text>
               <Title level={5} className="!m-0 text-primary">4.9 / 5.0</Title>
             </div>
             <div>
-              <Text type="secondary" className="text-xs">Sản phẩm:</Text>
+              <Text type="secondary" className="text-xs">S?n ph?m:</Text>
               <Title level={5} className="!m-0 text-primary">256</Title>
             </div>
             <div>
-              <Text type="secondary" className="text-xs">Tỉ lệ phản hồi:</Text>
+              <Text type="secondary" className="text-xs">T? l? ph?n h?i:</Text>
               <Title level={5} className="!m-0 text-primary">99%</Title>
             </div>
             <div>
               <Text type="secondary" className="text-xs">Tham gia:</Text>
-              <Title level={5} className="!m-0 text-primary">2 năm trước</Title>
+              <Title level={5} className="!m-0 text-primary">2 nam tr??c</Title>
             </div>
             <div>
-              <Text type="secondary" className="text-xs">Người theo dõi:</Text>
+              <Text type="secondary" className="text-xs">Ng??i theo d�i:</Text>
               <Title level={5} className="!m-0 text-primary">15.2k</Title>
             </div>
           </div>
@@ -268,12 +287,12 @@ const ProductDetailPage = () => {
           items={[
             {
               key: 'description',
-              label: <span className="px-6 font-bold text-base">CHI TIẾT SẢN PHẨM</span>,
+              label: <span className="px-6 font-bold text-base">CHI TI?T S?N PH?M</span>,
               children: (
                 <div className="p-8">
                   <div className="max-w-3xl space-y-6">
                     <div>
-                      <Title level={5} className="bg-slate-50 p-2 pl-4 rounded-md border-l-4 border-primary">Mô tả sản phẩm</Title>
+                      <Title level={5} className="bg-slate-50 p-2 pl-4 rounded-md border-l-4 border-primary">M� t? s?n ph?m</Title>
                       <Paragraph className="mt-4 leading-relaxed text-slate-600">
                         {product.description}
                         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
@@ -281,15 +300,15 @@ const ProductDetailPage = () => {
                       </Paragraph>
                     </div>
                     <div>
-                      <Title level={5} className="bg-slate-50 p-2 pl-4 rounded-md border-l-4 border-primary">Thông số kỹ thuật</Title>
+                      <Title level={5} className="bg-slate-50 p-2 pl-4 rounded-md border-l-4 border-primary">Th�ng s? k? thu?t</Title>
                       <table className="w-full mt-4 border-collapse">
                         <tbody>
                           {[
-                            ['Thương hiệu', 'OpenMarket'],
-                            ['Xuất xứ', 'Việt Nam'],
-                            ['Chất liệu', 'Kim loại, Kính'],
-                            ['Kích thước', '160 x 75 x 8 mm'],
-                            ['Trọng lượng', '180g'],
+                            ['Thuong hi?u', 'OpenMarket'],
+                            ['Xu?t x?', 'Vi?t Nam'],
+                            ['Ch?t li?u', 'Kim lo?i, K�nh'],
+                            ['K�ch thu?c', '160 x 75 x 8 mm'],
+                            ['Tr?ng l??ng', '180g'],
                           ].map(([label, value]) => (
                             <tr key={label} className="border-b border-slate-50">
                               <td className="py-3 text-slate-500 w-1/3">{label}</td>
@@ -305,8 +324,26 @@ const ProductDetailPage = () => {
             },
             {
               key: 'reviews',
-              label: <span className="px-6 font-bold text-base">ĐÁNH GIÁ (1.2k)</span>,
-              children: <div className="p-8"><Empty description="Chưa có đánh giá nào cho sản phẩm này" /></div>
+                  label: <span className="px-6 font-bold text-base">��NH GI� ({reviews.length})</span>,
+              children: (
+                <div className="p-8">
+                  {reviews.length === 0 ? (
+                    <Empty description="Chua c� d�nh gi� n�o cho s?n ph?m n�y" />
+                  ) : (
+                    <div className="space-y-4">
+                      {reviews.map((review) => (
+                        <Card key={review.id} className="rounded-xl border-slate-100">
+                          <div className="flex items-center justify-between mb-2">
+                            <Text strong>{review.user?.full_name || 'Ng??i d�ng'}</Text>
+                            <Rate disabled value={review.rating} />
+                          </div>
+                          <Paragraph className="!mb-0">{review.comment || 'Kh�ng c� n?i dung'}</Paragraph>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )
             }
           ]}
         />
@@ -315,8 +352,8 @@ const ProductDetailPage = () => {
       {/* Related Products */}
       <div className="mt-12">
         <div className="flex items-center justify-between mb-6 px-2">
-          <Title level={4} className="!m-0 uppercase tracking-wide">Sản phẩm tương tự</Title>
-          <Button type="link" className="text-primary font-bold">Xem tất cả</Button>
+          <Title level={4} className="!m-0 uppercase tracking-wide">S?n ph?m tuong t?</Title>
+          <Button type="link" className="text-primary font-bold">Xem t?t c?</Button>
         </div>
         <Row gutter={[16, 16]}>
           {Array.from({ length: 6 }).map((_, i) => (
@@ -324,7 +361,7 @@ const ProductDetailPage = () => {
               <ProductCard
                 product={{
                   id: `rel-${i}`,
-                  name: `Sản phẩm liên quan ${i + 1}`,
+                  name: `S?n ph?m li�n quan ${i + 1}`,
                   base_price: 1200000,
                   images: [{ image_url: `https://picsum.photos/400/400?random=${i + 10}`, is_main: true }],
                 } as any}

@@ -1,29 +1,18 @@
 export interface Banner {
   id: string;
-  title: string;
   image_url: string;
-  link_url?: string;
+  link?: string;
   position: string;
-  priority: number;
-  is_active: boolean;
-  start_date?: string;
-  end_date?: string;
-  createdAt: string;
-  updatedAt: string;
+  status: number;
 }
 
 export interface CreateBannerPayload {
-  title: string;
   image_url: string;
-  link_url?: string;
+  link?: string;
   position: string;
-  priority?: number;
-  is_active?: boolean;
-  start_date?: string;
-  end_date?: string;
+  status: number;
 }
 
 export interface BannedKeyword {
   keyword: string;
-  createdAt: string;
 }

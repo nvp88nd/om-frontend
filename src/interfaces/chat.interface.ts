@@ -1,24 +1,43 @@
 export interface ChatRoom {
   id: string;
-  user_id: string;
-  shop_id: string;
-  shop_name: string;
-  shop_logo?: string;
-  user_name: string;
-  user_avatar?: string;
-  last_message?: string;
-  last_message_at?: string;
-  unread_count: number;
+  shop?: {
+    id: string;
+    name?: string;
+    logo_url?: string;
+    owner?: {
+      id: string;
+      full_name?: string;
+      email?: string;
+    };
+  };
+  customer?: {
+    id: string;
+    full_name?: string;
+    email?: string;
+    avatar_url?: string;
+  };
+  created_at?: string;
+  messages?: ChatMessage[];
 }
 
 export interface ChatMessage {
   id: string;
-  room_id: string;
-  sender_id: string;
+  room_id?: string;
+  room?: {
+    id: string;
+  };
+  sender_id?: string;
+  sender?: {
+    id: string;
+    full_name?: string;
+    email?: string;
+    avatar_url?: string;
+  };
   content: string;
   message_type: string;
   is_read: boolean;
-  createdAt: string;
+  createdAt?: string;
+  created_at?: string;
 }
 
 export interface CreateRoomPayload {

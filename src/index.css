@@ -5,7 +5,7 @@
   --color-primary-dark: #f97316;
   --color-background-light: #ffffff;
   --color-background-dark: #101622;
-  --font-display: "Inter", sans-serif;
+  --font-display: "Inter", "Noto Sans", "Segoe UI", Roboto, Arial, sans-serif;
   --radius-default: 0.25rem;
   --radius-lg: 0.5rem;
   --radius-xl: 0.75rem;
