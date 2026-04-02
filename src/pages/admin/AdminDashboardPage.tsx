@@ -37,7 +37,7 @@ const AdminDashboardPage = () => {
       setComplaints(complaintsResp ?? []);
       setLogs(logsResp ?? []);
     } catch (error: any) {
-      message.error(error.message || 'Không th? t?i d? li?u dashboard admin');
+      message.error(error.message || 'Không thể tải dữ liệu dashboard admin');
       setShops([]);
       setPendingProducts(0);
       setComplaints([]);
@@ -58,10 +58,10 @@ const AdminDashboardPage = () => {
 
   const stats = useMemo(
     () => [
-      { title: 'Shop ch? duy?t', value: pendingShops.length, icon: <ShopOutlined /> },
-      { title: 'S?n ph?m ch? duy?t', value: pendingProducts, icon: <ShoppingOutlined /> },
-      { title: 'Khi?u n?i m?', value: complaints.filter((item) => Number(item.status) === 0).length, icon: <AlertOutlined /> },
-      { title: 'T?ng shop', value: shops.length, icon: <UserOutlined /> },
+      { title: 'Shop chờ duyệt', value: pendingShops.length, icon: <ShopOutlined /> },
+      { title: 'Sản phẩm chờ duyệt', value: pendingProducts, icon: <ShoppingOutlined /> },
+      { title: 'Khiếu nại mới', value: complaints.filter((item) => Number(item.status) === 0).length, icon: <AlertOutlined /> },
+      { title: 'Tổng shop', value: shops.length, icon: <UserOutlined /> },
     ],
     [pendingShops.length, pendingProducts, complaints, shops.length],
   );
@@ -70,17 +70,17 @@ const AdminDashboardPage = () => {
     <div className="space-y-8">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <Title level={2} className="!m-0 font-black text-slate-800">B?ng ?i?u khi?n h? th?ng</Title>
-          <Text type="secondary">Theo dõi tr?ng thái ki?m duy?t và v?n hành c?a n?n t?ng</Text>
+          <Title level={2} className="!m-0 font-black text-slate-800">Bảng điều khiển hệ thống</Title>
+          <Text type="secondary">Theo dõi trạng thái kiểm duyệt và vận hành của nền tảng</Text>
         </div>
         <Button icon={<ReloadOutlined />} onClick={fetchDashboard} className="rounded-xl" loading={isLoading} />
       </div>
 
-      <Alert
+      {/* <Alert
         type="info"
         showIcon
-        message="Dashboard này dùng d? li?u API hi?n có: shop, s?n ph?m ch? duy?t, khi?u n?i và admin logs."
-      />
+        message="Dashboard này dùng dữ liệu API hiện có: shop, sản phẩm chờ duyệt, khiếu nại và admin logs."
+      /> */}
 
       <Row gutter={[24, 24]}>
         {stats.map((stat) => (
@@ -100,7 +100,7 @@ const AdminDashboardPage = () => {
       <Row gutter={[24, 24]}>
         <Col xs={24} xl={15}>
           <Card
-            title={<span className="font-bold flex items-center gap-2"><ShopOutlined /> Gian hàng ch? phê duy?t</span>}
+            title={<span className="font-bold flex items-center gap-2"><ShopOutlined /> Gian hàng chờ phê duyệt</span>}
             className="rounded-2xl border-none shadow-sm h-full"
           >
             <Table
@@ -108,7 +108,7 @@ const AdminDashboardPage = () => {
               loading={isLoading}
               pagination={false}
               rowKey="id"
-              locale={{ emptyText: 'Không có shop ch? duy?t' }}
+              locale={{ emptyText: 'Không có shop chờ duyệt' }}
               columns={[
                 {
                   title: 'Tên gian hàng',
@@ -117,12 +117,12 @@ const AdminDashboardPage = () => {
                   render: (value: string) => <Text strong>{value}</Text>,
                 },
                 {
-                  title: 'Ch? s? h?u',
+                  title: 'Chủ sở hữu',
                   key: 'owner',
                   render: (_: unknown, record: Shop) => record.owner?.full_name || record.owner?.email || '-',
                 },
                 {
-                  title: 'Ngày g?i',
+                  title: 'Ngày gửi',
                   key: 'created_at',
                   render: (_: unknown, record: Shop) => {
                     const created = record.created_at || record.createdAt;
@@ -130,9 +130,9 @@ const AdminDashboardPage = () => {
                   },
                 },
                 {
-                  title: 'Tr?ng thái',
+                  title: 'Trạng thái',
                   key: 'status',
-                  render: () => <Tag color="orange">Ch? duy?t</Tag>,
+                  render: () => <Tag color="orange">Chờ duyệt</Tag>,
                 },
               ]}
             />
@@ -141,14 +141,14 @@ const AdminDashboardPage = () => {
 
         <Col xs={24} xl={9}>
           <Card
-            title={<span className="font-bold flex items-center gap-2"><AlertOutlined /> Ho?t d?ng g?n dây</span>}
+            title={<span className="font-bold flex items-center gap-2"><AlertOutlined /> Hoạt động gần đây</span>}
             className="rounded-2xl border-none shadow-sm h-full"
           >
             <List
               itemLayout="horizontal"
               loading={isLoading}
               dataSource={logs.slice(0, 8)}
-              locale={{ emptyText: 'Chua có log ho?t d?ng' }}
+              locale={{ emptyText: 'Chưa có log hoạt động' }}
               renderItem={(item: any) => (
                 <List.Item>
                   <List.Item.Meta
@@ -176,4 +176,3 @@ const AdminDashboardPage = () => {
 };
 
 export default AdminDashboardPage;
-

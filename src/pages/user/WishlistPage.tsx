@@ -53,7 +53,7 @@ const WishlistPage = () => {
           setItems(result.items ?? []);
         }
       } catch (error: any) {
-        message.error(error.message || 'Kh�ng th? t?i danh s�ch y�u th�ch');
+        message.error(error.message || 'Không thể tải danh sách yêu thích');
         setItems([]);
       } finally {
         setIsLoading(false);
@@ -68,21 +68,21 @@ const WishlistPage = () => {
     setWishlistIds(next);
     saveWishlistIds(next);
     setItems((prev) => prev.filter((item) => item.id !== id));
-    message.success('�� x�a kh?i danh s�ch y�u th�ch');
+    message.success('Đã xóa khỏi danh sách yêu thích');
   };
 
   const handleAddToCart = async (product: Product) => {
     const variant = product.variants?.[0];
     if (!variant?.id) {
-      message.warning('S?n ph?m chua c� bi?n th? d? th�m v�o gi?');
+      message.warning('Sản phẩm chưa có biến thể để thêm vào giỏ');
       return;
     }
 
     try {
       await addToCart({ variant_id: variant.id, quantity: 1 });
-      message.success('�� th�m v�o gi? h�ng');
+      message.success('Đã thêm vào giỏ hàng');
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? th�m v�o gi? h�ng');
+      message.error(error.message || 'Không thể thêm vào giỏ hàng');
     }
   };
 
@@ -91,14 +91,16 @@ const WishlistPage = () => {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <Title level={3} className="!m-0 font-black flex items-center gap-2"><HeartFilled className="text-red-500" /> S?n ph?m y�u th�ch</Title>
-        <Text type="secondary">{items.length} s?n ph?m</Text>
+        <Title level={3} className="!m-0 font-black flex items-center gap-2">
+          <HeartFilled className="text-red-500" /> Sản phẩm yêu thích
+        </Title>
+        <Text type="secondary">{items.length} sản phẩm</Text>
       </div>
 
       {isSuggestionMode && (
         <Card className="rounded-2xl border-none shadow-sm">
           <Text type="secondary">
-            B?n chua luu s?n ph?m y�u th�ch. H? th?ng dang hi?n th? s?n ph?m g?i � t? API d? b?n tham kh?o.
+            Bạn chưa lưu sản phẩm yêu thích. Hệ thống đang hiển thị sản phẩm gợi ý từ API để bạn tham khảo.
           </Text>
         </Card>
       )}
@@ -148,7 +150,7 @@ const WishlistPage = () => {
                       <Text type="secondary" className="text-[10px]">(API)</Text>
                     </div>
                     <Text strong className="text-primary text-lg block">
-                      {Number(item.base_price || 0).toLocaleString('vi-VN')} d
+                      {Number(item.base_price || 0).toLocaleString('vi-VN')} đ
                     </Text>
                     <Button
                       type="primary"
@@ -157,7 +159,7 @@ const WishlistPage = () => {
                       className="rounded-xl font-bold mt-2"
                       onClick={() => handleAddToCart(item)}
                     >
-                      Th�m v�o gi?
+                      Thêm vào giỏ
                     </Button>
                   </div>
                 </Card>
@@ -168,11 +170,11 @@ const WishlistPage = () => {
       ) : (
         <Card className="rounded-2xl border-none shadow-sm py-20">
           <Empty
-            description="Chua c� s?n ph?m y�u th�ch n�o"
+            description="Chưa có sản phẩm yêu thích nào"
             image={Empty.PRESENTED_IMAGE_SIMPLE}
           >
             <Space>
-              <Button onClick={() => navigate('/products')}>Mua s?m ngay</Button>
+              <Button onClick={() => navigate('/products')}>Mua sắm ngay</Button>
             </Space>
           </Empty>
         </Card>
@@ -182,4 +184,3 @@ const WishlistPage = () => {
 };
 
 export default WishlistPage;
-

@@ -14,21 +14,21 @@ import type { ShopOrder } from '@/interfaces/order.interface';
 const { Title, Text } = Typography;
 
 const tabs = [
-  { key: 'ALL', label: 'T?t c?' },
-  { key: 'PENDING', label: 'Ch? x�c nh?n' },
-  { key: 'PROCESSING', label: 'Ch? l?y h�ng' },
-  { key: 'SHIPPED', label: '�ang giao' },
-  { key: 'DELIVERED', label: '�� giao' },
-  { key: 'CANCELLED', label: '�� h?y' },
+  { key: 'ALL', label: 'Tất cả' },
+  { key: 'PENDING', label: 'Chờ xác nhận' },
+  { key: 'PROCESSING', label: 'Chờ lấy hàng' },
+  { key: 'SHIPPED', label: 'Đang giao' },
+  { key: 'DELIVERED', label: 'Đã giao' },
+  { key: 'CANCELLED', label: 'Đã hủy' },
 ];
 
 const mapStatusLabel = (status: number | string) => {
   const normalized = String(status).toUpperCase();
-  if (normalized === '0' || normalized === 'PENDING') return { key: 'PENDING', color: 'orange', text: 'Ch? x�c nh?n' };
-  if (normalized === '1' || normalized === 'PROCESSING') return { key: 'PROCESSING', color: 'blue', text: 'Ch? l?y h�ng' };
-  if (normalized === '2' || normalized === 'SHIPPING' || normalized === 'SHIPPED') return { key: 'SHIPPED', color: 'purple', text: '�ang giao' };
-  if (normalized === '3' || normalized === 'COMPLETED' || normalized === 'DELIVERED') return { key: 'DELIVERED', color: 'green', text: '�� giao' };
-  if (normalized === '4' || normalized === 'CANCELLED') return { key: 'CANCELLED', color: 'red', text: '�� h?y' };
+  if (normalized === '0' || normalized === 'PENDING') return { key: 'PENDING', color: 'orange', text: 'Chờ xác nhận' };
+  if (normalized === '1' || normalized === 'PROCESSING') return { key: 'PROCESSING', color: 'blue', text: 'Chờ lấy hàng' };
+  if (normalized === '2' || normalized === 'SHIPPING' || normalized === 'SHIPPED') return { key: 'SHIPPED', color: 'purple', text: 'Đang giao' };
+  if (normalized === '3' || normalized === 'COMPLETED' || normalized === 'DELIVERED') return { key: 'DELIVERED', color: 'green', text: 'Đã giao' };
+  if (normalized === '4' || normalized === 'CANCELLED') return { key: 'CANCELLED', color: 'red', text: 'Đã hủy' };
   return { key: 'ALL', color: 'default', text: normalized };
 };
 
@@ -44,7 +44,7 @@ const OrderManagementPage = () => {
       const data = await orderApi.getShopOrders();
       setShopOrders(data ?? []);
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? t?i don h�ng shop');
+      message.error(error.message || 'Không thể tải đơn hàng shop');
       setShopOrders([]);
     } finally {
       setIsLoading(false);
@@ -58,10 +58,10 @@ const OrderManagementPage = () => {
   const handleUpdateStatus = async (orderShopId: string, status: string) => {
     try {
       await orderApi.updateOrderStatus(orderShopId, status);
-      message.success('C?p nh?t tr?ng th�i th�nh c�ng');
+      message.success('Cập nhật trạng thái thành công');
       await fetchOrders();
     } catch (error: any) {
-      message.error(error.message || 'C?p nh?t tr?ng th�i th?t b?i');
+      message.error(error.message || 'Cập nhật trạng thái thất bại');
     }
   };
 
@@ -71,7 +71,7 @@ const OrderManagementPage = () => {
       const customerName =
         shopOrder.order?.user?.full_name ||
         shopOrder.order?.user?.email ||
-        'Kh�ch h�ng';
+        'Khách hàng';
 
       return {
         key: shopOrder.id,
@@ -104,13 +104,13 @@ const OrderManagementPage = () => {
 
   const columns = [
     {
-      title: 'M� don h�ng',
+      title: 'Mã đơn hàng',
       dataIndex: 'id',
       key: 'id',
       render: (text: string) => <Text strong className="text-primary">{text}</Text>,
     },
     {
-      title: 'Kh�ch h�ng',
+      title: 'Khách hàng',
       dataIndex: 'customer',
       key: 'customer',
       render: (customer: any) => (
@@ -121,7 +121,7 @@ const OrderManagementPage = () => {
       ),
     },
     {
-      title: 'T?ng ti?n',
+      title: 'Tổng tiền',
       dataIndex: 'total',
       key: 'total',
       render: (total: number) => (
@@ -131,18 +131,18 @@ const OrderManagementPage = () => {
       ),
     },
     {
-      title: 'Thanh to�n',
+      title: 'Thanh toán',
       dataIndex: 'paymentMethod',
       key: 'paymentMethod',
       render: (method: string) => <Tag color="blue">{method}</Tag>,
     },
     {
-      title: 'Ng�y d?t',
+      title: 'Ngày đặt',
       dataIndex: 'createdAt',
       key: 'createdAt',
     },
     {
-      title: 'Tr?ng th�i',
+      title: 'Trạng thái',
       dataIndex: 'statusText',
       key: 'status',
       render: (_: string, record: any) => {
@@ -150,15 +150,15 @@ const OrderManagementPage = () => {
       },
     },
     {
-      title: 'Thao t�c',
+      title: 'Thao tác',
       key: 'action',
       render: (_: any, record: any) => (
         <Space size="middle">
-          <Tooltip title="Chi ti?t">
+          <Tooltip title="Chi tiết">
             <Button type="text" icon={<EyeOutlined />} />
           </Tooltip>
           {record.status === 'PENDING' && (
-            <Tooltip title="X�c nh?n don">
+            <Tooltip title="Xác nhận đơn">
               <Button
                 type="text"
                 icon={<CheckCircleOutlined className="text-green-500" />}
@@ -167,7 +167,7 @@ const OrderManagementPage = () => {
             </Tooltip>
           )}
           {(record.status === 'PENDING' || record.status === 'PROCESSING') && (
-            <Tooltip title="Giao cho v?n chuy?n">
+            <Tooltip title="Giao cho vận chuyển">
               <Button
                 type="text"
                 icon={<CarOutlined className="text-blue-500" />}
@@ -175,7 +175,7 @@ const OrderManagementPage = () => {
               />
             </Tooltip>
           )}
-          <Tooltip title="In don h�ng">
+          <Tooltip title="In đơn hàng">
             <Button type="text" icon={<PrinterOutlined />} />
           </Tooltip>
         </Space>
@@ -187,8 +187,8 @@ const OrderManagementPage = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-end">
         <div>
-          <Title level={2} className="!m-0 font-black">Qu?n l� don h�ng</Title>
-          <Text type="secondary">X? l� v� theo d�i tr?ng th�i don h�ng c?a b?n</Text>
+          <Title level={2} className="!m-0 font-black">Quản lý đơn hàng</Title>
+          <Text type="secondary">Xử lý và theo dõi trạng thái đơn hàng của bạn</Text>
         </div>
         <Button icon={<ReloadOutlined />} onClick={fetchOrders} className="rounded-xl" />
       </div>
@@ -204,7 +204,7 @@ const OrderManagementPage = () => {
 
         <div className="flex flex-col md:flex-row gap-4 mb-6">
           <Input
-            placeholder="T�m theo M� don h�ng, T�n kh�ch h�ng..."
+            placeholder="Tìm theo Mã đơn hàng, Tên khách hàng..."
             prefix={<SearchOutlined className="text-slate-400" />}
             className="max-w-md h-10 rounded-xl"
             allowClear

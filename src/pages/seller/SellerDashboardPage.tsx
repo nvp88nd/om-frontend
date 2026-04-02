@@ -16,11 +16,11 @@ const { Title, Text } = Typography;
 
 const toStatusLabel = (status: string | number) => {
   const normalized = String(status).toUpperCase();
-  if (normalized === '0' || normalized === 'PENDING') return { text: 'PENDING', color: 'orange' };
-  if (normalized === '1' || normalized === 'PROCESSING') return { text: 'PROCESSING', color: 'blue' };
-  if (normalized === '2' || normalized === 'SHIPPING' || normalized === 'SHIPPED') return { text: 'SHIPPED', color: 'purple' };
-  if (normalized === '3' || normalized === 'COMPLETED' || normalized === 'DELIVERED') return { text: 'DELIVERED', color: 'green' };
-  if (normalized === '4' || normalized === 'CANCELLED') return { text: 'CANCELLED', color: 'red' };
+  if (normalized === '0' || normalized === 'PENDING') return { text: 'CHỜ XÁC NHẬN', color: 'orange' };
+  if (normalized === '1' || normalized === 'PROCESSING') return { text: 'ĐANG XỬ LÝ', color: 'blue' };
+  if (normalized === '2' || normalized === 'SHIPPING' || normalized === 'SHIPPED') return { text: 'ĐANG GIAO', color: 'purple' };
+  if (normalized === '3' || normalized === 'COMPLETED' || normalized === 'DELIVERED') return { text: 'ĐÃ GIAO', color: 'green' };
+  if (normalized === '4' || normalized === 'CANCELLED') return { text: 'ĐÃ HỦY', color: 'red' };
   return { text: normalized, color: 'default' };
 };
 
@@ -44,7 +44,7 @@ const SellerDashboardPage = () => {
       setProductsTotal(productsResp.total ?? 0);
       setWalletBalance(Number(walletResp?.balance || 0));
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? t?i d? li?u dashboard seller');
+      message.error(error.message || 'Không thể tải dữ liệu dashboard seller');
       setShopOrders([]);
       setProductsTotal(0);
       setWalletBalance(0);
@@ -68,23 +68,23 @@ const SellerDashboardPage = () => {
 
     return [
       {
-        title: 'T?ng doanh thu',
+        title: 'Tổng doanh thu',
         value: totalRevenue,
         prefix: <DollarCircleOutlined />,
         suffix: 'VND',
       },
       {
-        title: '�on h�ng m?i',
+        title: 'Đơn hàng mới',
         value: shopOrders.filter((orderShop) => String(orderShop.status) === '0').length,
         prefix: <ShoppingCartOutlined />,
       },
       {
-        title: 'S?n ph?m dang b�n',
+        title: 'Sản phẩm đang bán',
         value: productsTotal,
         prefix: <InboxOutlined />,
       },
       {
-        title: 'S? du v� shop',
+        title: 'Số dư ví shop',
         value: walletBalance,
         prefix: <StarOutlined />,
         suffix: 'VND',
@@ -100,7 +100,7 @@ const SellerDashboardPage = () => {
         customer:
           orderShop.order?.user?.full_name ||
           orderShop.order?.user?.email ||
-          'Kh�ch h�ng',
+          'Khách hàng',
         date: orderShop.order?.created_at
           ? new Date(orderShop.order.created_at).toLocaleDateString('vi-VN')
           : '-',
@@ -112,15 +112,15 @@ const SellerDashboardPage = () => {
 
   const columns = [
     {
-      title: 'M� don h�ng',
+      title: 'Mã đơn hàng',
       dataIndex: 'id',
       key: 'id',
       render: (text: string) => <span className="font-bold text-primary">{text}</span>,
     },
-    { title: 'Kh�ch h�ng', dataIndex: 'customer', key: 'customer' },
-    { title: 'Ng�y d?t', dataIndex: 'date', key: 'date' },
+    { title: 'Khách hàng', dataIndex: 'customer', key: 'customer' },
+    { title: 'Ngày đặt', dataIndex: 'date', key: 'date' },
     {
-      title: 'T?ng ti?n',
+      title: 'Tổng tiền',
       dataIndex: 'total',
       key: 'total',
       render: (value: number) => (
@@ -130,15 +130,15 @@ const SellerDashboardPage = () => {
       ),
     },
     {
-      title: 'Tr?ng th�i',
+      title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
       render: (status: any) => <Tag color={status.color}>{status.text}</Tag>,
     },
     {
-      title: 'Thao t�c',
+      title: 'Thao tác',
       key: 'action',
-      render: () => <Button size="small" icon={<EyeOutlined />}>Chi ti?t</Button>,
+      render: () => <Button size="small" icon={<EyeOutlined />}>Chi tiết</Button>,
     },
   ];
 
@@ -146,8 +146,8 @@ const SellerDashboardPage = () => {
     <div className="space-y-8">
       <div className="flex items-end justify-between">
         <div>
-          <Title level={2} className="!m-0 font-black">T?ng quan kinh doanh</Title>
-          <Text type="secondary">Theo d�i hi?u qu? b�n h�ng c?a b?n</Text>
+          <Title level={2} className="!m-0 font-black">Tổng quan kinh doanh</Title>
+          <Text type="secondary">Theo dõi hiệu quả bán hàng của bạn</Text>
         </div>
         <Button icon={<ReloadOutlined />} onClick={fetchDashboard} className="rounded-xl" />
       </div>
@@ -165,7 +165,7 @@ const SellerDashboardPage = () => {
               />
               <div className="mt-4 flex items-center gap-2">
                 <Tag color="success" className="border-none font-bold rounded-md">
-                  <ArrowUpOutlined /> live
+                  <ArrowUpOutlined /> LIVE
                 </Tag>
               </div>
             </Card>
@@ -176,8 +176,8 @@ const SellerDashboardPage = () => {
       <Row gutter={[24, 24]}>
         <Col xs={24} xl={16}>
           <Card
-            title={<span className="font-bold">�on h�ng g?n d�y</span>}
-            extra={<Button type="link" onClick={() => navigate('/seller-center/orders')}>Xem t?t c?</Button>}
+            title={<span className="font-bold">Đơn hàng gần đây</span>}
+            extra={<Button type="link" onClick={() => navigate('/seller-center/orders')}>Xem tất cả</Button>}
             className="rounded-2xl border-none shadow-sm h-full"
           >
             <Table columns={columns as any} dataSource={recentOrders} pagination={false} size="middle" loading={isLoading} />
@@ -185,19 +185,19 @@ const SellerDashboardPage = () => {
         </Col>
 
         <Col xs={24} xl={8}>
-          <Card title={<span className="font-bold">L?i t?t nhanh</span>} className="rounded-2xl border-none shadow-sm">
+          <Card title={<span className="font-bold">Lối tắt nhanh</span>} className="rounded-2xl border-none shadow-sm">
             <div className="grid grid-cols-1 gap-4">
               <Button size="large" block icon={<InboxOutlined />} className="h-16 text-left flex items-center justify-between rounded-xl group" onClick={() => navigate('/seller-center/products/create')}>
-                <span>Th�m s?n ph?m m?i</span>
-                <span className="text-slate-300 group-hover:text-primary">?</span>
+                <span>Thêm sản phẩm mới</span>
+                <span className="text-slate-300 group-hover:text-primary">➜</span>
               </Button>
               <Button size="large" block icon={<ShoppingCartOutlined />} className="h-16 text-left flex items-center justify-between rounded-xl group" onClick={() => navigate('/seller-center/orders')}>
-                <span>X? l� don h�ng</span>
-                <span className="text-slate-300 group-hover:text-primary">?</span>
+                <span>Xử lý đơn hàng</span>
+                <span className="text-slate-300 group-hover:text-primary">➜</span>
               </Button>
               <Button size="large" block icon={<DollarCircleOutlined />} className="h-16 text-left flex items-center justify-between rounded-xl group" onClick={() => navigate('/seller-center/finance')}>
-                <span>Qu?n l� v� Shop</span>
-                <span className="text-slate-300 group-hover:text-primary">?</span>
+                <span>Quản lý ví Shop</span>
+                <span className="text-slate-300 group-hover:text-primary">➜</span>
               </Button>
             </div>
           </Card>

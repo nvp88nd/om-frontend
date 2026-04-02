@@ -24,10 +24,10 @@ import type { Shop } from '@/interfaces/shop.interface';
 const { Title, Text } = Typography;
 
 const getShopStatusMeta = (status: number) => {
-  if (status === 0) return { text: 'Ch? ph� duy?t', badge: 'processing' as const, color: 'blue' };
-  if (status === 1) return { text: '�ang ho?t d?ng', badge: 'success' as const, color: 'green' };
-  if (status === 2) return { text: 'T? ch?i', badge: 'error' as const, color: 'red' };
-  return { text: '�� kh�a', badge: 'default' as const, color: 'default' };
+  if (status === 0) return { text: 'Chờ phê duyệt', badge: 'processing' as const, color: 'blue' };
+  if (status === 1) return { text: 'Đang hoạt động', badge: 'success' as const, color: 'green' };
+  if (status === 2) return { text: 'Từ chối', badge: 'error' as const, color: 'red' };
+  return { text: 'Đã khóa', badge: 'default' as const, color: 'default' };
 };
 
 const ShopApprovalPage = () => {
@@ -43,7 +43,7 @@ const ShopApprovalPage = () => {
       const data = await shopApi.getShops();
       setShops(data ?? []);
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? t?i danh s�ch shop');
+      message.error(error.message || 'Không thể tải danh sách shop');
       setShops([]);
     } finally {
       setIsLoading(false);
@@ -58,13 +58,13 @@ const ShopApprovalPage = () => {
     setIsActionLoading(true);
     try {
       await shopApi.updateShopStatus(shopId, status, reason);
-      message.success(status === 1 ? '�� ph� duy?t gian h�ng' : '�� t? ch?i gian h�ng');
+      message.success(status === 1 ? 'Đã phê duyệt gian hàng' : 'Đã từ chối gian hàng');
       await fetchShops();
       if (selectedShop?.id === shopId) {
         setIsModalOpen(false);
       }
     } catch (error: any) {
-      message.error(error.message || 'C?p nh?t tr?ng th�i shop th?t b?i');
+      message.error(error.message || 'Cập nhật trạng thái shop thất bại');
     } finally {
       setIsActionLoading(false);
     }
@@ -77,23 +77,23 @@ const ShopApprovalPage = () => {
 
   const columns = [
     {
-      title: 'T�n gian h�ng',
+      title: 'Tên gian hàng',
       dataIndex: 'name',
       key: 'name',
       render: (value: string) => <Text strong className="text-primary">{value}</Text>,
     },
     {
-      title: 'Ch? s? h?u',
+      title: 'Chủ sở hữu',
       key: 'owner',
       render: (_: unknown, record: Shop) => (
         <div className="flex flex-col">
-          <Text>{record.owner?.full_name || 'Chua c?p nh?t'}</Text>
+          <Text>{record.owner?.full_name || 'Chưa cập nhật'}</Text>
           <Text type="secondary" className="text-xs">{record.owner?.email || '-'}</Text>
         </div>
       ),
     },
     {
-      title: 'Tr?ng th�i',
+      title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
       render: (status: number) => {
@@ -102,7 +102,7 @@ const ShopApprovalPage = () => {
       },
     },
     {
-      title: 'Ng�y g?i y�u c?u',
+      title: 'Ngày gửi yêu cầu',
       key: 'created_at',
       render: (_: unknown, record: Shop) => {
         const created = record.created_at || record.createdAt;
@@ -110,7 +110,7 @@ const ShopApprovalPage = () => {
       },
     },
     {
-      title: 'Thao t�c',
+      title: 'Thao tác',
       key: 'action',
       render: (_: unknown, record: Shop) => (
         <Space size="middle">
@@ -121,7 +121,7 @@ const ShopApprovalPage = () => {
               setIsModalOpen(true);
             }}
           >
-            Xem h? so
+            Xem hồ sơ
           </Button>
           <Button
             type="primary"
@@ -130,15 +130,15 @@ const ShopApprovalPage = () => {
             loading={isActionLoading}
             onClick={() => handleUpdateStatus(record.id, 1)}
           >
-            Duy?t
+            Duyệt
           </Button>
           <Button
             danger
             icon={<CloseCircleOutlined />}
             loading={isActionLoading}
-            onClick={() => handleUpdateStatus(record.id, 2, 'Kh�ng d?t ti�u ch� ki?m duy?t')}
+            onClick={() => handleUpdateStatus(record.id, 2, 'Không đạt tiêu chí kiểm duyệt')}
           >
-            T? ch?i
+            Từ chối
           </Button>
         </Space>
       ),
@@ -149,8 +149,8 @@ const ShopApprovalPage = () => {
     <div className="space-y-6">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <Title level={2} className="!m-0 font-black text-slate-800">Ph� duy?t gian h�ng</Title>
-          <Text type="secondary">Th?m ??nh h? so v� c?p quy?n b�n cho shop m?i</Text>
+          <Title level={2} className="!m-0 font-black text-slate-800">Phê duyệt gian hàng</Title>
+          <Text type="secondary">Thẩm định hồ sơ và cấp quyền bán cho shop mới</Text>
         </div>
         <Button icon={<ReloadOutlined />} onClick={fetchShops} className="rounded-xl" />
       </div>
@@ -162,14 +162,14 @@ const ShopApprovalPage = () => {
           rowKey="id"
           pagination={{ pageSize: 10 }}
           loading={isLoading}
-          locale={{ emptyText: 'Kh�ng c� shop n�o ch? duy?t' }}
+          locale={{ emptyText: 'Không có shop nào chờ duyệt' }}
         />
       </Card>
 
       <Modal
         title={
           <span className="text-xl font-bold flex items-center gap-2">
-            <ShopOutlined /> Chi ti?t h? so gian h�ng
+            <ShopOutlined /> Chi tiết hồ sơ gian hàng
           </span>
         }
         open={isModalOpen}
@@ -177,26 +177,26 @@ const ShopApprovalPage = () => {
         footer={
           selectedShop
             ? [
-                <Button key="close" onClick={() => setIsModalOpen(false)}>
-                  ��ng
-                </Button>,
-                <Button
-                  key="reject"
-                  danger
-                  loading={isActionLoading}
-                  onClick={() => handleUpdateStatus(selectedShop.id, 2, 'Kh�ng d?t ti�u ch� ki?m duy?t')}
-                >
-                  T? ch?i y�u c?u
-                </Button>,
-                <Button
-                  key="approve"
-                  type="primary"
-                  loading={isActionLoading}
-                  onClick={() => handleUpdateStatus(selectedShop.id, 1)}
-                >
-                  Ph� duy?t ngay
-                </Button>,
-              ]
+              <Button key="close" onClick={() => setIsModalOpen(false)}>
+                Đóng
+              </Button>,
+              <Button
+                key="reject"
+                danger
+                loading={isActionLoading}
+                onClick={() => handleUpdateStatus(selectedShop.id, 2, 'Không đạt tiêu chí kiểm duyệt')}
+              >
+                Từ chối yêu cầu
+              </Button>,
+              <Button
+                key="approve"
+                type="primary"
+                loading={isActionLoading}
+                onClick={() => handleUpdateStatus(selectedShop.id, 1)}
+              >
+                Phê duyệt ngay
+              </Button>,
+            ]
             : undefined
         }
         width={760}
@@ -215,18 +215,18 @@ const ShopApprovalPage = () => {
               </div>
             </div>
 
-            <Descriptions title="Th�ng tin co b?n" bordered column={2}>
-              <Descriptions.Item label="Ch? s? h?u">{selectedShop.owner?.full_name || '-'}</Descriptions.Item>
-              <Descriptions.Item label="S? di?n tho?i">{selectedShop.owner?.phone || '-'}</Descriptions.Item>
+            <Descriptions title="Thông tin cơ bản" bordered column={2}>
+              <Descriptions.Item label="Chủ sở hữu">{selectedShop.owner?.full_name || '-'}</Descriptions.Item>
+              <Descriptions.Item label="Số điện thoại">{selectedShop.owner?.phone || '-'}</Descriptions.Item>
               <Descriptions.Item label="Email" span={2}>{selectedShop.owner?.email || '-'}</Descriptions.Item>
-              <Descriptions.Item label="�?a ch?" span={2}>{selectedShop.address || '-'}</Descriptions.Item>
+              <Descriptions.Item label="Địa chỉ" span={2}>{selectedShop.address || '-'}</Descriptions.Item>
               <Descriptions.Item label="Slug">{selectedShop.slug}</Descriptions.Item>
-              <Descriptions.Item label="Ng�y t?o">
+              <Descriptions.Item label="Ngày tạo">
                 {selectedShop.created_at || selectedShop.createdAt
                   ? new Date(selectedShop.created_at || (selectedShop.createdAt as string)).toLocaleString('vi-VN')
                   : '-'}
               </Descriptions.Item>
-              <Descriptions.Item label="M� t?" span={2}>{selectedShop.description || '-'}</Descriptions.Item>
+              <Descriptions.Item label="Mô tả" span={2}>{selectedShop.description || '-'}</Descriptions.Item>
             </Descriptions>
           </div>
         )}
@@ -236,4 +236,3 @@ const ShopApprovalPage = () => {
 };
 
 export default ShopApprovalPage;
-

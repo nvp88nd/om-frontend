@@ -30,7 +30,7 @@ const NotificationPage = () => {
       const data = await notificationApi.getNotifications({ page: 1, limit: 100 });
       setNotifications(data.items ?? []);
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? t?i danh s�ch th�ng b�o');
+      message.error(error.message || 'Không thể tải danh sách thông báo');
       setNotifications([]);
     } finally {
       setIsLoading(false);
@@ -42,10 +42,10 @@ const NotificationPage = () => {
   }, [fetchNotifications]);
 
   const tabs = [
-    { key: 'all', label: 'T?t c?' },
-    { key: '1', label: '�on h�ng' },
-    { key: '2', label: 'Khuy?n m�i' },
-    { key: '3', label: 'H? th?ng' },
+    { key: 'all', label: 'Tất cả' },
+    { key: '1', label: 'Đơn hàng' },
+    { key: '2', label: 'Khuyến mãi' },
+    { key: '3', label: 'Hệ thống' },
     { key: '4', label: 'Chat' },
   ];
 
@@ -69,7 +69,7 @@ const NotificationPage = () => {
       await notificationApi.markAsRead(id);
       setNotifications((prev) => prev.map((item) => (item.id === id ? { ...item, is_read: true } : item)));
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? d�nh ??u d� ??c');
+      message.error(error.message || 'Không thể đánh dấu đã đọc');
     }
   };
 
@@ -77,17 +77,19 @@ const NotificationPage = () => {
     try {
       await notificationApi.markAllAsRead();
       setNotifications((prev) => prev.map((item) => ({ ...item, is_read: true })));
-      message.success('�� d�nh ??u t?t c? th�ng b�o l� d� ??c');
+      message.success('Đã đánh dấu tất cả thông báo là đã đọc');
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? c?p nh?t th�ng b�o');
+      message.error(error.message || 'Không thể cập nhật thông báo');
     }
   };
 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center gap-3">
-        <Title level={3} className="!m-0 font-black flex items-center gap-2"><BellOutlined /> Th�ng b�o c?a t�i</Title>
-        <Button type="link" onClick={handleMarkAllAsRead}>��nh ??u t?t c? d� ??c</Button>
+        <Title level={3} className="!m-0 font-black flex items-center gap-2">
+          <BellOutlined /> Thông báo của tôi
+        </Title>
+        <Button type="link" onClick={handleMarkAllAsRead}>Đánh dấu tất cả đã đọc</Button>
       </div>
 
       <Card className="rounded-2xl border-none shadow-sm overflow-hidden p-0">
@@ -96,7 +98,7 @@ const NotificationPage = () => {
           loading={isLoading}
           itemLayout="horizontal"
           dataSource={filteredNotifications}
-          locale={{ emptyText: 'Chua c� th�ng b�o n�o' }}
+          locale={{ emptyText: 'Chưa có thông báo nào' }}
           className="notification-list"
           renderItem={(item) => {
             const isRead = item.is_read === true || Number(item.is_read) === 1;
@@ -135,4 +137,3 @@ const NotificationPage = () => {
 };
 
 export default NotificationPage;
-

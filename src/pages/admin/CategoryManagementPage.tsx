@@ -30,7 +30,7 @@ const CategoryManagementPage = () => {
       const data = await productApi.getCategories();
       setCategories(data ?? []);
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? t?i danh m?c');
+      message.error(error.message || 'Không thể tải danh mục');
       setCategories([]);
     } finally {
       setIsLoading(false);
@@ -64,10 +64,10 @@ const CategoryManagementPage = () => {
       setIsSubmitting(true);
       if (editingCategory) {
         await productApi.updateCategory(editingCategory.id, payload);
-        message.success('C?p nh?t danh m?c th�nh c�ng');
+        message.success('Cập nhật danh mục thành công');
       } else {
         await productApi.createCategory(payload);
-        message.success('T?o danh m?c th�nh c�ng');
+        message.success('Tạo danh mục thành công');
       }
 
       setIsModalOpen(false);
@@ -77,7 +77,7 @@ const CategoryManagementPage = () => {
       if (error?.errorFields) {
         return;
       }
-      message.error(error.message || 'Kh�ng th? luu danh m?c');
+      message.error(error.message || 'Không thể lưu danh mục');
     } finally {
       setIsSubmitting(false);
     }
@@ -86,10 +86,10 @@ const CategoryManagementPage = () => {
   const handleDelete = async (id: string) => {
     try {
       await productApi.deleteCategory(id);
-      message.success('�� x�a danh m?c');
+      message.success('Đã xóa danh mục');
       await fetchCategories();
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? x�a danh m?c');
+      message.error(error.message || 'Không thể xóa danh mục');
     }
   };
 
@@ -100,7 +100,7 @@ const CategoryManagementPage = () => {
 
   const columns = [
     {
-      title: 'T�n danh m?c',
+      title: 'Tên danh mục',
       dataIndex: 'name',
       key: 'name',
       render: (value: string) => (
@@ -117,21 +117,21 @@ const CategoryManagementPage = () => {
       render: (value: string) => <Tag color="blue">{value}</Tag>,
     },
     {
-      title: 'S? s?n ph?m',
+      title: 'Số sản phẩm',
       key: 'productCount',
       align: 'center' as const,
       render: () => '-',
     },
     {
-      title: 'Thao t�c',
+      title: 'Thao tác',
       key: 'action',
       render: (_: unknown, record: Category) => (
         <Space>
           <Button type="text" icon={<EditOutlined />} onClick={() => openEditModal(record)} />
           <Popconfirm
-            title="X�a danh m?c n�y?"
-            okText="X�a"
-            cancelText="H?y"
+            title="Xóa danh mục này?"
+            okText="Xóa"
+            cancelText="Hủy"
             onConfirm={() => handleDelete(record.id)}
           >
             <Button type="text" danger icon={<DeleteOutlined />} />
@@ -145,13 +145,13 @@ const CategoryManagementPage = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-center gap-3">
         <div>
-          <Title level={2} className="!m-0 font-black">Qu?n l� danh m?c</Title>
-          <Text type="secondary">Qu?n tr? danh m?c s?n ph?m tr�n to�n s�n</Text>
+          <Title level={2} className="!m-0 font-black">Quản lý danh mục</Title>
+          <Text type="secondary">Quản trị danh mục sản phẩm trên toàn sàn</Text>
         </div>
         <Space>
           <Button icon={<ReloadOutlined />} onClick={fetchCategories} className="rounded-xl" />
           <Button type="primary" icon={<PlusOutlined />} size="large" className="rounded-xl" onClick={openCreateModal}>
-            Th�m danh m?c
+            Thêm danh mục
           </Button>
         </Space>
       </div>
@@ -162,29 +162,29 @@ const CategoryManagementPage = () => {
           dataSource={rows}
           loading={isLoading}
           pagination={{ pageSize: 10 }}
-          locale={{ emptyText: 'Chua c� danh m?c n�o' }}
+          locale={{ emptyText: 'Chưa có danh mục nào' }}
         />
       </Card>
 
       <Modal
-        title={editingCategory ? 'C?p nh?t danh m?c' : 'Th�m danh m?c m?i'}
+        title={editingCategory ? 'Cập nhật danh mục' : 'Thêm danh mục mới'}
         open={isModalOpen}
         onCancel={() => setIsModalOpen(false)}
         onOk={handleSubmit}
         confirmLoading={isSubmitting}
-        okText="Luu"
-        cancelText="H?y"
+        okText="Lưu"
+        cancelText="Hủy"
       >
         <Form form={form} layout="vertical" className="mt-4">
-          <Form.Item label="T�n danh m?c" name="name" rules={[{ required: true, message: 'Vui l�ng nh?p t�n danh m?c' }]}>
-            <Input placeholder="V� d?: �i?n t?" onBlur={(event) => {
+          <Form.Item label="Tên danh mục" name="name" rules={[{ required: true, message: 'Vui lòng nhập tên danh mục' }]}>
+            <Input placeholder="Ví dụ: Điện tử" onBlur={(event) => {
               const currentSlug = form.getFieldValue('slug');
               if (!currentSlug) {
                 form.setFieldValue('slug', toSlug(event.target.value));
               }
             }} />
           </Form.Item>
-          <Form.Item label="Slug" name="slug" rules={[{ required: true, message: 'Vui l�ng nh?p slug' }]}>
+          <Form.Item label="Slug" name="slug" rules={[{ required: true, message: 'Vui lòng nhập slug' }]}>
             <Input placeholder="dien-tu" />
           </Form.Item>
         </Form>
@@ -194,4 +194,3 @@ const CategoryManagementPage = () => {
 };
 
 export default CategoryManagementPage;
-

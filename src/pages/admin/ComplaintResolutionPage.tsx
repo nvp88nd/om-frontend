@@ -8,9 +8,9 @@ import { ComplaintStatus } from '@/interfaces/complaint-violation.interface';
 const { Title, Text } = Typography;
 
 const getStatusMeta = (status: number) => {
-  if (status === ComplaintStatus.PENDING) return { color: 'orange', text: 'M?i ti?p nh?n' };
-  if (status === ComplaintStatus.PROCESSED) return { color: 'green', text: '�� x? l�' };
-  return { color: 'red', text: 'T? ch?i' };
+  if (status === ComplaintStatus.PENDING) return { color: 'orange', text: 'Mới tiếp nhận' };
+  if (status === ComplaintStatus.PROCESSED) return { color: 'green', text: 'Đã xử lý' };
+  return { color: 'red', text: 'Từ chối' };
 };
 
 const ComplaintResolutionPage = () => {
@@ -23,7 +23,7 @@ const ComplaintResolutionPage = () => {
       const data = await complaintViolationApi.getComplaints();
       setComplaints(data ?? []);
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? t?i danh s�ch khi?u n?i');
+      message.error(error.message || 'Không thể tải danh sách khiếu nại');
       setComplaints([]);
     } finally {
       setIsLoading(false);
@@ -37,10 +37,10 @@ const ComplaintResolutionPage = () => {
   const handleUpdateStatus = async (id: string, status: ComplaintStatus) => {
     try {
       await complaintViolationApi.updateComplaintStatus(id, status);
-      message.success('C?p nh?t tr?ng th�i khi?u n?i th�nh c�ng');
+      message.success('Cập nhật trạng thái khiếu nại thành công');
       await fetchComplaints();
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? c?p nh?t tr?ng th�i khi?u n?i');
+      message.error(error.message || 'Không thể cập nhật trạng thái khiếu nại');
     }
   };
 
@@ -55,13 +55,13 @@ const ComplaintResolutionPage = () => {
 
   const columns = [
     {
-      title: 'M� khi?u n?i',
+      title: 'Mã khiếu nại',
       dataIndex: 'id',
       key: 'id',
       render: (value: string) => <Text strong>{value}</Text>,
     },
     {
-      title: '�?i tu?ng',
+      title: 'Đối tượng',
       key: 'target',
       render: (_: unknown, record: Complaint) => (
         <div className="flex flex-col">
@@ -71,24 +71,24 @@ const ComplaintResolutionPage = () => {
       ),
     },
     {
-      title: 'L� do',
+      title: 'Lý do',
       dataIndex: 'reason',
       key: 'reason',
       ellipsis: true,
     },
     {
-      title: 'Tr?ng th�i',
+      title: 'Trạng thái',
       key: 'status',
       render: (_: unknown, record: any) => <Tag color={record.statusMeta.color}>{record.statusMeta.text}</Tag>,
     },
     {
-      title: 'Ng�y g?i',
+      title: 'Ngày gửi',
       dataIndex: 'created_at',
       key: 'created_at',
       render: (value: string) => (value ? new Date(value).toLocaleString('vi-VN') : '-'),
     },
     {
-      title: 'Thao t�c',
+      title: 'Thao tác',
       key: 'action',
       render: (_: unknown, record: Complaint) => (
         <Space>
@@ -100,7 +100,7 @@ const ComplaintResolutionPage = () => {
             disabled={Number(record.status) === ComplaintStatus.PROCESSED}
             onClick={() => handleUpdateStatus(record.id, ComplaintStatus.PROCESSED)}
           >
-            X? l�
+            Xử lý
           </Button>
           <Button
             danger
@@ -109,7 +109,7 @@ const ComplaintResolutionPage = () => {
             disabled={Number(record.status) === ComplaintStatus.REJECTED}
             onClick={() => handleUpdateStatus(record.id, ComplaintStatus.REJECTED)}
           >
-            T? ch?i
+            Từ chối
           </Button>
         </Space>
       ),
@@ -120,8 +120,8 @@ const ComplaintResolutionPage = () => {
     <div className="space-y-6">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <Title level={2} className="!m-0 font-black">X? l� khi?u n?i</Title>
-          <Text type="secondary">Theo d�i v� x? l� c�c tranh ch?p tr�n h? th?ng</Text>
+          <Title level={2} className="!m-0 font-black">Xử lý khiếu nại</Title>
+          <Text type="secondary">Theo dõi và xử lý các tranh chấp trên hệ thống</Text>
         </div>
         <Button icon={<ReloadOutlined />} onClick={fetchComplaints} className="rounded-xl" />
       </div>
@@ -132,7 +132,7 @@ const ComplaintResolutionPage = () => {
           dataSource={rows}
           rowKey="id"
           loading={isLoading}
-          locale={{ emptyText: 'Kh�ng c� khi?u n?i n�o' }}
+          locale={{ emptyText: 'Không có khiếu nại nào' }}
         />
       </Card>
     </div>
@@ -140,4 +140,3 @@ const ComplaintResolutionPage = () => {
 };
 
 export default ComplaintResolutionPage;
-

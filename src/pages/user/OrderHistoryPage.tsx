@@ -31,15 +31,15 @@ const formatPrice = (price: number) =>
 const getStatusTag = (status: OrderStatus | string) => {
   switch (status) {
     case OrderStatus.PENDING:
-      return <Tag icon={<ClockCircleOutlined />} color="warning">CH? X�C NH?N</Tag>;
+      return <Tag icon={<ClockCircleOutlined />} color="warning">CHỜ XÁC NHẬN</Tag>;
     case OrderStatus.PROCESSING:
-      return <Tag icon={<ClockCircleOutlined />} color="processing">�ANG X? L�</Tag>;
+      return <Tag icon={<ClockCircleOutlined />} color="processing">ĐANG XỬ LÝ</Tag>;
     case OrderStatus.SHIPPED:
-      return <Tag icon={<CarOutlined />} color="purple">�ANG GIAO H�NG</Tag>;
+      return <Tag icon={<CarOutlined />} color="purple">ĐANG GIAO HÀNG</Tag>;
     case OrderStatus.DELIVERED:
-      return <Tag icon={<CheckCircleOutlined />} color="success">HO�N TH�NH</Tag>;
+      return <Tag icon={<CheckCircleOutlined />} color="success">HOÀN THÀNH</Tag>;
     case OrderStatus.CANCELLED:
-      return <Tag icon={<CloseCircleOutlined />} color="error">�� H?Y</Tag>;
+      return <Tag icon={<CloseCircleOutlined />} color="error">ĐÃ HỦY</Tag>;
     default:
       return <Tag>{String(status)}</Tag>;
   }
@@ -56,7 +56,7 @@ const OrderHistoryPage = () => {
       const data = await orderApi.getMyOrders();
       setOrders(data ?? []);
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? t?i l?ch s? don h�ng');
+      message.error(error.message || 'Không thể tải lịch sử đơn hàng');
       setOrders([]);
     } finally {
       setIsLoading(false);
@@ -70,10 +70,10 @@ const OrderHistoryPage = () => {
   const handleCancelOrder = async (orderId: string) => {
     try {
       await orderApi.cancelOrder(orderId);
-      message.success('�� h?y don h�ng');
+      message.success('Đã hủy đơn hàng');
       await fetchOrders();
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? h?y don h�ng');
+      message.error(error.message || 'Không thể hủy đơn hàng');
     }
   };
 
@@ -86,7 +86,7 @@ const OrderHistoryPage = () => {
     <Card className="mb-4 rounded-2xl shadow-sm border-slate-100 hover:border-orange-200 transition-all overflow-hidden" bodyStyle={{ padding: 0 }}>
       <div className="flex justify-between items-center p-4 bg-slate-50/50 border-b border-slate-50">
         <Space>
-          <Text className="font-bold text-slate-800">M� don: {order.id}</Text>
+          <Text className="font-bold text-slate-800">Mã đơn: {order.id}</Text>
           <Divider type="vertical" />
           <Text type="secondary" className="text-xs">{new Date(order.createdAt).toLocaleDateString('vi-VN')}</Text>
         </Space>
@@ -101,7 +101,7 @@ const OrderHistoryPage = () => {
             </div>
             <div className="flex-1 min-w-0">
               <Title level={5} className="!m-0 !mb-1 text-sm md:text-base line-clamp-1">{item.product_name}</Title>
-              <Text type="secondary" className="text-xs block mb-1">Ph�n lo?i: {item.variant_name || 'M?c ??nh'}</Text>
+              <Text type="secondary" className="text-xs block mb-1">Phân loại: {item.variant_name || 'Mặc định'}</Text>
               <Text className="text-xs font-medium">x{item.quantity}</Text>
             </div>
             <div className="text-right">
@@ -116,28 +116,28 @@ const OrderHistoryPage = () => {
         <div>
           {order.status === OrderStatus.DELIVERED && (
             <Text className="text-green-600 text-xs flex items-center gap-1 font-medium">
-              <CheckCircleOutlined /> �on h�ng d� ???c giao th�nh c�ng
+              <CheckCircleOutlined /> Đơn hàng đã được giao thành công
             </Text>
           )}
         </div>
         <div className="flex flex-col items-end gap-4">
           <div className="flex items-center gap-2">
-            <Text className="text-slate-500">Th�nh ti?n:</Text>
+            <Text className="text-slate-500">Thành tiền:</Text>
             <Title level={3} className="!m-0 text-primary !font-black">{formatPrice(Number(order.total_amount || 0))}</Title>
           </div>
           <div className="flex gap-2">
             {order.status === OrderStatus.PENDING && (
               <Button danger className="rounded-lg font-bold" onClick={() => handleCancelOrder(order.id)}>
-                H?y don h�ng
+                Hủy đơn hàng
               </Button>
             )}
             {order.status === OrderStatus.DELIVERED && (
               <Button type="primary" className="rounded-lg font-bold bg-orange-500 border-none">
-                ��nh gi�
+                Đánh giá
               </Button>
             )}
             <Button className="rounded-lg font-bold flex items-center gap-1" href={`/products`}>
-              Mua l?i <RightOutlined className="text-[10px]" />
+              Mua lại <RightOutlined className="text-[10px]" />
             </Button>
           </div>
         </div>
@@ -148,8 +148,8 @@ const OrderHistoryPage = () => {
   return (
     <div>
       <div className="mb-8">
-        <Title level={4} className="!mb-1">�on mua</Title>
-        <Text type="secondary">Theo d�i v� qu?n l� c�c don h�ng c?a b?n</Text>
+        <Title level={4} className="!mb-1">Đơn mua</Title>
+        <Text type="secondary">Theo dõi và quản lý các đơn hàng của bạn</Text>
       </div>
 
       <Tabs
@@ -157,12 +157,12 @@ const OrderHistoryPage = () => {
         onChange={setActiveTab}
         className="order-tabs"
         items={[
-          { key: 'ALL', label: 'T?t c?' },
-          { key: OrderStatus.PENDING, label: 'Ch? x�c nh?n' },
-          { key: OrderStatus.PROCESSING, label: '�ang x? l�' },
-          { key: OrderStatus.SHIPPED, label: '�ang giao' },
-          { key: OrderStatus.DELIVERED, label: 'Ho�n th�nh' },
-          { key: OrderStatus.CANCELLED, label: '�� h?y' },
+          { key: 'ALL', label: 'Tất cả' },
+          { key: OrderStatus.PENDING, label: 'Chờ xác nhận' },
+          { key: OrderStatus.PROCESSING, label: 'Đang xử lý' },
+          { key: OrderStatus.SHIPPED, label: 'Đang giao' },
+          { key: OrderStatus.DELIVERED, label: 'Hoàn thành' },
+          { key: OrderStatus.CANCELLED, label: 'Đã hủy' },
         ]}
       />
 
@@ -175,14 +175,14 @@ const OrderHistoryPage = () => {
           <Card className="rounded-2xl border-none shadow-sm py-20 text-center">
             <Empty
               image={Empty.PRESENTED_IMAGE_SIMPLE}
-              description={<Text type="secondary">Chua c� don h�ng n�o ? tr?ng th�i n�y</Text>}
+              description={<Text type="secondary">Chưa có đơn hàng nào ở trạng thái này</Text>}
             >
               <Space>
                 <Button type="primary" onClick={() => fetchOrders()} className="mt-4 rounded-lg">
-                  T?i l?i
+                  Tải lại
                 </Button>
                 <Link to="/products">
-                  <Button className="mt-4 rounded-lg">Mua s?m ngay</Button>
+                  <Button className="mt-4 rounded-lg">Mua sắm ngay</Button>
                 </Link>
               </Space>
             </Empty>
@@ -194,4 +194,3 @@ const OrderHistoryPage = () => {
 };
 
 export default OrderHistoryPage;
-

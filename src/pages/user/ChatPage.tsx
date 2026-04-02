@@ -50,7 +50,7 @@ const ChatPage = () => {
         setActiveChat(roomList[0].id);
       }
     } catch (error: any) {
-      message.error(error.message || 'Unable to fetch chat rooms');
+      message.error(error.message || 'Không thể tải danh sách phòng chat');
       setRooms([]);
     } finally {
       setIsLoadingRooms(false);
@@ -66,7 +66,7 @@ const ChatPage = () => {
       setMessages(data ?? []);
       await chatApi.markAsRead(roomId);
     } catch (error: any) {
-      message.error(error.message || 'Unable to fetch messages');
+      message.error(error.message || 'Không thể tải tin nhắn');
       setMessages([]);
     } finally {
       setIsLoadingMessages(false);
@@ -88,8 +88,8 @@ const ChatPage = () => {
       .map((room) => {
         const isCustomer = room.customer?.id === user?.id;
         const displayName = isCustomer
-          ? room.shop?.name || 'Shop'
-          : room.customer?.full_name || room.customer?.email || 'Customer';
+          ? room.shop?.name || 'Cửa hàng'
+          : room.customer?.full_name || room.customer?.email || 'Khách hàng';
 
         const sortedMessages = [...(room.messages || [])].sort((a, b) => {
           const aTime = new Date(a.created_at || a.createdAt || 0).getTime();
@@ -103,7 +103,7 @@ const ChatPage = () => {
         return {
           ...room,
           displayName,
-          lastMessage: lastMessage?.content || 'No message yet',
+          lastMessage: lastMessage?.content || 'Chưa có tin nhắn',
           lastTime: lastMessage?.created_at || lastMessage?.createdAt,
           unread,
         };
@@ -131,7 +131,7 @@ const ChatPage = () => {
       setMessageText('');
       await fetchRooms();
     } catch (error: any) {
-      message.error(error.message || 'Unable to send message');
+      message.error(error.message || 'Không thể gửi tin nhắn');
     } finally {
       setIsSending(false);
     }
@@ -143,12 +143,12 @@ const ChatPage = () => {
         <Sider width={320} theme="light" className="border-r border-slate-100 p-0 overflow-auto">
           <div className="p-4 border-b border-slate-50 space-y-3">
             <div className="flex items-center justify-between">
-              <Title level={4} className="!m-0 font-black">Chat</Title>
+              <Title level={4} className="!m-0 font-black">Trò chuyện</Title>
               <Button size="small" icon={<ReloadOutlined />} onClick={fetchRooms} loading={isLoadingRooms} />
             </div>
             <Input
               prefix={<SearchOutlined className="text-slate-400" />}
-              placeholder="Search room..."
+              placeholder="Tìm phòng chat..."
               className="rounded-xl bg-slate-50 border-none h-10"
               allowClear
               value={search}
@@ -161,7 +161,7 @@ const ChatPage = () => {
           ) : (
             <List
               dataSource={normalizedRooms}
-              locale={{ emptyText: <Empty description="No chat room" /> }}
+              locale={{ emptyText: <Empty description="Không có cuộc hội thoại nào" /> }}
               renderItem={(item: any) => (
                 <List.Item
                   className={`px-4 py-4 cursor-pointer hover:bg-slate-50 transition-colors ${activeChat === item.id ? 'bg-primary/5 border-r-4 border-primary' : ''}`}
@@ -194,9 +194,9 @@ const ChatPage = () => {
             <Space size="middle">
               <Avatar icon={activeRoom?.shop?.id ? <ShopOutlined /> : <UserOutlined />} className="bg-primary shadow-sm" />
               <div>
-                <Title level={5} className="!m-0 leading-none">{activeRoom?.displayName || 'No room selected'}</Title>
+                <Title level={5} className="!m-0 leading-none">{activeRoom?.displayName || 'Chưa chọn cuộc hội thoại'}</Title>
                 <Text type="secondary" className="text-[10px]">
-                  {activeRoom ? 'Connected to chat REST API' : 'Choose a conversation'}
+                  {activeRoom ? 'Đã kết nối trực tuyến' : 'Hãy chọn một người để bắt đầu trò chuyện'}
                 </Text>
               </div>
             </Space>
@@ -206,7 +206,7 @@ const ChatPage = () => {
             {isLoadingMessages ? (
               <div className="py-8 text-center"><Spin /></div>
             ) : messages.length === 0 ? (
-              <Empty description="No message yet" />
+              <Empty description="Chưa có tin nhắn nào" />
             ) : (
               messages.map((msg) => {
                 const senderId = msg.sender?.id || msg.sender_id;
@@ -232,7 +232,7 @@ const ChatPage = () => {
               <Button type="text" icon={<PictureOutlined className="text-xl text-slate-400" />} />
               <Button type="text" icon={<SmileOutlined className="text-xl text-slate-400" />} />
               <Input
-                placeholder="Type your message..."
+                placeholder="Nhập tin nhắn..."
                 className="flex-1 h-12 rounded-2xl bg-slate-50 border-none px-4"
                 value={messageText}
                 onChange={(event) => setMessageText(event.target.value)}

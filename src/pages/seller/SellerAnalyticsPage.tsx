@@ -23,7 +23,7 @@ const SellerAnalyticsPage = () => {
       setOrders(ordersResp ?? []);
       setProducts(productsResp.items ?? []);
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? t?i d? li?u ph�n t�ch');
+      message.error(error.message || 'Không thể tải dữ liệu phân tích');
       setOrders([]);
       setProducts([]);
     } finally {
@@ -67,7 +67,7 @@ const SellerAnalyticsPage = () => {
     for (const order of orders) {
       for (const item of order.items ?? []) {
         const productId = item.variant?.product?.id || item.id;
-        const productName = item.variant?.product?.name || 'S?n ph?m';
+        const productName = item.variant?.product?.name || 'Sản phẩm';
         const current = map.get(productId) || { name: productName, sales: 0, revenue: 0 };
 
         current.sales += Number(item.quantity || 0);
@@ -91,60 +91,60 @@ const SellerAnalyticsPage = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-center gap-3">
         <div>
-          <Title level={2} className="!m-0 font-black">Ph�n t�ch kinh doanh</Title>
-          <Text type="secondary">Theo d�i c�c ch? s? tang tru?ng theo d? li?u don h�ng th?c t?</Text>
+          <Title level={2} className="!m-0 font-black">Phân tích kinh doanh</Title>
+          <Text type="secondary">Theo dõi các chỉ số tăng trưởng theo dữ liệu đơn hàng thực tế</Text>
         </div>
         <Button icon={<ReloadOutlined />} onClick={fetchData} className="rounded-xl" loading={isLoading}>
-          L�m m?i
+          Làm mới
         </Button>
       </div>
 
       <Row gutter={[24, 24]}>
         <Col xs={24} md={12} xl={6}>
           <Card className="rounded-2xl border-none shadow-sm p-4 border-l-4 border-l-primary" loading={isLoading}>
-            <Statistic title="Lu?t xem shop (u?c t�nh)" value={metrics.productViewsProxy} prefix={<EyeOutlined />} />
-            <Text type="secondary" className="text-xs">D?a tr�n tuong t�c don h�ng</Text>
+            <Statistic title="Lượt xem shop (ước tính)" value={metrics.productViewsProxy} prefix={<EyeOutlined />} />
+            <Text type="secondary" className="text-xs">Dựa trên tương tác đơn hàng</Text>
           </Card>
         </Col>
         <Col xs={24} md={12} xl={6}>
           <Card className="rounded-2xl border-none shadow-sm p-4 border-l-4 border-l-green-500" loading={isLoading}>
-            <Statistic title="�on h�ng" value={metrics.totalOrders} prefix={<ShoppingCartOutlined />} />
-            <Text type="success" className="text-xs font-bold">{metrics.completedOrders} don ho�n t?t</Text>
+            <Statistic title="Đơn hàng" value={metrics.totalOrders} prefix={<ShoppingCartOutlined />} />
+            <Text type="success" className="text-xs font-bold">{metrics.completedOrders} đơn hoàn tất</Text>
           </Card>
         </Col>
         <Col xs={24} md={12} xl={6}>
           <Card className="rounded-2xl border-none shadow-sm p-4 border-l-4 border-l-orange-500" loading={isLoading}>
-            <Statistic title="T? l? ho�n t?t" value={metrics.conversionRate.toFixed(1)} suffix="%" prefix={<RiseOutlined />} />
-            <Text type="secondary" className="text-xs">Theo tr?ng th�i don</Text>
+            <Statistic title="Tỷ lệ hoàn tất" value={metrics.conversionRate.toFixed(1)} suffix="%" prefix={<RiseOutlined />} />
+            <Text type="secondary" className="text-xs">Theo trạng thái đơn</Text>
           </Card>
         </Col>
         <Col xs={24} md={12} xl={6}>
           <Card className="rounded-2xl border-none shadow-sm p-4 border-l-4 border-l-purple-500" loading={isLoading}>
-            <Statistic title="Doanh thu" value={metrics.totalRevenue} prefix={<DollarCircleOutlined />} suffix="d" />
-            <Text type="secondary" className="text-xs">T? don d� ho�n th�nh</Text>
+            <Statistic title="Doanh thu" value={metrics.totalRevenue} prefix={<DollarCircleOutlined />} suffix="đ" />
+            <Text type="secondary" className="text-xs">Từ đơn đã hoàn thành</Text>
           </Card>
         </Col>
       </Row>
 
-      <Card title={<span className="font-bold">Top s?n ph?m b�n ch?y</span>} className="rounded-2xl border-none shadow-sm" loading={isLoading}>
+      <Card title={<span className="font-bold">Top sản phẩm bán chạy</span>} className="rounded-2xl border-none shadow-sm" loading={isLoading}>
         <Table
           dataSource={topProducts}
           pagination={false}
-          locale={{ emptyText: products.length === 0 ? 'Chua c� d? li?u s?n ph?m' : 'Chua c� d? li?u b�n h�ng' }}
+          locale={{ emptyText: products.length === 0 ? 'Chưa có dữ liệu sản phẩm' : 'Chưa có dữ liệu bán hàng' }}
           columns={[
-            { title: 'T�n s?n ph?m', dataIndex: 'name', key: 'name', render: (value) => <Text strong>{value}</Text> },
-            { title: '�� b�n', dataIndex: 'sales', key: 'sales' },
+            { title: 'Tên sản phẩm', dataIndex: 'name', key: 'name', render: (value) => <Text strong>{value}</Text> },
+            { title: 'Đã bán', dataIndex: 'sales', key: 'sales' },
             {
               title: 'Doanh thu',
               dataIndex: 'revenue',
               key: 'revenue',
-              render: (value) => <Text strong className="text-primary">{Number(value).toLocaleString('vi-VN')} d</Text>,
+              render: (value) => <Text strong className="text-primary">{Number(value).toLocaleString('vi-VN')} đ</Text>,
             },
             {
-              title: 'Xu hu?ng',
+              title: 'Xu hướng',
               key: 'trend',
               render: (_: unknown, record: any) => (
-                <Tag color={record.sales > 0 ? 'green' : 'default'}>{record.sales > 0 ? 'Tang' : '?n ??nh'}</Tag>
+                <Tag color={record.sales > 0 ? 'green' : 'default'}>{record.sales > 0 ? 'Tăng' : 'Ổn định'}</Tag>
               ),
             },
           ]}
@@ -155,4 +155,3 @@ const SellerAnalyticsPage = () => {
 };
 
 export default SellerAnalyticsPage;
-

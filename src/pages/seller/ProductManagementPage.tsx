@@ -32,7 +32,7 @@ const ProductManagementPage = () => {
       setProducts(resp.items ?? []);
       setTotal(resp.total ?? 0);
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? t?i danh s�ch s?n ph?m');
+      message.error(error.message || 'Không thể tải danh sách sản phẩm');
       setProducts([]);
       setTotal(0);
     } finally {
@@ -47,24 +47,24 @@ const ProductManagementPage = () => {
   const handleDelete = async (id: string) => {
     try {
       await productApi.deleteProduct(id);
-      message.success('�� x�a s?n ph?m');
+      message.success('Đã xóa sản phẩm');
       await fetchProducts();
     } catch (error: any) {
-      message.error(error.message || 'X�a s?n ph?m th?t b?i');
+      message.error(error.message || 'Xóa sản phẩm thất bại');
     }
   };
 
   const statusTag = (status: number) => {
-    if (status === 2) return <Tag color="green" className="rounded-full px-3">�ang b�n</Tag>;
-    if (status === 1) return <Tag color="orange" className="rounded-full px-3">Ch? duy?t</Tag>;
-    if (status === 3) return <Tag color="red" className="rounded-full px-3">T? ch?i</Tag>;
-    return <Tag color="default" className="rounded-full px-3">Nh�p</Tag>;
+    if (status === 2) return <Tag color="green" className="rounded-full px-3">Đang bán</Tag>;
+    if (status === 1) return <Tag color="orange" className="rounded-full px-3">Chờ duyệt</Tag>;
+    if (status === 3) return <Tag color="red" className="rounded-full px-3">Từ chối</Tag>;
+    return <Tag color="default" className="rounded-full px-3">Nháp</Tag>;
   };
 
   const columns = useMemo(
     () => [
       {
-        title: 'S?n ph?m',
+        title: 'Sản phẩm',
         key: 'product',
         width: 420,
         render: (_: any, record: any) => {
@@ -93,12 +93,12 @@ const ProductManagementPage = () => {
         },
       },
       {
-        title: 'Ph�n lo?i',
+        title: 'Phân loại',
         key: 'category',
         render: (_: any, record: any) => record.category?.name || '-',
       },
       {
-        title: 'Gi� b�n',
+        title: 'Giá bán',
         dataIndex: 'base_price',
         key: 'price',
         render: (price: number) => (
@@ -108,7 +108,7 @@ const ProductManagementPage = () => {
         ),
       },
       {
-        title: 'Kho h�ng',
+        title: 'Kho hàng',
         key: 'stock',
         render: (_: any, record: any) => {
           const stock = (record.variants ?? []).reduce(
@@ -119,26 +119,26 @@ const ProductManagementPage = () => {
         },
       },
       {
-        title: '�� b�n',
+        title: 'Đã bán',
         key: 'sold',
         render: () => 0,
       },
       {
-        title: 'Tr?ng th�i',
+        title: 'Trạng thái',
         dataIndex: 'status',
         key: 'status',
         render: (status: number) => statusTag(Number(status)),
       },
       {
-        title: 'Thao t�c',
+        title: 'Thao tác',
         key: 'action',
         align: 'center' as const,
         render: (_: any, record: any) => (
           <Space size="small">
-            <Tooltip title="Xem chi ti?t">
+            <Tooltip title="Xem chi tiết">
               <Button type="text" icon={<EyeOutlined />} onClick={() => navigate(`/products/${record.id}`)} size="small" />
             </Tooltip>
-            <Tooltip title="Ch?nh s?a">
+            <Tooltip title="Chỉnh sửa">
               <Button
                 type="text"
                 icon={<EditOutlined className="text-blue-500" />}
@@ -146,11 +146,11 @@ const ProductManagementPage = () => {
                 onClick={() => navigate(`/seller-center/products/edit/${record.id}`)}
               />
             </Tooltip>
-            <Tooltip title="X�a">
+            <Tooltip title="Xóa">
               <Popconfirm
-                title="X�a s?n ph?m n�y?"
-                okText="X�a"
-                cancelText="H?y"
+                title="Xóa sản phẩm này?"
+                okText="Xóa"
+                cancelText="Hủy"
                 onConfirm={() => handleDelete(record.id)}
               >
                 <Button type="text" icon={<DeleteOutlined className="text-red-500" />} size="small" />
@@ -167,8 +167,8 @@ const ProductManagementPage = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-end">
         <div>
-          <Title level={2} className="!m-0 font-black">Qu?n l� s?n ph?m</Title>
-          <Text type="secondary">Qu?n l� kho h�ng v� th�ng tin s?n ph?m c?a b?n</Text>
+          <Title level={2} className="!m-0 font-black">Quản lý sản phẩm</Title>
+          <Text type="secondary">Quản lý kho hàng và thông tin sản phẩm của bạn</Text>
         </div>
         <Space>
           <Button icon={<ReloadOutlined />} onClick={fetchProducts} className="rounded-xl" />
@@ -179,7 +179,7 @@ const ProductManagementPage = () => {
             className="rounded-xl font-bold shadow-md shadow-primary/20"
             onClick={() => navigate('/seller-center/products/create')}
           >
-            Th�m s?n ph?m m?i
+            Thêm sản phẩm mới
           </Button>
         </Space>
       </div>
@@ -187,7 +187,7 @@ const ProductManagementPage = () => {
       <Card className="rounded-2xl border-none shadow-sm">
         <div className="flex flex-col md:flex-row gap-4 mb-6">
           <Input
-            placeholder="T�m ki?m theo t�n s?n ph?m..."
+            placeholder="Tìm kiếm theo tên sản phẩm..."
             prefix={<SearchOutlined className="text-slate-400" />}
             className="max-w-md h-10 rounded-xl"
             allowClear
@@ -209,7 +209,7 @@ const ProductManagementPage = () => {
             total,
             pageSize: 10,
             onChange: (nextPage) => setPage(nextPage),
-            showTotal: (value) => `T?ng c?ng ${value} s?n ph?m`,
+            showTotal: (value) => `Tổng cộng ${value} sản phẩm`,
           }}
         />
       </Card>

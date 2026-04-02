@@ -12,6 +12,7 @@ import {
   SettingOutlined,
   ShopOutlined,
   ShoppingOutlined,
+  TransactionOutlined,
   UserOutlined
 } from '@ant-design/icons';
 import { Avatar, Badge, Button, Dropdown, Layout, Menu, Space, Typography, message, type MenuProps } from 'antd';
@@ -58,11 +59,11 @@ const AdminLayout = () => {
       icon: <SafetyCertificateOutlined />,
       label: <Link to="/admin/complaints">Xử lý khiếu nại</Link>,
     },
-    // {
-    //   key: '/admin/finance',
-    //   icon: <TransactionOutlined />,
-    //   label: <Link to="/admin/finance">Tài chính & Đối soát</Link>,
-    // },
+    {
+      key: '/admin/finance',
+      icon: <TransactionOutlined />,
+      label: <Link to="/admin/finance">Tài chính & Đối soát</Link>,
+    },
     {
       key: '/admin/content',
       icon: <FileTextOutlined />,

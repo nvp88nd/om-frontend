@@ -38,16 +38,16 @@ const CategoryPage = () => {
     <div className="space-y-8 pb-10">
       <Breadcrumb
         items={[
-          { title: <Link to="/">Trang ch?</Link> },
-          { title: 'T?t c? danh m?c' },
+          { title: <Link to="/">Trang chủ</Link> },
+          { title: 'Tất cả danh mục' },
         ]}
       />
 
       <div>
         <Title level={2} className="!m-0 font-black flex items-center gap-3">
-          <AppstoreOutlined className="text-primary" /> T?t c? danh m?c
+          <AppstoreOutlined className="text-primary" /> Tất cả danh mục
         </Title>
-        <Text type="secondary">Khám phá hàng ngàn s?n ph?m theo t?ng ngành hàng</Text>
+        <Text type="secondary">Khám phá hàng ngàn sản phẩm theo từng ngành hàng</Text>
       </div>
 
       <Row gutter={[24, 24]}>
@@ -95,4 +95,3 @@ const CategoryPage = () => {
 };
 
 export default CategoryPage;
-

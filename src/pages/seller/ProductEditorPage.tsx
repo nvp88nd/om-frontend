@@ -72,7 +72,7 @@ const ProductEditorPage = () => {
         });
       }
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? t?i d? li?u s?n ph?m');
+      message.error(error.message || 'Không thể tải dữ liệu sản phẩm');
     } finally {
       setIsLoading(false);
     }
@@ -92,7 +92,7 @@ const ProductEditorPage = () => {
     const validImageUrls = (values.image_urls || []).map((item: string) => item?.trim()).filter(Boolean);
 
     if (!isEdit && validImageUrls.length === 0) {
-      message.warning('Vui l�ng nh?p �t nh?t 1 URL ?nh s?n ph?m');
+      message.warning('Vui lòng nhập ít nhất 1 URL ảnh sản phẩm');
       return;
     }
 
@@ -106,7 +106,7 @@ const ProductEditorPage = () => {
           description: values.description,
           base_price: Number(values.base_price || 0),
         });
-        message.success('C?p nh?t s?n ph?m th�nh c�ng');
+        message.success('Cập nhật sản phẩm thành công');
       } else {
         await productApi.createProduct({
           name: values.name,
@@ -127,12 +127,12 @@ const ProductEditorPage = () => {
             is_main: index === 0,
           })),
         });
-        message.success('�� th�m s?n ph?m m?i');
+        message.success('Đã thêm sản phẩm mới');
       }
 
       navigate('/seller-center/products');
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? luu s?n ph?m');
+      message.error(error.message || 'Không thể lưu sản phẩm');
     } finally {
       setIsSubmitting(false);
     }
@@ -149,9 +149,9 @@ const ProductEditorPage = () => {
           />
           <div>
             <Title level={2} className="!m-0 font-black">
-              {isEdit ? 'Ch?nh s?a s?n ph?m' : 'Th�m s?n ph?m m?i'}
+              {isEdit ? 'Chỉnh sửa sản phẩm' : 'Thêm sản phẩm mới'}
             </Title>
-            <Text type="secondary">C?p nh?t d? li?u s?n ph?m tr?c ti?p v?i API backend</Text>
+            <Text type="secondary">Cập nhật dữ liệu sản phẩm trực tiếp với API backend</Text>
           </div>
         </Space>
         <Button
@@ -162,19 +162,19 @@ const ProductEditorPage = () => {
           onClick={() => form.submit()}
           loading={isSubmitting}
         >
-          {isEdit ? 'Luu thay d?i' : '�ang s?n ph?m'}
+          {isEdit ? 'Lưu thay đổi' : 'Đăng sản phẩm'}
         </Button>
       </div>
 
       <Form form={form} layout="vertical" onFinish={onFinish} className="space-y-6">
-        <Card title={<span className="font-bold text-lg">Th�ng tin co b?n</span>} className="rounded-2xl border-none shadow-sm" loading={isLoading}>
+        <Card title={<span className="font-bold text-lg">Thông tin cơ bản</span>} className="rounded-2xl border-none shadow-sm" loading={isLoading}>
           <Form.Item
-            label="T�n s?n ph?m"
+            label="Tên sản phẩm"
             name="name"
-            rules={[{ required: true, message: 'Vui l�ng nh?p t�n s?n ph?m' }]}
+            rules={[{ required: true, message: 'Vui lòng nhập tên sản phẩm' }]}
           >
             <Input
-              placeholder="V� d?: iPhone 15 Pro Max 256GB"
+              placeholder="Ví dụ: iPhone 15 Pro Max 256GB"
               className="h-10 rounded-lg"
               onBlur={(event) => {
                 const currentSlug = form.getFieldValue('slug');
@@ -188,11 +188,11 @@ const ProductEditorPage = () => {
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                label="Danh m?c"
+                label="Danh mục"
                 name="category_id"
-                rules={[{ required: true, message: 'Vui l�ng ch?n danh m?c' }]}
+                rules={[{ required: true, message: 'Vui lòng chọn danh mục' }]}
               >
-                <Select placeholder="Ch?n danh m?c" options={categoryOptions} />
+                <Select placeholder="Chọn danh mục" options={categoryOptions} />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -200,8 +200,8 @@ const ProductEditorPage = () => {
                 label="Slug"
                 name="slug"
                 rules={[
-                  { required: true, message: 'Vui l�ng nh?p slug' },
-                  { pattern: /^[a-z0-9-]+$/, message: 'Slug ch? g?m ch? th??ng, s? v� ??u g?ch ngang' },
+                  { required: true, message: 'Vui lòng nhập slug' },
+                  { pattern: /^[a-z0-9-]+$/, message: 'Slug chỉ gồm chữ thường, số và dấu gạch ngang' },
                 ]}
               >
                 <Input placeholder="iphone-15-pro-max-256gb" className="h-10 rounded-lg" />
@@ -209,18 +209,18 @@ const ProductEditorPage = () => {
             </Col>
           </Row>
 
-          <Form.Item label="M� t? s?n ph?m" name="description">
-            <TextArea rows={6} placeholder="M� t? chi ti?t v? s?n ph?m..." className="rounded-lg" />
+          <Form.Item label="Mô tả sản phẩm" name="description">
+            <TextArea rows={6} placeholder="Mô tả chi tiết về sản phẩm..." className="rounded-lg" />
           </Form.Item>
         </Card>
 
-        <Card title={<span className="font-bold text-lg">Gi� b�n v� t?n kho</span>} className="rounded-2xl border-none shadow-sm" loading={isLoading}>
+        <Card title={<span className="font-bold text-lg">Giá bán và tồn kho</span>} className="rounded-2xl border-none shadow-sm" loading={isLoading}>
           <Row gutter={16}>
             <Col span={8}>
               <Form.Item
-                label="Gi� b�n (VND)"
+                label="Giá bán (VND)"
                 name="base_price"
-                rules={[{ required: true, message: 'Vui l�ng nh?p gi�' }]}
+                rules={[{ required: true, message: 'Vui lòng nhập giá' }]}
               >
                 <InputNumber<number>
                   className="w-full"
@@ -232,9 +232,9 @@ const ProductEditorPage = () => {
             </Col>
             <Col span={8}>
               <Form.Item
-                label="S? l??ng kho"
+                label="Số lượng kho"
                 name="stock"
-                rules={[{ required: !isEdit, message: 'Vui l�ng nh?p t?n kho' }]}
+                rules={[{ required: !isEdit, message: 'Vui lòng nhập tồn kho' }]}
               >
                 <InputNumber className="w-full" min={0} disabled={isEdit} />
               </Form.Item>
@@ -248,12 +248,12 @@ const ProductEditorPage = () => {
 
           {isEdit && (
             <Text type="secondary" className="text-xs">
-              Luu �: Phi�n b?n hi?n t?i ch? c?p nh?t th�ng tin co b?n, chua h? tr? ch?nh s?a bi?n th?/?nh qua endpoint update.
+              Lưu ý: Phiên bản hiện tại chỉ cập nhật thông tin cơ bản, chưa hỗ trợ chỉnh sửa biến thể/ảnh qua endpoint update.
             </Text>
           )}
         </Card>
 
-        <Card title={<span className="font-bold text-lg">?nh s?n ph?m (URL)</span>} className="rounded-2xl border-none shadow-sm" loading={isLoading}>
+        <Card title={<span className="font-bold text-lg">Ảnh sản phẩm (URL)</span>} className="rounded-2xl border-none shadow-sm" loading={isLoading}>
           <Form.List name="image_urls">
             {(fields, { add, remove }) => (
               <div className="space-y-3">
@@ -263,17 +263,17 @@ const ProductEditorPage = () => {
                       {...field}
                       className="!mb-0 flex-1"
                       rules={[
-                        { required: index === 0 && !isEdit, message: 'Vui l�ng nh?p URL ?nh ch�nh' },
-                        { type: 'url', message: 'URL ?nh kh�ng h?p l?' },
+                        { required: index === 0 && !isEdit, message: 'Vui lòng nhập URL ảnh chính' },
+                        { type: 'url', message: 'URL ảnh không hợp lệ' },
                       ]}
                     >
-                      <Input placeholder={index === 0 ? 'URL ?nh ch�nh' : 'URL ?nh ph?'} />
+                      <Input placeholder={index === 0 ? 'URL ảnh chính' : 'URL ảnh phụ'} />
                     </Form.Item>
-                    <Button danger onClick={() => remove(field.name)}>X�a</Button>
+                    <Button danger onClick={() => remove(field.name)}>Xóa</Button>
                   </Space>
                 ))}
                 <Button type="dashed" icon={<PlusOutlined />} onClick={() => add('')} block>
-                  Th�m URL ?nh
+                  Thêm URL ảnh
                 </Button>
               </div>
             )}
@@ -284,10 +284,10 @@ const ProductEditorPage = () => {
 
         <div className="flex justify-end gap-4 mt-8">
           <Button size="large" className="rounded-xl px-8" onClick={() => navigate('/seller-center/products')}>
-            H?y b?
+            Hủy bỏ
           </Button>
           <Button type="primary" size="large" className="rounded-xl px-8 shadow-md" onClick={() => form.submit()} loading={isSubmitting}>
-            {isEdit ? 'Luu thay d?i' : '�ang s?n ph?m'}
+            {isEdit ? 'Lưu thay đổi' : 'Đăng sản phẩm'}
           </Button>
         </div>
       </Form>
@@ -296,4 +296,3 @@ const ProductEditorPage = () => {
 };
 
 export default ProductEditorPage;
-

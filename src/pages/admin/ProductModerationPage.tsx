@@ -20,7 +20,7 @@ const ProductModerationPage = () => {
       });
       setProducts(data.items ?? []);
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? t?i danh s�ch s?n ph?m ch? duy?t');
+      message.error(error.message || 'Không thể tải danh sách sản phẩm chờ duyệt');
       setProducts([]);
     } finally {
       setIsLoading(false);
@@ -34,10 +34,10 @@ const ProductModerationPage = () => {
   const handleModeration = async (id: string, status: number) => {
     try {
       await productApi.updateProductStatus(id, status as any);
-      message.success(status === 2 ? '�� duy?t s?n ph?m' : '�� t? ch?i s?n ph?m');
+      message.success(status === 2 ? 'Đã duyệt sản phẩm' : 'Đã từ chối sản phẩm');
       await fetchPendingProducts();
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? c?p nh?t tr?ng th�i s?n ph?m');
+      message.error(error.message || 'Không thể cập nhật trạng thái sản phẩm');
     }
   };
 
@@ -55,7 +55,7 @@ const ProductModerationPage = () => {
 
   const columns = [
     {
-      title: 'S?n ph?m',
+      title: 'Sản phẩm',
       key: 'product',
       width: 420,
       render: (_: unknown, record: any) => (
@@ -69,24 +69,24 @@ const ProductModerationPage = () => {
       ),
     },
     {
-      title: 'Gian h�ng',
+      title: 'Gian hàng',
       key: 'shop',
       render: (_: unknown, record: Product) => (
         <Tag color="blue">{record.shop?.name || '-'}</Tag>
       ),
     },
     {
-      title: 'Gi� b�n',
+      title: 'Giá bán',
       dataIndex: 'base_price',
       key: 'price',
       render: (value: number) => (
         <Text strong className="text-primary">
-          {Number(value || 0).toLocaleString('vi-VN')} d
+          {Number(value || 0).toLocaleString('vi-VN')} đ
         </Text>
       ),
     },
     {
-      title: 'Ng�y dang',
+      title: 'Ngày đăng',
       key: 'created',
       render: (_: unknown, record: Product) => {
         const created = record.created_at || record.createdAt;
@@ -94,11 +94,11 @@ const ProductModerationPage = () => {
       },
     },
     {
-      title: 'Thao t�c',
+      title: 'Thao tác',
       key: 'action',
       render: (_: unknown, record: Product) => (
         <Space>
-          <Tooltip title="Xem chi ti?t">
+          <Tooltip title="Xem chi tiết">
             <Button icon={<EyeOutlined />} href={`/products/${record.id}`} />
           </Tooltip>
           <Button
@@ -107,10 +107,10 @@ const ProductModerationPage = () => {
             className="bg-green-500 hover:bg-green-600 border-none"
             onClick={() => handleModeration(record.id, 2)}
           >
-            Duy?t
+            Duyệt
           </Button>
           <Button danger size="small" onClick={() => handleModeration(record.id, 3)}>
-            T? ch?i
+            Từ chối
           </Button>
         </Space>
       ),
@@ -121,8 +121,8 @@ const ProductModerationPage = () => {
     <div className="space-y-6">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <Title level={2} className="!m-0 font-black">Ki?m duy?t s?n ph?m</Title>
-          <Text type="secondary">X�c minh n?i dung s?n ph?m tr??c khi hi?n th? tr�n s�n</Text>
+          <Title level={2} className="!m-0 font-black">Kiểm duyệt sản phẩm</Title>
+          <Text type="secondary">Xác minh nội dung sản phẩm trước khi hiển thị trên sàn</Text>
         </div>
         <Button icon={<ReloadOutlined />} onClick={fetchPendingProducts} className="rounded-xl" />
       </div>
@@ -133,7 +133,7 @@ const ProductModerationPage = () => {
           dataSource={rows}
           rowKey="id"
           loading={isLoading}
-          locale={{ emptyText: 'Kh�ng c� s?n ph?m ch? duy?t' }}
+          locale={{ emptyText: 'Không có sản phẩm chờ duyệt' }}
         />
       </Card>
     </div>
@@ -141,4 +141,3 @@ const ProductModerationPage = () => {
 };
 
 export default ProductModerationPage;
-

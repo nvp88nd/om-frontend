@@ -17,7 +17,7 @@ const VoucherWalletPage = () => {
       const data = await promotionApi.getActivePromotions();
       setPromotions(data ?? []);
     } catch (error: any) {
-      message.error(error.message || 'Không th? t?i danh sách voucher');
+      message.error(error.message || 'Không thể tải danh sách voucher');
       setPromotions([]);
     } finally {
       setIsLoading(false);
@@ -29,10 +29,10 @@ const VoucherWalletPage = () => {
   }, [fetchPromotions]);
 
   const tabs = [
-    { key: 'all', label: 'T?t c?' },
-    { key: '3', label: 'H? th?ng' },
-    { key: '2', label: 'Shop' },
-    { key: '1', label: 'S?n ph?m' },
+    { key: 'all', label: 'Tất cả' },
+    { key: '3', label: 'Hệ thống' },
+    { key: '2', label: 'Cửa hàng' },
+    { key: '1', label: 'Sản phẩm' },
   ];
 
   const getCardColor = (type: number) => {
@@ -43,9 +43,9 @@ const VoucherWalletPage = () => {
   };
 
   const getTypeLabel = (type: number) => {
-    if (type === 3) return 'System';
-    if (type === 2) return 'Shop';
-    if (type === 1) return 'Product';
+    if (type === 3) return 'Hệ thống';
+    if (type === 2) return 'Cửa hàng';
+    if (type === 1) return 'Sản phẩm';
     return 'Voucher';
   };
 
@@ -58,7 +58,7 @@ const VoucherWalletPage = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <Title level={3} className="!m-0 font-black">Kho Voucher</Title>
-        <Button icon={<TagOutlined />} onClick={fetchPromotions} loading={isLoading}>Làm m?i voucher</Button>
+        <Button icon={<TagOutlined />} onClick={fetchPromotions} loading={isLoading}>Làm mới voucher</Button>
       </div>
 
       <Tabs activeKey={activeTab} onChange={setActiveTab} items={tabs} className="mb-4" />
@@ -67,7 +67,7 @@ const VoucherWalletPage = () => {
         {filteredPromotions.length === 0 && !isLoading ? (
           <Col span={24}>
             <Card className="rounded-2xl border-none shadow-sm py-10">
-              <Empty description="Chua có voucher kh? d?ng" />
+              <Empty description="Chưa có voucher khả dụng" />
             </Card>
           </Col>
         ) : (
@@ -88,7 +88,7 @@ const VoucherWalletPage = () => {
                         <Title level={5} className="!m-0 !leading-tight">{promotion.name}</Title>
                         <Button type="text" size="small" icon={<ShareAltOutlined />} className="text-slate-400" />
                       </div>
-                      <Text className="text-xs text-slate-500">Gi?m {Number(promotion.discount_value)}% cho don h?p l?</Text>
+                      <Text className="text-xs text-slate-500">Giảm {Number(promotion.discount_value)}% cho đơn hợp lệ</Text>
                     </div>
 
                     <div className="flex flex-col">
@@ -113,4 +113,3 @@ const VoucherWalletPage = () => {
 };
 
 export default VoucherWalletPage;
-

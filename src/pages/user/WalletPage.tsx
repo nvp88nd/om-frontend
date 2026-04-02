@@ -11,6 +11,7 @@ import {
   InputNumber,
   Modal,
   Row,
+  Space,
   Statistic,
   Table,
   Tag,
@@ -36,7 +37,7 @@ const WalletPage = () => {
       const data = await userApi.getWallet({ page: 1, limit: 20 });
       setWallet(data);
     } catch (error: any) {
-      message.error(error.message || 'Unable to fetch wallet data');
+      message.error(error.message || 'Không thể tải dữ liệu ví');
       setWallet(null);
     } finally {
       setIsLoading(false);
@@ -49,7 +50,7 @@ const WalletPage = () => {
 
   const handleTopup = async () => {
     if (!topupAmount || topupAmount <= 0) {
-      message.warning('Please enter a valid topup amount');
+      message.warning('Vui lòng nhập số tiền nạp hợp lệ');
       return;
     }
 
@@ -57,11 +58,11 @@ const WalletPage = () => {
     try {
       const response = await userApi.topupWallet({ amount: topupAmount });
       setWallet(response.wallet);
-      message.success('Topup successful');
+      message.success('Nạp tiền vào ví thành công');
       setTopupAmount(0);
       setIsTopupModalOpen(false);
     } catch (error: any) {
-      message.error(error.message || 'Topup failed');
+      message.error(error.message || 'Nạp tiền thất bại');
     } finally {
       setIsSubmitting(false);
     }
@@ -87,7 +88,7 @@ const WalletPage = () => {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center gap-3">
-        <Title level={3} className="!m-0 font-black">OpenMarket Wallet</Title>
+        <Title level={3} className="!m-0 font-black">Ví OpenMarket</Title>
         <Button
           type="primary"
           icon={<PlusCircleOutlined />}
@@ -95,7 +96,7 @@ const WalletPage = () => {
           className="rounded-xl shadow-md"
           onClick={() => setIsTopupModalOpen(true)}
         >
-          Top up wallet
+          Nạp tiền vào ví
         </Button>
       </div>
 
@@ -105,13 +106,13 @@ const WalletPage = () => {
       >
         <div className="relative z-10 p-4">
           <Statistic
-            title={<span className="text-white/80 font-medium">Current balance</span>}
+            title={<span className="text-white/80 font-medium">Số dư hiện tại</span>}
             value={summary.balance}
             valueStyle={{ color: 'white', fontWeight: 900, fontSize: 36 }}
             suffix="đ"
           />
           <div className="mt-3">
-            <Text className="text-white/80 text-xs">Backed by user wallet API endpoint</Text>
+            <Text className="text-white/80 text-xs">Dữ liệu được bảo mật bởi hệ thống ví OpenMarket</Text>
           </div>
         </div>
         <WalletOutlined className="absolute right-[-20px] bottom-[-20px] text-[150px] text-white/10 rotate-12" />
@@ -120,20 +121,20 @@ const WalletPage = () => {
       <Row gutter={16}>
         <Col span={12}>
           <Card className="rounded-2xl border-none shadow-sm text-center py-4" loading={isLoading}>
-            <Text type="secondary" className="block mb-1">Total topup</Text>
+            <Text type="secondary" className="block mb-1">Tổng nạp vào</Text>
             <Title level={4} className="!m-0 text-green-600">{summary.totalIn.toLocaleString('vi-VN')} đ</Title>
           </Card>
         </Col>
         <Col span={12}>
           <Card className="rounded-2xl border-none shadow-sm text-center py-4" loading={isLoading}>
-            <Text type="secondary" className="block mb-1">Total spend</Text>
+            <Text type="secondary" className="block mb-1">Tổng chi tiêu</Text>
             <Title level={4} className="!m-0 text-red-500">{summary.totalOut.toLocaleString('vi-VN')} đ</Title>
           </Card>
         </Col>
       </Row>
 
       <Card
-        title={<span className="font-bold flex items-center gap-2"><HistoryOutlined /> Transaction history</span>}
+        title={<span className="font-bold flex items-center gap-2"><HistoryOutlined /> Lịch sử giao dịch</span>}
         className="rounded-2xl border-none shadow-sm"
         loading={isLoading}
       >
@@ -141,10 +142,10 @@ const WalletPage = () => {
           rowKey="id"
           dataSource={summary.transactions}
           pagination={false}
-          locale={{ emptyText: 'No wallet transaction yet' }}
+          locale={{ emptyText: 'Chưa có giao dịch nào' }}
           columns={[
             {
-              title: 'Time',
+              title: 'Thời gian',
               dataIndex: 'created_at',
               key: 'created_at',
               render: (value: string) => (
@@ -152,13 +153,13 @@ const WalletPage = () => {
               ),
             },
             {
-              title: 'Reference',
+              title: 'Mã tham chiếu',
               dataIndex: 'reference_id',
               key: 'reference_id',
               render: (value: string) => <Text className="text-xs">{value}</Text>,
             },
             {
-              title: 'Amount',
+              title: 'Số tiền',
               dataIndex: 'amount',
               key: 'amount',
               align: 'end' as const,
@@ -169,12 +170,12 @@ const WalletPage = () => {
               ),
             },
             {
-              title: 'Type',
+              title: 'Loại hình',
               key: 'type',
               align: 'center' as const,
               render: (_: unknown, record: any) => (
                 <Tag color={record.type === 'IN' ? 'green' : 'blue'} className="rounded-full">
-                  {record.type === 'IN' ? 'Topup' : 'Spend'}
+                  {record.type === 'IN' ? 'Nạp tiền' : 'Thanh toán'}
                 </Tag>
               ),
             },
@@ -182,28 +183,32 @@ const WalletPage = () => {
         />
         <div className="mt-4 text-center">
           <Button type="link" icon={<ArrowRightOutlined />} iconPosition="end" onClick={fetchWallet}>
-            Refresh wallet
+            Cập nhật lại ví
           </Button>
         </div>
       </Card>
 
       <Modal
-        title="Top up wallet"
+        title="Nạp tiền vào ví"
         open={isTopupModalOpen}
         onCancel={() => setIsTopupModalOpen(false)}
         onOk={handleTopup}
         confirmLoading={isSubmitting}
-        okText="Top up"
-        cancelText="Cancel"
+        okText="Nạp tiền"
+        cancelText="Hủy bỏ"
       >
-        <InputNumber<number>
-          className="w-full"
-          min={1}
-          value={topupAmount}
-          onChange={(value) => setTopupAmount(Number(value || 0))}
-          formatter={(value) => `${value || 0}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-          parser={(value) => Number((value || '').replace(/,/g, '')) || 0}
-        />
+        <div className="space-y-3">
+          <Text type="secondary">Nhập số tiền bạn muốn nạp vào ví (VND):</Text>
+          <InputNumber<number>
+            className="w-full"
+            min={1000}
+            step={10000}
+            value={topupAmount}
+            onChange={(value) => setTopupAmount(Number(value || 0))}
+            formatter={(value) => `${value || 0}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+            parser={(value) => Number((value || '').replace(/,/g, '')) || 0}
+          />
+        </div>
       </Modal>
     </div>
   );

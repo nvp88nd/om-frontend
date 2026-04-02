@@ -28,7 +28,7 @@ const HomePage = () => {
         (categoryResp ?? []).slice(0, 6).map((cat, idx) => ({
           id: cat.id,
           name: cat.name,
-          count: 'Nhi?u',
+          count: 'Nhiều',
           img: `https://picsum.photos/200/200?random=${idx + 10}`,
         })),
       );
@@ -51,23 +51,23 @@ const HomePage = () => {
       <section
         className="relative min-h-[460px] flex flex-col justify-center px-6 md:px-16 rounded-3xl overflow-hidden bg-cover bg-center shadow-xl border border-white/20"
         style={{
-          backgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5)), url("https://lh3.googleusercontent.com/aida-public/AB6AXuDnouuCpJdHXZGHFg3uNrNQ54Wb3_EkGdOgbDO4Am_DDWClLJBlGeWFX6rkTe3zrqwWC1rTJ_Aqr73You0npd9c-HVgm20vfod7PCqKqt1tvYZAl-notAGF0bunLjIuHiNlWjdtMRaV6CN2n-3AUZ5l3IkNniIUv_OmUdrK-CDH1cBg5lUvW18TImq3cQL5xrvvIzoyDEEh69JyWhp-gGMApfEH80iponfs1jn7ZbPG7rHcK6c8_L0LO6uuYp-bdlf53azey6NScxI")'
+          backgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5)), url("https://picsum.photos/1200/600")'
         }}
       >
         <div className="max-w-[650px] z-10 backdrop-blur-sm bg-white/5 p-8 rounded-2xl border border-white/10">
           <h1 className="text-white text-5xl md:text-6xl font-black mb-6 leading-tight tracking-tight drop-shadow-lg">
-            Kh�m ph� th? gi?i<br />
-            <span className="text-primary italic">Mua s?m ti?n l?i</span>
+            Khám phá thế giới<br />
+            <span className="text-primary italic">Mua sắm tiện lợi</span>
           </h1>
           <p className="text-slate-100 text-lg md:text-xl mb-10 leading-relaxed drop-shadow-md">
-            H�ng ng�n uu d�i h?p ??n dang ch? d�n b?n t?i OpenMarket. Giao h�ng si�u t?c trong 2h!
+            Hàng ngàn ưu đãi hấp dẫn đang chờ đón bạn tại OpenMarket. Giao hàng siêu tốc trong 2h!
           </p>
           <Space size="middle">
             <Button type="primary" size="large" className="h-14 px-10 font-bold text-lg shadow-lg hover:scale-105 transition-transform border-none">
-              Mua s?m ngay
+              Mua sắm ngay
             </Button>
             <Button size="large" className="h-14 px-10 font-bold text-lg bg-white/10 text-white border-white/30 hover:bg-white/20 backdrop-blur-md">
-              T�m hi?u th�m
+              Tìm hiểu thêm
             </Button>
           </Space>
         </div>
@@ -77,11 +77,11 @@ const HomePage = () => {
       <div>
         <div className="flex items-center justify-between mb-6 px-2">
           <Title level={3} className="!m-0 !text-2xl font-bold flex items-center gap-2">
-            Danh m?c n?i b?t
+            Danh mục nổi bật
           </Title>
           <Link to={`/categories`}>
             <Button type="link" className="text-primary font-bold flex items-center gap-1 p-0">
-              T?t c? danh m?c <ArrowRightOutlined className="text-xs" />
+              Tất cả danh mục <ArrowRightOutlined className="text-xs" />
             </Button>
           </Link>
         </div>
@@ -89,6 +89,7 @@ const HomePage = () => {
           {categories.map((cat) => (
             <Link key={cat.id} to={`/categories/${cat.id}`}>
               <Card
+                hoverable
                 className="rounded-2xl border-slate-100 hover:border-orange-200 hover:shadow-lg hover:shadow-orange-900/5 transition-all cursor-pointer group text-center"
                 bodyStyle={{ padding: '20px' }}
               >
@@ -100,7 +101,7 @@ const HomePage = () => {
                   />
                 </div>
                 <Text className="font-bold text-lg block group-hover:text-primary transition-colors">{cat.name}</Text>
-                <Text type="secondary" className="text-xs">{cat.count} s?n ph?m</Text>
+                <Text type="secondary" className="text-xs">{cat.count} sản phẩm</Text>
               </Card>
             </Link>
           ))}
@@ -124,7 +125,7 @@ const HomePage = () => {
               </div>
             </div>
             <Button type="link" className="text-red-600 font-bold text-lg flex items-center gap-1">
-              Xem t?t c? <ArrowRightOutlined />
+              Xem tất cả <ArrowRightOutlined />
             </Button>
           </div>
 
@@ -147,8 +148,8 @@ const HomePage = () => {
       <div>
         <div className="flex items-center justify-between mb-8 px-2 border-l-4 border-primary pl-4">
           <div>
-            <Title level={3} className="!m-0 !text-2xl font-bold">G?i � cho b?n</Title>
-            <Text type="secondary">Nh?ng s?n ph?m b?n c� th? th�ch</Text>
+            <Title level={3} className="!m-0 !text-2xl font-bold">Gợi ý cho bạn</Title>
+            <Text type="secondary">Những sản phẩm bạn có thể thích</Text>
           </div>
           <FireOutlined className="text-3xl text-orange-500 hidden sm:block" />
         </div>
@@ -163,7 +164,7 @@ const HomePage = () => {
 
         <div className="mt-12 text-center">
           <Button size="large" className="h-14 px-16 rounded-full border-primary text-primary font-bold hover:bg-orange-50">
-            Xem th�m s?n ph?m
+            Xem thêm sản phẩm
           </Button>
         </div>
       </div>

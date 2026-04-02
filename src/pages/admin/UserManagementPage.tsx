@@ -52,7 +52,7 @@ const UserManagementPage = () => {
       setUsers(response.items ?? []);
       setTotal(response.total ?? 0);
     } catch (error: any) {
-      message.error(error.message || 'Unable to fetch users');
+      message.error(error.message || 'Không thể tải danh sách người dùng');
       setUsers([]);
       setTotal(0);
     } finally {
@@ -71,12 +71,12 @@ const UserManagementPage = () => {
       await adminApi.updateUserStatus(
         user.id,
         nextStatus,
-        nextStatus === 1 ? undefined : 'Locked by admin from user management page',
+        nextStatus === 1 ? undefined : 'Tài khoản bị khóa bởi quản trị viên',
       );
-      message.success(nextStatus === 1 ? 'User unlocked successfully' : 'User locked successfully');
+      message.success(nextStatus === 1 ? 'Mở khóa người dùng thành công' : 'Khóa người dùng thành công');
       await fetchUsers();
     } catch (error: any) {
-      message.error(error.message || 'Failed to update user status');
+      message.error(error.message || 'Cập nhật trạng thái người dùng thất bại');
     }
   };
 
@@ -86,7 +86,7 @@ const UserManagementPage = () => {
         key: user.id,
         ...user,
         roleCode: user.role?.code || 'USER',
-        fullName: user.full_name || 'Not set',
+        fullName: user.full_name || 'Chưa đặt tên',
         phone: user.phone || '-',
         firstShop: user.shops?.[0],
       })),
@@ -95,7 +95,7 @@ const UserManagementPage = () => {
 
   const columns = [
     {
-      title: 'User',
+      title: 'Người dùng',
       key: 'user',
       render: (_: unknown, record: any) => (
         <Space>
@@ -108,18 +108,18 @@ const UserManagementPage = () => {
       ),
     },
     {
-      title: 'Phone',
+      title: 'Điện thoại',
       dataIndex: 'phone',
       key: 'phone',
     },
     {
-      title: 'Role',
+      title: 'Vai trò',
       dataIndex: 'roleCode',
       key: 'roleCode',
       render: (roleCode: string) => <Tag color={ROLE_COLORS[roleCode] || 'default'}>{roleCode}</Tag>,
     },
     {
-      title: 'Shop',
+      title: 'Cửa hàng',
       key: 'shop',
       render: (_: unknown, record: any) => (
         <Space>
@@ -129,21 +129,21 @@ const UserManagementPage = () => {
       ),
     },
     {
-      title: 'Status',
+      title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
       render: (status: number) => (
-        <Badge status={Number(status) === 1 ? 'success' : 'error'} text={Number(status) === 1 ? 'Active' : 'Locked'} />
+        <Badge status={Number(status) === 1 ? 'success' : 'error'} text={Number(status) === 1 ? 'Hoạt động' : 'Đã khóa'} />
       ),
     },
     {
-      title: 'Joined',
+      title: 'Ngày tham gia',
       dataIndex: 'created_at',
       key: 'created_at',
       render: (value: string | undefined) => (value ? new Date(value).toLocaleDateString('vi-VN') : '-'),
     },
     {
-      title: 'Actions',
+      title: 'Thao tác',
       key: 'action',
       render: (_: unknown, record: any) => (
         <Button
@@ -152,7 +152,7 @@ const UserManagementPage = () => {
           danger={Number(record.status) === 1}
           onClick={() => handleToggleUser(record)}
         >
-          {Number(record.status) === 1 ? 'Lock' : 'Unlock'}
+          {Number(record.status) === 1 ? 'Khóa' : 'Mở khóa'}
         </Button>
       ),
     },
@@ -162,8 +162,8 @@ const UserManagementPage = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-end gap-3">
         <div>
-          <Title level={2} className="!m-0 font-black">User Management</Title>
-          <Text type="secondary">Manage all system users via admin API</Text>
+          <Title level={2} className="!m-0 font-black">Quản lý người dùng</Title>
+          <Text type="secondary">Quản trị toàn bộ người dùng hệ thống thông qua Admin API</Text>
         </div>
         <Button icon={<ReloadOutlined />} onClick={fetchUsers} className="rounded-xl" />
       </div>
@@ -171,7 +171,7 @@ const UserManagementPage = () => {
       <Card className="rounded-2xl border-none shadow-sm">
         <div className="flex flex-col md:flex-row gap-4 mb-6">
           <Input
-            placeholder="Search by name, email, phone..."
+            placeholder="Tìm theo tên, email, số điện thoại..."
             prefix={<SearchOutlined className="text-slate-400" />}
             className="max-w-md h-10 rounded-xl"
             allowClear
@@ -183,7 +183,7 @@ const UserManagementPage = () => {
           />
           <Select
             allowClear
-            placeholder="Filter status"
+            placeholder="Lọc trạng thái"
             className="w-44"
             value={statusFilter}
             onChange={(value) => {
@@ -191,8 +191,8 @@ const UserManagementPage = () => {
               setStatusFilter(value);
             }}
             options={[
-              { label: 'Active', value: 1 },
-              { label: 'Locked', value: 2 },
+              { label: 'Hoạt động', value: 1 },
+              { label: 'Đã khóa', value: 2 },
             ]}
             suffixIcon={<FilterOutlined />}
           />
@@ -209,7 +209,7 @@ const UserManagementPage = () => {
             pageSize: 10,
             onChange: (nextPage) => setPage(nextPage),
           }}
-          locale={{ emptyText: 'No users found' }}
+          locale={{ emptyText: 'Không tìm thấy người dùng nào' }}
         />
       </Card>
     </div>

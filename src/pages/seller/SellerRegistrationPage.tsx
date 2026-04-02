@@ -32,10 +32,10 @@ const SellerRegistrationPage = () => {
 
   const steps = useMemo(
     () => [
-      { title: 'Th�ng tin Shop', icon: <ShopOutlined /> },
-      { title: 'X�c th?c', icon: <UserOutlined /> },
-      { title: '�i?u kho?n', icon: <FileTextOutlined /> },
-      { title: 'Ho�n t?t', icon: <CheckCircleOutlined /> },
+      { title: 'Thông tin Shop', icon: <ShopOutlined /> },
+      { title: 'Xác thực', icon: <UserOutlined /> },
+      { title: 'Điều khoản', icon: <FileTextOutlined /> },
+      { title: 'Hoàn tất', icon: <CheckCircleOutlined /> },
     ],
     [],
   );
@@ -77,11 +77,11 @@ const SellerRegistrationPage = () => {
           logo_url: values.logo_url || undefined,
         });
 
-        message.success('G?i h? so m? shop th�nh c�ng');
+        message.success('Gửi hồ sơ mở shop thành công');
         setCurrent(3);
       } catch (error: any) {
         if (!error?.errorFields) {
-          message.error(error.message || 'Kh�ng th? dang k� m? shop');
+          message.error(error.message || 'Không thể đăng ký mở shop');
         }
       } finally {
         setIsSubmitting(false);
@@ -98,9 +98,9 @@ const SellerRegistrationPage = () => {
     if (current === 0) {
       return (
         <div className="space-y-4">
-          <Form.Item label="T�n gian h�ng" name="name" rules={[{ required: true, message: 'Vui l�ng nh?p t�n shop' }]}>
+          <Form.Item label="Tên gian hàng" name="name" rules={[{ required: true, message: 'Vui lòng nhập tên shop' }]}>
             <Input
-              placeholder="V� d?: Tech World Official"
+              placeholder="Ví dụ: Tech World Official"
               className="h-11 rounded-lg"
               onBlur={(event) => {
                 const slugValue = form.getFieldValue('slug');
@@ -114,19 +114,19 @@ const SellerRegistrationPage = () => {
             label="Slug"
             name="slug"
             rules={[
-              { required: true, message: 'Vui l�ng nh?p slug' },
-              { pattern: /^[a-z0-9-]+$/, message: 'Slug ch? g?m ch? th??ng, s? v� ??u g?ch ngang' },
+              { required: true, message: 'Vui lòng nhập slug' },
+              { pattern: /^[a-z0-9-]+$/, message: 'Slug chỉ gồm chữ thường, số và dấu gạch ngang' },
             ]}
           >
             <Input placeholder="tech-world-official" className="h-11 rounded-lg" />
           </Form.Item>
-          <Form.Item label="�?a ch? l?y h�ng" name="address" rules={[{ required: true, message: 'Vui l�ng nh?p ??a ch?' }]}>
-            <Input.TextArea rows={3} placeholder="S? nh�, ???ng, phu?ng/x�..." className="rounded-lg" />
+          <Form.Item label="Địa chỉ lấy hàng" name="address" rules={[{ required: true, message: 'Vui lòng nhập địa chỉ' }]}>
+            <Input.TextArea rows={3} placeholder="Số nhà, đường, phường/xã..." className="rounded-lg" />
           </Form.Item>
-          <Form.Item label="M� t? shop" name="description">
-            <Input.TextArea rows={3} placeholder="Gi?i thi?u ng?n v? shop" className="rounded-lg" />
+          <Form.Item label="Mô tả shop" name="description">
+            <Input.TextArea rows={3} placeholder="Giới thiệu ngắn về shop" className="rounded-lg" />
           </Form.Item>
-          <Form.Item label="Logo URL" name="logo_url" rules={[{ type: 'url', message: 'URL logo kh�ng h?p l?' }]}>
+          <Form.Item label="Logo URL" name="logo_url" rules={[{ type: 'url', message: 'URL logo không hợp lệ' }]}>
             <Input placeholder="https://..." className="h-11 rounded-lg" />
           </Form.Item>
         </div>
@@ -139,13 +139,13 @@ const SellerRegistrationPage = () => {
           <Alert
             type="info"
             showIcon
-            message="Bu?c x�c th?c dang d�ng bi?u m?u t?i gi?n. T�i li?u KYC n�ng cao s? b? sung khi backend h? tr? upload."
+            message="Bước xác thực đang dùng biểu mẫu tối giản. Tài liệu KYC nâng cao sẽ bổ sung khi backend hỗ trợ upload."
           />
-          <Form.Item label="M� s? thu? (t�y ch?n)" name="tax_code">
-            <Input placeholder="Nh?p m� s? thu? n?u c�" className="h-11 rounded-lg" />
+          <Form.Item label="Mã số thuế (tùy chọn)" name="tax_code">
+            <Input placeholder="Nhập mã số thuế nếu có" className="h-11 rounded-lg" />
           </Form.Item>
-          <Form.Item label="Th�ng tin b? sung" name="extra_note">
-            <Input.TextArea rows={4} placeholder="M� t? th�m v? ngu?n h�ng/ch�nh s�ch v?n h�nh" className="rounded-lg" />
+          <Form.Item label="Thông tin bổ sung" name="extra_note">
+            <Input.TextArea rows={4} placeholder="Mô tả thêm về nguồn hàng/chính sách vận hành" className="rounded-lg" />
           </Form.Item>
         </div>
       );
@@ -154,11 +154,11 @@ const SellerRegistrationPage = () => {
     if (current === 2) {
       return (
         <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 h-64 overflow-y-auto text-sm text-slate-600 space-y-2">
-          <Title level={5}>�i?u kho?n s? d?ng cho Ng??i b�n</Title>
-          <p>1. Ng??i b�n cam k?t cung c?p h�ng h�a d�ng m� t? v� tu�n th? ph�p lu?t hi?n h�nh.</p>
-          <p>2. N?n t?ng c� quy?n t?m kh�a shop khi ph�t hi?n ??u hi?u gian l?n ho?c vi ph?m ch�nh s�ch.</p>
-          <p>3. D? li?u don h�ng v� doanh thu s? ???c d?i so�t theo ch�nh s�ch h? th?ng.</p>
-          <p>4. B?ng vi?c ti?p t?c, b?n x�c nh?n d� ??c v� d?ng � to�n b? ?i?u kho?n.</p>
+          <Title level={5}>Điều khoản sử dụng cho Người bán</Title>
+          <p>1. Người bán cam kết cung cấp hàng hóa đúng mô tả và tuân thủ pháp luật hiện hành.</p>
+          <p>2. Nền tảng có quyền tạm khóa shop khi phát hiện dấu hiệu gian lận hoặc vi phạm chính sách.</p>
+          <p>3. Dữ liệu đơn hàng và doanh thu sẽ được đối soát theo chính sách hệ thống.</p>
+          <p>4. Bằng việc tiếp tục, bạn xác nhận đã đọc và đồng ý toàn bộ điều khoản.</p>
         </div>
       );
     }
@@ -168,9 +168,9 @@ const SellerRegistrationPage = () => {
         <div className="w-20 h-20 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
           <CheckCircleOutlined className="text-4xl" />
         </div>
-        <Title level={3}>�ang k� th�nh c�ng</Title>
+        <Title level={3}>Đăng ký thành công</Title>
         <Text type="secondary" className="block mb-8">
-          H? so c?a b?n d� ???c g?i d? ki?m duy?t. B?n c� th? theo d�i tr?ng th�i t?i k�nh ng??i b�n.
+          Hồ sơ của bạn đã được gửi để kiểm duyệt. Bạn có thể theo dõi trạng thái tại kênh người bán.
         </Text>
         <Button
           type="primary"
@@ -178,7 +178,7 @@ const SellerRegistrationPage = () => {
           className="rounded-xl px-10 shadow-md"
           onClick={() => navigate('/seller-center/dashboard')}
         >
-          V�o K�nh ng??i b�n
+          Vào Kênh người bán
         </Button>
       </div>
     );
@@ -198,11 +198,11 @@ const SellerRegistrationPage = () => {
         <Alert
           type="success"
           showIcon
-          message="T�i kho?n c?a b?n d� c� shop."
-          description="B?n c� th? truy c?p tr?c ti?p k�nh ng??i b�n d? qu?n l� s?n ph?m v� don h�ng."
+          message="Tài khoản của bạn đã có shop."
+          description="Bạn có thể truy cập trực tiếp kênh người bán để quản lý sản phẩm và đơn hàng."
         />
         <Button type="primary" onClick={() => navigate('/seller-center/dashboard')}>
-          V�o K�nh ng??i b�n
+          Vào Kênh người bán
         </Button>
       </div>
     );
@@ -212,7 +212,7 @@ const SellerRegistrationPage = () => {
     <div className="max-w-[800px] mx-auto py-10">
       <div className="mb-8 flex items-center gap-4">
         <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)} className="rounded-full border-none shadow-sm" />
-        <Title level={2} className="!m-0 font-black">Tr? th�nh Ng??i b�n t?i OpenMarket</Title>
+        <Title level={2} className="!m-0 font-black">Trở thành Người bán tại OpenMarket</Title>
       </div>
 
       <Card className="rounded-3xl border-none shadow-xl overflow-hidden p-0">
@@ -227,10 +227,10 @@ const SellerRegistrationPage = () => {
             {current < 3 && (
               <div className="mt-12 flex justify-between items-center pt-8 border-t border-slate-100">
                 <Button disabled={current === 0} onClick={handlePrev} size="large" className="rounded-xl px-8 border-slate-200">
-                  Quay l?i
+                  Quay lại
                 </Button>
                 <Button type="primary" onClick={handleNext} size="large" className="rounded-xl px-10 shadow-md" loading={isSubmitting}>
-                  {current === 2 ? '�?ng � & �ang k�' : 'Ti?p t?c'}
+                  {current === 2 ? 'Đồng ý & Đăng ký' : 'Tiếp tục'}
                 </Button>
               </div>
             )}
@@ -242,4 +242,3 @@ const SellerRegistrationPage = () => {
 };
 
 export default SellerRegistrationPage;
-

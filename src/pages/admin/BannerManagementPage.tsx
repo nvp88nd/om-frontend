@@ -20,7 +20,7 @@ const BannerManagementPage = () => {
       const data = await contentSystemApi.getBanners();
       setBanners(data ?? []);
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? t?i danh s�ch banner');
+      message.error(error.message || 'Không thể tải danh sách banner');
       setBanners([]);
     } finally {
       setIsLoading(false);
@@ -61,10 +61,10 @@ const BannerManagementPage = () => {
       setIsSubmitting(true);
       if (editingBanner) {
         await contentSystemApi.updateBanner(editingBanner.id, payload);
-        message.success('C?p nh?t banner th�nh c�ng');
+        message.success('Cập nhật banner thành công');
       } else {
         await contentSystemApi.createBanner(payload);
-        message.success('T?o banner th�nh c�ng');
+        message.success('Tạo banner thành công');
       }
 
       setIsModalOpen(false);
@@ -74,7 +74,7 @@ const BannerManagementPage = () => {
       if (error?.errorFields) {
         return;
       }
-      message.error(error.message || 'Kh�ng th? luu banner');
+      message.error(error.message || 'Không thể lưu banner');
     } finally {
       setIsSubmitting(false);
     }
@@ -83,10 +83,10 @@ const BannerManagementPage = () => {
   const handleDelete = async (id: string) => {
     try {
       await contentSystemApi.deleteBanner(id);
-      message.success('�� x�a banner');
+      message.success('Đã xóa banner');
       await fetchBanners();
     } catch (error: any) {
-      message.error(error.message || 'Kh�ng th? x�a banner');
+      message.error(error.message || 'Không thể xóa banner');
     }
   };
 
@@ -97,13 +97,13 @@ const BannerManagementPage = () => {
 
   const columns = [
     {
-      title: 'H�nh ?nh',
+      title: 'Hình ảnh',
       dataIndex: 'image_url',
       key: 'image_url',
       render: (src: string) => <Image width={180} src={src} className="rounded-md" />,
     },
     {
-      title: 'Li�n k?t',
+      title: 'Liên kết',
       dataIndex: 'link',
       key: 'link',
       render: (value: string | undefined) => (
@@ -111,31 +111,31 @@ const BannerManagementPage = () => {
       ),
     },
     {
-      title: 'V? tr�',
+      title: 'Vị trí',
       dataIndex: 'position',
       key: 'position',
       render: (position: string) => <Tag color="blue">{position}</Tag>,
     },
     {
-      title: 'Tr?ng th�i',
+      title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
       render: (status: number) => (
         <Tag color={Number(status) === 1 ? 'green' : 'default'}>
-          {Number(status) === 1 ? '�ang hi?n th?' : '�� t?t'}
+          {Number(status) === 1 ? 'Đang hiển thị' : 'Đã tắt'}
         </Tag>
       ),
     },
     {
-      title: 'Thao t�c',
+      title: 'Thao tác',
       key: 'action',
       render: (_: unknown, record: Banner) => (
         <Space>
           <Button icon={<EditOutlined />} onClick={() => openEditModal(record)} />
           <Popconfirm
-            title="X�a banner n�y?"
-            okText="X�a"
-            cancelText="H?y"
+            title="Xóa banner này?"
+            okText="Xóa"
+            cancelText="Hủy"
             onConfirm={() => handleDelete(record.id)}
           >
             <Button danger icon={<DeleteOutlined />} />
@@ -149,12 +149,12 @@ const BannerManagementPage = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-center gap-3">
         <div>
-          <Title level={2} className="!m-0 font-black">Qu?n l� banner</Title>
-          <Text type="secondary">C?u h�nh c�c banner hi?n th? tr�n website</Text>
+          <Title level={2} className="!m-0 font-black">Quản lý banner</Title>
+          <Text type="secondary">Cấu hình các banner hiển thị trên website</Text>
         </div>
         <Space>
           <Button icon={<ReloadOutlined />} onClick={fetchBanners} className="rounded-xl" />
-          <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal}>Th�m banner</Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal}>Thêm banner</Button>
         </Space>
       </div>
 
@@ -164,31 +164,31 @@ const BannerManagementPage = () => {
           columns={columns as any}
           rowKey="id"
           loading={isLoading}
-          locale={{ emptyText: 'Chua c� banner n�o' }}
+          locale={{ emptyText: 'Chưa có banner nào' }}
         />
       </Card>
 
       <Modal
-        title={editingBanner ? 'C?p nh?t banner' : 'Th�m banner m?i'}
+        title={editingBanner ? 'Cập nhật banner' : 'Thêm banner mới'}
         open={isModalOpen}
         onCancel={() => setIsModalOpen(false)}
         onOk={handleSubmit}
         confirmLoading={isSubmitting}
-        okText="Luu"
-        cancelText="H?y"
+        okText="Lưu"
+        cancelText="Hủy"
       >
         <Form form={form} layout="vertical" className="mt-4">
           <Form.Item
-            label="URL ?nh banner"
+            label="URL ảnh banner"
             name="image_url"
-            rules={[{ required: true, message: 'Vui l�ng nh?p URL ?nh' }, { type: 'url', message: 'URL ?nh kh�ng h?p l?' }]}
+            rules={[{ required: true, message: 'Vui lòng nhập URL ảnh' }, { type: 'url', message: 'URL ảnh không hợp lệ' }]}
           >
             <Input placeholder="https://..." />
           </Form.Item>
-          <Form.Item label="Li�n k?t" name="link" rules={[{ type: 'url', message: 'URL li�n k?t kh�ng h?p l?' }]}>
+          <Form.Item label="Liên kết" name="link" rules={[{ type: 'url', message: 'URL liên kết không hợp lệ' }]}>
             <Input placeholder="https://..." />
           </Form.Item>
-          <Form.Item label="V? tr� hi?n th?" name="position" rules={[{ required: true, message: 'Vui l�ng ch?n v? tr�' }]}>
+          <Form.Item label="Vị trí hiển thị" name="position" rules={[{ required: true, message: 'Vui lòng chọn vị trí' }]}>
             <Select
               options={[
                 { label: 'HOME_TOP', value: 'HOME_TOP' },
@@ -197,11 +197,11 @@ const BannerManagementPage = () => {
               ]}
             />
           </Form.Item>
-          <Form.Item label="Tr?ng th�i" name="status" rules={[{ required: true, message: 'Vui l�ng ch?n tr?ng th�i' }]}>
+          <Form.Item label="Trạng thái" name="status" rules={[{ required: true, message: 'Vui lòng chọn trạng thái' }]}>
             <Select
               options={[
-                { label: '�ang hi?n th?', value: 1 },
-                { label: '�� t?t', value: 0 },
+                { label: 'Đang hiển thị', value: 1 },
+                { label: 'Đã tắt', value: 0 },
               ]}
             />
           </Form.Item>
@@ -212,4 +212,3 @@ const BannerManagementPage = () => {
 };
 
 export default BannerManagementPage;
-

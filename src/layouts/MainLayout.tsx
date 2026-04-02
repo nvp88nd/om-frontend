@@ -42,7 +42,7 @@ const MainLayout = () => {
       label: <Link to="/admin/dashboard">Quản trị hệ thống</Link>,
       icon: <SafetyCertificateOutlined />,
     }] : []),
-    ...(user?.role?.code === 'SHOP' ? [{
+    ...(user?.role?.code === 'SHOP_OWNER' ? [{
       key: 'seller-panel',
       label: <Link to="/seller-center/dashboard">Quản lý gian hàng</Link>,
       icon: <SafetyCertificateOutlined />,
