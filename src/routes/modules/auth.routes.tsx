@@ -2,7 +2,7 @@ import LoginPage from '@/pages/auth/LoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
 import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage';
 import ResetPasswordPage from '@/pages/auth/ResetPasswordPage';
-import VerifyEmailPage from '@/pages/auth/VerifyEmailPage';
+import VerifyOtpPage from '@/pages/auth/VerifyOtpPage';
 import type { RouteObject } from 'react-router-dom';
 
 export const authRoutes: RouteObject[] = [
@@ -23,7 +23,7 @@ export const authRoutes: RouteObject[] = [
     element: <ResetPasswordPage />,
   },
   {
-    path: 'verify-email',
-    element: <VerifyEmailPage />,
+    path: 'verify-otp',
+    element: <VerifyOtpPage />,
   },
 ];

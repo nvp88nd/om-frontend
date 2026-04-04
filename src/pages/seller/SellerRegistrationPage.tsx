@@ -56,6 +56,8 @@ const SellerRegistrationPage = () => {
     checkExistingShop();
   }, []);
 
+  const shopFormKeys = ['name', 'slug', 'address', 'description', 'logo_url', 'tax_code', 'extra_note'];
+
   const handleNext = async () => {
     if (current === 0) {
       try {
@@ -67,15 +69,24 @@ const SellerRegistrationPage = () => {
 
     if (current === 2) {
       try {
-        const values = await form.validateFields();
-        setIsSubmitting(true);
-        await shopApi.createShop({
+        const values = await form.validateFields(shopFormKeys);
+        const payload = {
           name: values.name,
           slug: values.slug,
           address: values.address,
           description: values.description,
           logo_url: values.logo_url || undefined,
-        });
+          tax_code: values.tax_code || undefined,
+          extra_note: values.extra_note || undefined,
+        };
+
+        if (!payload.name || !payload.slug || !payload.address) {
+          message.error('Thiếu dữ liệu bắt buộc, vui lòng kiểm tra lại');
+          return;
+        }
+
+        setIsSubmitting(true);
+        await shopApi.createShop(payload);
 
         message.success('Gửi hồ sơ mở shop thành công');
         setCurrent(3);
@@ -111,6 +122,7 @@ const SellerRegistrationPage = () => {
             />
           </Form.Item>
           <Form.Item
+            className='hidden'
             label="Slug"
             name="slug"
             rules={[
@@ -136,11 +148,11 @@ const SellerRegistrationPage = () => {
     if (current === 1) {
       return (
         <div className="space-y-4">
-          <Alert
+          {/* <Alert
             type="info"
             showIcon
             message="Bước xác thực đang dùng biểu mẫu tối giản. Tài liệu KYC nâng cao sẽ bổ sung khi backend hỗ trợ upload."
-          />
+          /> */}
           <Form.Item label="Mã số thuế (tùy chọn)" name="tax_code">
             <Input placeholder="Nhập mã số thuế nếu có" className="h-11 rounded-lg" />
           </Form.Item>
@@ -221,7 +233,7 @@ const SellerRegistrationPage = () => {
         </div>
 
         <div className="p-8 sm:p-12">
-          <Form form={form} layout="vertical" initialValues={{ slug: '' }}>
+          <Form form={form} layout="vertical" preserve initialValues={{ slug: '' }}>
             {renderContent()}
 
             {current < 3 && (

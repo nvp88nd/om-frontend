@@ -113,9 +113,11 @@ const MainLayout = () => {
           <div className="flex items-center gap-2 sm:gap-4">
             {/* Desktop Nav */}
             <nav className="hidden lg:flex items-center gap-6 mr-2">
-              <Link to="/seller-registration" className="text-primary hover:text-primary-dark text-sm font-bold flex items-center gap-1 bg-orange-50 px-3 py-1.5 rounded-full transition-all">
-                <ShopOutlined /> Bán hàng cùng OpenMarket
-              </Link>
+              {user && (
+                <Link to="/seller-registration" className="text-primary hover:text-primary-dark text-sm font-bold flex items-center gap-1 bg-orange-50 px-3 py-1.5 rounded-full transition-all">
+                  <ShopOutlined /> Bán hàng cùng OpenMarket
+                </Link>
+              )}
               {navLinks.map(link => (
                 <Link key={link.to} to={link.to} className="flex items-center gap-1 text-slate-700 hover:text-primary text-sm font-medium transition-colors">
                   {link.count !== undefined ? (

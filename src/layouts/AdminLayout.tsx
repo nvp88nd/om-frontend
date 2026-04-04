@@ -148,18 +148,18 @@ const AdminLayout = () => {
               onClick={() => setCollapsed(!collapsed)}
               className="text-lg w-10 h-10 flex items-center justify-center"
             />
-            <Badge status="processing" text={<Text strong className="text-xs">Hệ thống: Hoạt động tốt</Text>} />
+            {/* <Badge status="processing" text={<Text strong className="text-xs">Hệ thống: Hoạt động tốt</Text>} /> */}
           </div>
 
           <div className="flex items-center gap-6">
-            <Space size="middle">
+            {/* <Space size="middle">
               <Badge count={5} size="small">
                 <Button type="text" icon={<BellOutlined className="text-xl" />} />
               </Badge>
               <Badge count={12} size="small" color="blue">
                 <Button type="text" icon={<MessageOutlined className="text-xl" />} />
               </Badge>
-            </Space>
+            </Space> */}
 
             <Dropdown menu={{ items: userMenuItems }} placement="bottomRight" arrow>
               <Space className="cursor-pointer">

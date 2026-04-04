@@ -197,6 +197,7 @@ const ProductEditorPage = () => {
             </Col>
             <Col span={12}>
               <Form.Item
+                className='hidden'
                 label="Slug"
                 name="slug"
                 rules={[
@@ -240,17 +241,17 @@ const ProductEditorPage = () => {
               </Form.Item>
             </Col>
             <Col span={8}>
-              <Form.Item label="SKU" name="sku">
+              <Form.Item label="SKU" name="sku" className='hidden'>
                 <Input placeholder="SKU-001" className="h-10 rounded-lg" disabled={isEdit} />
               </Form.Item>
             </Col>
           </Row>
 
-          {isEdit && (
+          {/* {isEdit && (
             <Text type="secondary" className="text-xs">
               Lưu ý: Phiên bản hiện tại chỉ cập nhật thông tin cơ bản, chưa hỗ trợ chỉnh sửa biến thể/ảnh qua endpoint update.
             </Text>
-          )}
+          )} */}
         </Card>
 
         <Card title={<span className="font-bold text-lg">Ảnh sản phẩm (URL)</span>} className="rounded-2xl border-none shadow-sm" loading={isLoading}>

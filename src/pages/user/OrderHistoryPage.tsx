@@ -15,6 +15,7 @@ import {
   CheckCircleOutlined,
   ClockCircleOutlined,
   CloseCircleOutlined,
+  ExclamationCircleOutlined,
   RightOutlined,
 } from '@ant-design/icons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -22,6 +23,8 @@ import { Link } from 'react-router-dom';
 import { orderApi } from '@/services';
 import type { Order } from '@/interfaces';
 import { OrderStatus } from '@/interfaces/order.interface';
+import ReviewModal from '@/components/user/ReviewModal';
+import ComplaintModal from '@/components/user/ComplaintModal';
 
 const { Title, Text } = Typography;
 
@@ -50,6 +53,12 @@ const OrderHistoryPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('ALL');
 
+  // Modal states
+  const [reviewModalVisible, setReviewModalVisible] = useState(false);
+  const [complaintModalVisible, setComplaintModalVisible] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<{ id: string; name: string } | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<string | null>(null);
+
   const fetchOrders = useCallback(async () => {
     setIsLoading(true);
     try {
@@ -75,6 +84,16 @@ const OrderHistoryPage = () => {
     } catch (error: any) {
       message.error(error.message || 'Không thể hủy đơn hàng');
     }
+  };
+
+  const handleOpenReview = (productId: string, productName: string) => {
+    setSelectedProduct({ id: productId, name: productName });
+    setReviewModalVisible(true);
+  };
+
+  const handleOpenComplaint = (orderId: string) => {
+    setSelectedOrder(orderId);
+    setComplaintModalVisible(true);
   };
 
   const filteredOrders = useMemo(
@@ -103,6 +122,16 @@ const OrderHistoryPage = () => {
               <Title level={5} className="!m-0 !mb-1 text-sm md:text-base line-clamp-1">{item.product_name}</Title>
               <Text type="secondary" className="text-xs block mb-1">Phân loại: {item.variant_name || 'Mặc định'}</Text>
               <Text className="text-xs font-medium">x{item.quantity}</Text>
+              {order.status === OrderStatus.DELIVERED && (
+                <Button 
+                  type="link" 
+                  size="small" 
+                  className="p-0 h-auto text-primary text-xs font-bold mt-1"
+                  onClick={() => handleOpenReview(item.product_id, item.product_name)}
+                >
+                  Đánh giá sản phẩm
+                </Button>
+              )}
             </div>
             <div className="text-right">
               <Text className="font-bold text-slate-700">{formatPrice(Number(item.price || 0))}</Text>
@@ -131,9 +160,13 @@ const OrderHistoryPage = () => {
                 Hủy đơn hàng
               </Button>
             )}
-            {order.status === OrderStatus.DELIVERED && (
-              <Button type="primary" className="rounded-lg font-bold bg-orange-500 border-none">
-                Đánh giá
+            {(order.status === OrderStatus.DELIVERED || order.status === OrderStatus.SHIPPED) && (
+              <Button 
+                icon={<ExclamationCircleOutlined />} 
+                className="rounded-lg font-bold"
+                onClick={() => handleOpenComplaint(order.id)}
+              >
+                Khiếu nại
               </Button>
             )}
             <Button className="rounded-lg font-bold flex items-center gap-1" href={`/products`}>
@@ -189,6 +222,34 @@ const OrderHistoryPage = () => {
           </Card>
         )}
       </div>
+
+      {/* Modals */}
+      {selectedProduct && (
+        <ReviewModal
+          visible={reviewModalVisible}
+          onCancel={() => setReviewModalVisible(false)}
+          onSuccess={() => {
+            setReviewModalVisible(false);
+            fetchOrders();
+          }}
+          productId={selectedProduct.id}
+          productName={selectedProduct.name}
+        />
+      )}
+
+      {selectedOrder && (
+        <ComplaintModal
+          visible={complaintModalVisible}
+          onCancel={() => setComplaintModalVisible(false)}
+          onSuccess={() => {
+            setComplaintModalVisible(false);
+            fetchOrders();
+          }}
+          targetId={selectedOrder}
+          targetType="shop" // For orders, we complain about the shop
+          title="Khiếu nại đơn hàng"
+        />
+      )}
     </div>
   );
 };

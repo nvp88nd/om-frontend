@@ -110,12 +110,12 @@ const CategoryManagementPage = () => {
         </Space>
       ),
     },
-    {
-      title: 'Slug',
-      dataIndex: 'slug',
-      key: 'slug',
-      render: (value: string) => <Tag color="blue">{value}</Tag>,
-    },
+    // {
+    //   title: 'Slug',
+    //   dataIndex: 'slug',
+    //   key: 'slug',
+    //   render: (value: string) => <Tag color="blue">{value}</Tag>,
+    // },
     {
       title: 'Số sản phẩm',
       key: 'productCount',
@@ -184,7 +184,7 @@ const CategoryManagementPage = () => {
               }
             }} />
           </Form.Item>
-          <Form.Item label="Slug" name="slug" rules={[{ required: true, message: 'Vui lòng nhập slug' }]}>
+          <Form.Item className='hidden' label="Slug" name="slug" rules={[{ required: true, message: 'Vui lòng nhập slug' }]}>
             <Input placeholder="dien-tu" />
           </Form.Item>
         </Form>
