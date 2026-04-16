@@ -31,15 +31,33 @@ const ForbiddenKeywordsPage = () => {
   }, [fetchKeywords]);
 
   const handleCreateKeyword = async () => {
-    const value = keywordInput.trim();
-    if (!value) {
+    const input = keywordInput.trim();
+    if (!input) {
       message.warning('Vui lòng nhập từ khóa');
       return;
     }
 
+    const values = input
+      .split(',')
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean);
+
+    if (values.length === 0) {
+      message.warning('Vui long nhap it nhat 1 tu khoa');
+      return;
+    }
+
+    const existing = new Set(keywords.map((item) => item.keyword.toLowerCase()));
+    const newValues = values.filter((item) => !existing.has(item));
+
+    if (newValues.length === 0) {
+      message.warning('Tat ca tu khoa da ton tai');
+      return;
+    }
+
     try {
-      await contentSystemApi.createKeyword({ keyword: value });
-      message.success('Đã thêm từ khóa cấm');
+      await Promise.all(newValues.map((value) => contentSystemApi.createKeyword({ keyword: value })));
+      message.success(`Da them ${newValues.length} tu khoa cam`);
       setKeywordInput('');
       setIsModalOpen(false);
       await fetchKeywords();
@@ -139,11 +157,11 @@ const ForbiddenKeywordsPage = () => {
         okText="Thêm"
         cancelText="Hủy"
       >
-        <Input
-          placeholder="Ví dụ: hàng giả"
+        <Input.TextArea
+          rows={4}
+          placeholder="Vi du: hang gia, lua dao, cam ket loi nhuan\nCo the nhap nhieu tu khoa, tach bang dau phay"
           value={keywordInput}
           onChange={(event) => setKeywordInput(event.target.value)}
-          onPressEnter={handleCreateKeyword}
         />
       </Modal>
     </div>

@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   Input,
+  Modal,
   Select,
   Space,
   Table,
@@ -37,8 +38,12 @@ const UserManagementPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<number | undefined>(undefined);
+  const [roleFilter, setRoleFilter] = useState<string | undefined>(undefined);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
+  const [isLockModalOpen, setIsLockModalOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
+  const [lockReason, setLockReason] = useState('');
 
   const fetchUsers = useCallback(async () => {
     setIsLoading(true);
@@ -48,6 +53,7 @@ const UserManagementPage = () => {
         limit: 10,
         search: search.trim() || undefined,
         status: statusFilter,
+        role: roleFilter,
       });
       setUsers(response.items ?? []);
       setTotal(response.total ?? 0);
@@ -58,25 +64,45 @@ const UserManagementPage = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [page, search, statusFilter]);
+  }, [page, search, statusFilter, roleFilter]);
 
   useEffect(() => {
     fetchUsers();
   }, [fetchUsers]);
 
-  const handleToggleUser = async (user: AdminUser) => {
-    const nextStatus = Number(user.status) === 1 ? 2 : 1;
-
+  const handleUnlockUser = async (user: AdminUser) => {
     try {
-      await adminApi.updateUserStatus(
-        user.id,
-        nextStatus,
-        nextStatus === 1 ? undefined : 'Tài khoản bị khóa bởi quản trị viên',
-      );
-      message.success(nextStatus === 1 ? 'Mở khóa người dùng thành công' : 'Khóa người dùng thành công');
+      await adminApi.updateUserStatus(user.id, 1);
+      message.success('Mở khóa người dùng thành công');
       await fetchUsers();
     } catch (error: any) {
       message.error(error.message || 'Cập nhật trạng thái người dùng thất bại');
+    }
+  };
+
+  const openLockModal = (user: AdminUser) => {
+    setSelectedUser(user);
+    setLockReason('Tai khoan bi khoa boi quan tri vien vi vi pham chinh sach nen tang');
+    setIsLockModalOpen(true);
+  };
+
+  const handleLockUser = async () => {
+    if (!selectedUser) return;
+
+    const reason = lockReason.trim();
+    if (!reason) {
+      message.warning('Vui long nhap ly do khoa tai khoan');
+      return;
+    }
+
+    try {
+      await adminApi.updateUserStatus(selectedUser.id, 2, reason);
+      message.success('Khoa nguoi dung thanh cong');
+      setIsLockModalOpen(false);
+      setSelectedUser(null);
+      await fetchUsers();
+    } catch (error: any) {
+      message.error(error.message || 'Cap nhat trang thai nguoi dung that bai');
     }
   };
 
@@ -132,9 +158,17 @@ const UserManagementPage = () => {
       title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
-      render: (status: number) => (
-        <Badge status={Number(status) === 1 ? 'success' : 'error'} text={Number(status) === 1 ? 'Hoạt động' : 'Đã khóa'} />
-      ),
+      render: (status: number, record: any) => {
+        const isActive = Number(status) === 1;
+        return (
+          <Space direction="vertical" size={0}>
+            <Badge status={isActive ? 'success' : 'error'} text={isActive ? 'Hoạt động' : 'Đã khóa'} />
+            {!isActive && record.lock_reason ? (
+              <Text type="secondary" className="text-xs max-w-52 line-clamp-2">Ly do: {record.lock_reason}</Text>
+            ) : null}
+          </Space>
+        );
+      },
     },
     {
       title: 'Ngày tham gia',
@@ -146,14 +180,15 @@ const UserManagementPage = () => {
       title: 'Thao tác',
       key: 'action',
       render: (_: unknown, record: any) => (
-        <Button
-          size="small"
-          icon={Number(record.status) === 1 ? <LockOutlined /> : <UnlockOutlined />}
-          danger={Number(record.status) === 1}
-          onClick={() => handleToggleUser(record)}
-        >
-          {Number(record.status) === 1 ? 'Khóa' : 'Mở khóa'}
-        </Button>
+        Number(record.status) === 1 ? (
+          <Button size="small" icon={<LockOutlined />} danger onClick={() => openLockModal(record)}>
+            Khóa
+          </Button>
+        ) : (
+          <Button size="small" icon={<UnlockOutlined />} onClick={() => handleUnlockUser(record)}>
+            Mở khóa
+          </Button>
+        )
       ),
     },
   ];
@@ -196,6 +231,21 @@ const UserManagementPage = () => {
             ]}
             suffixIcon={<FilterOutlined />}
           />
+          <Select
+            allowClear
+            placeholder="Lọc theo role"
+            className="w-44"
+            value={roleFilter}
+            onChange={(value) => {
+              setPage(1);
+              setRoleFilter(value);
+            }}
+            options={[
+              { label: 'ADMIN', value: 'ADMIN' },
+              { label: 'SHOP_OWNER', value: 'SHOP_OWNER' },
+              { label: 'USER', value: 'USER' },
+            ]}
+          />
         </div>
 
         <Table
@@ -212,6 +262,27 @@ const UserManagementPage = () => {
           locale={{ emptyText: 'Không tìm thấy người dùng nào' }}
         />
       </Card>
+
+      <Modal
+        title="Khóa tài khoản"
+        open={isLockModalOpen}
+        onCancel={() => setIsLockModalOpen(false)}
+        onOk={handleLockUser}
+        okText="Xác nhận khóa"
+        cancelText="Hủy"
+      >
+        <Space direction="vertical" className="w-full" size={12}>
+          <Text>
+            Tài khoản: <Text strong>{selectedUser?.full_name || selectedUser?.email || '-'}</Text>
+          </Text>
+          <Input.TextArea
+            rows={4}
+            value={lockReason}
+            onChange={(event) => setLockReason(event.target.value)}
+            placeholder="Nhập lý do khóa tài khoản"
+          />
+        </Space>
+      </Modal>
     </div>
   );
 };

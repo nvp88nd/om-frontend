@@ -17,6 +17,7 @@ const mapProductFilter = (filter?: ProductFilter) => {
     limit: filter.limit,
     search: filter.search,
     category_id: filter.category_id,
+    shop_id: filter.shop_id,
     min_price: filter.minPrice,
     max_price: filter.maxPrice,
     status: filter.status,
@@ -30,6 +31,8 @@ export const productApi = {
   getMyShopProducts: (filter?: ProductFilter) =>
     api.get<PaginatedResult<Product>>('/products/my-shop', mapProductFilter(filter)),
   getProductById: (id: string) => api.get<Product>(`/products/${id}`),
+  getSimilarProducts: (id: string, limit = 6) =>
+    api.get<Product[]>(`/products/${id}/similar`, { limit }),
   createProduct: (data: CreateProductPayload) => api.post<Product>('/products', data),
   updateProduct: (id: string, data: Partial<CreateProductPayload>) => api.patch<Product>(`/products/${id}`, data),
   deleteProduct: (id: string) => api.delete<void>(`/products/${id}`),

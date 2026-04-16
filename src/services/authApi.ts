@@ -14,4 +14,5 @@ export const authApi = {
   getMe: () => api.get<AuthResponse['user']>('/auth/me'),
   logout: () => api.post<void>('/auth/logout'),
   verifyOtp: (data: VerifyOtpPayload) => api.post<AuthResponse>('/auth/verify-otp', data),
+  verifyEmail: (token: string) => api.post<{ message: string }>('/auth/verify-email', { token }),
 };

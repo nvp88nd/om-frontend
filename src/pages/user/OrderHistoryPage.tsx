@@ -123,11 +123,12 @@ const OrderHistoryPage = () => {
               <Text type="secondary" className="text-xs block mb-1">Phân loại: {item.variant_name || 'Mặc định'}</Text>
               <Text className="text-xs font-medium">x{item.quantity}</Text>
               {order.status === OrderStatus.DELIVERED && (
-                <Button 
-                  type="link" 
-                  size="small" 
+                <Button
+                  type="link"
+                  size="small"
                   className="p-0 h-auto text-primary text-xs font-bold mt-1"
-                  onClick={() => handleOpenReview(item.product_id, item.product_name)}
+                  disabled={!item.product_id && !item.variant_id}
+                  onClick={() => handleOpenReview(item.product_id || item.variant_id, item.product_name)}
                 >
                   Đánh giá sản phẩm
                 </Button>
@@ -155,14 +156,17 @@ const OrderHistoryPage = () => {
             <Title level={3} className="!m-0 text-primary !font-black">{formatPrice(Number(order.total_amount || 0))}</Title>
           </div>
           <div className="flex gap-2">
+            <Link to={`/user/orders/${order.id}`}>
+              <Button className="rounded-lg font-bold">Xem chi tiết</Button>
+            </Link>
             {order.status === OrderStatus.PENDING && (
               <Button danger className="rounded-lg font-bold" onClick={() => handleCancelOrder(order.id)}>
                 Hủy đơn hàng
               </Button>
             )}
             {(order.status === OrderStatus.DELIVERED || order.status === OrderStatus.SHIPPED) && (
-              <Button 
-                icon={<ExclamationCircleOutlined />} 
+              <Button
+                icon={<ExclamationCircleOutlined />}
                 className="rounded-lg font-bold"
                 onClick={() => handleOpenComplaint(order.id)}
               >

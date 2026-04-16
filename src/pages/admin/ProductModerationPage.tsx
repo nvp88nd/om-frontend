@@ -1,4 +1,4 @@
-import { Button, Card, Image, Space, Table, Tag, Tooltip, Typography, message } from 'antd';
+import { Button, Card, Image, Input, Space, Table, Tabs, Tag, Tooltip, Typography, message } from 'antd';
 import { CheckCircleOutlined, CloseCircleOutlined, EyeOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { productApi } from '@/services';
@@ -9,33 +9,37 @@ const { Title, Text } = Typography;
 const ProductModerationPage = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState<'PENDING' | 'APPROVED' | 'REJECTED'>('PENDING');
+  const [search, setSearch] = useState('');
 
-  const fetchPendingProducts = useCallback(async () => {
+  const fetchProducts = useCallback(async () => {
     setIsLoading(true);
     try {
+      const status = activeTab === 'PENDING' ? 1 : activeTab === 'APPROVED' ? 2 : 3;
       const data = await productApi.getProducts({
         page: 1,
-        limit: 50,
-        status: 1,
+        limit: 100,
+        status,
+        search: search.trim() || undefined,
       });
       setProducts(data.items ?? []);
     } catch (error: any) {
-      message.error(error.message || 'Không thể tải danh sách sản phẩm chờ duyệt');
+      message.error(error.message || 'Khong the tai danh sach san pham kiem duyet');
       setProducts([]);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [activeTab, search]);
 
   useEffect(() => {
-    fetchPendingProducts();
-  }, [fetchPendingProducts]);
+    fetchProducts();
+  }, [fetchProducts]);
 
   const handleModeration = async (id: string, status: number) => {
     try {
       await productApi.updateProductStatus(id, status as any);
       message.success(status === 2 ? 'Đã duyệt sản phẩm' : 'Đã từ chối sản phẩm');
-      await fetchPendingProducts();
+      await fetchProducts();
     } catch (error: any) {
       message.error(error.message || 'Không thể cập nhật trạng thái sản phẩm');
     }
@@ -64,6 +68,7 @@ const ProductModerationPage = () => {
           <div className="flex flex-col">
             <Text strong className="line-clamp-2">{record.name}</Text>
             <Text type="secondary" className="text-xs">ID: {record.id}</Text>
+            <Text type="secondary" className="text-xs">Danh muc: {record.category?.name || '-'}</Text>
           </div>
         </Space>
       ),
@@ -105,11 +110,12 @@ const ProductModerationPage = () => {
             type="primary"
             size="small"
             className="bg-green-500 hover:bg-green-600 border-none"
+            disabled={Number(record.status) === 2}
             onClick={() => handleModeration(record.id, 2)}
           >
             Duyệt
           </Button>
-          <Button danger size="small" onClick={() => handleModeration(record.id, 3)}>
+          <Button danger size="small" disabled={Number(record.status) === 3} onClick={() => handleModeration(record.id, 3)}>
             Từ chối
           </Button>
         </Space>
@@ -124,16 +130,35 @@ const ProductModerationPage = () => {
           <Title level={2} className="!m-0 font-black">Kiểm duyệt sản phẩm</Title>
           <Text type="secondary">Xác minh nội dung sản phẩm trước khi hiển thị trên sàn</Text>
         </div>
-        <Button icon={<ReloadOutlined />} onClick={fetchPendingProducts} className="rounded-xl" />
+        <Button icon={<ReloadOutlined />} onClick={fetchProducts} className="rounded-xl" />
       </div>
 
       <Card className="rounded-2xl border-none shadow-sm">
+        <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <Tabs
+            activeKey={activeTab}
+            onChange={(key) => setActiveTab(key as any)}
+            items={[
+              { key: 'PENDING', label: 'Cho duyet' },
+              { key: 'APPROVED', label: 'Da duyet' },
+              { key: 'REJECTED', label: 'Tu choi' },
+            ]}
+          />
+          <Input.Search
+            className="w-full md:w-80"
+            allowClear
+            placeholder="Tim theo ten san pham, ten shop"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+
         <Table
           columns={columns as any}
           dataSource={rows}
           rowKey="id"
           loading={isLoading}
-          locale={{ emptyText: 'Không có sản phẩm chờ duyệt' }}
+          locale={{ emptyText: 'Khong co san pham phu hop' }}
         />
       </Card>
     </div>

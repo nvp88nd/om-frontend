@@ -5,7 +5,7 @@ import {
   ReloadOutlined,
   TransactionOutlined,
 } from '@ant-design/icons';
-import { Button, Card, Col, Row, Select, Space, Statistic, Table, Tag, Typography, message } from 'antd';
+import { Button, Card, Col, Input, Row, Select, Space, Statistic, Table, Tag, Typography, message } from 'antd';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { adminApi } from '@/services';
 import type { AdminWithdrawal } from '@/interfaces/admin.interface';
@@ -30,6 +30,7 @@ const AdminFinancePage = () => {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [statusFilter, setStatusFilter] = useState<number | undefined>(undefined);
+  const [search, setSearch] = useState('');
 
   const fetchWithdrawals = useCallback(async () => {
     setIsLoading(true);
@@ -76,6 +77,16 @@ const AdminFinancePage = () => {
     };
   }, [withdrawals]);
 
+  const filteredRows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return withdrawals;
+
+    return withdrawals.filter((item) => {
+      const text = `${item.id} ${item.shop?.name || ''} ${item.shop?.owner?.email || ''}`.toLowerCase();
+      return text.includes(q);
+    });
+  }, [withdrawals, search]);
+
   return (
     <div className="space-y-6">
       <div className="flex items-end justify-between gap-3">
@@ -106,25 +117,34 @@ const AdminFinancePage = () => {
 
       <Card title={<span className="font-bold">Danh sách yêu cầu rút tiền</span>} className="rounded-2xl border-none shadow-sm">
         <div className="mb-4">
-          <Select
-            allowClear
-            placeholder="Lọc theo trạng thái"
-            className="w-52"
-            value={statusFilter}
-            onChange={(value) => {
-              setPage(1);
-              setStatusFilter(value);
-            }}
-            options={[
-              { label: 'Chờ xử lý', value: WITHDRAWAL_STATUS.PENDING },
-              { label: 'Đã duyệt', value: WITHDRAWAL_STATUS.APPROVED },
-              { label: 'Từ chối', value: WITHDRAWAL_STATUS.REJECTED },
-            ]}
-          />
+          <Space wrap>
+            <Select
+              allowClear
+              placeholder="Lọc theo trạng thái"
+              className="w-52"
+              value={statusFilter}
+              onChange={(value) => {
+                setPage(1);
+                setStatusFilter(value);
+              }}
+              options={[
+                { label: 'Chờ xử lý', value: WITHDRAWAL_STATUS.PENDING },
+                { label: 'Đã duyệt', value: WITHDRAWAL_STATUS.APPROVED },
+                { label: 'Từ chối', value: WITHDRAWAL_STATUS.REJECTED },
+              ]}
+            />
+            <Input.Search
+              allowClear
+              placeholder="Tim theo ID, ten shop, email"
+              className="w-80"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </Space>
         </div>
 
         <Table
-          dataSource={withdrawals}
+          dataSource={filteredRows}
           rowKey="id"
           loading={isLoading}
           pagination={{
@@ -149,13 +169,13 @@ const AdminFinancePage = () => {
               title: 'Số tiền',
               dataIndex: 'amount',
               key: 'amount',
-              render: (value: number) => <Text strong>{Number(value).toLocaleString('vi-VN')} đ</Text>,
+              render: (value: number) => <Text strong>{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(value || 0))}</Text>,
             },
             {
               title: 'Số dư ví hiện tại',
               dataIndex: 'wallet_balance',
               key: 'wallet_balance',
-              render: (value: number | undefined) => `${Number(value || 0).toLocaleString('vi-VN')} đ`,
+              render: (value: number | undefined) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(value || 0)),
             },
             {
               title: 'Trạng thái',

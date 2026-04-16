@@ -3,6 +3,7 @@ import ProfilePage from '@/pages/user/ProfilePage';
 import AddressPage from '@/pages/user/AddressPage';
 import ChangePasswordPage from '@/pages/user/ChangePasswordPage';
 import OrderHistoryPage from '@/pages/user/OrderHistoryPage';
+import OrderDetailPage from '@/pages/user/OrderDetailPage';
 import WalletPage from '@/pages/user/WalletPage';
 import WishlistPage from '@/pages/user/WishlistPage';
 import NotificationPage from '@/pages/user/NotificationPage';
@@ -46,6 +47,10 @@ export const userRoutes: RouteObject[] = [
       {
         path: 'orders',
         element: <OrderHistoryPage />,
+      },
+      {
+        path: 'orders/:id',
+        element: <OrderDetailPage />,
       },
       {
         path: 'notifications',

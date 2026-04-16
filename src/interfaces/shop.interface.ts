@@ -13,6 +13,8 @@ export interface Shop {
   description?: string;
   logo_url?: string;
   address?: string;
+  tax_code?: string;
+  extra_note?: string;
   status: ShopStatus | number;
   owner?: {
     id: string;
@@ -35,6 +37,8 @@ export interface CreateShopPayload {
   description?: string;
   logo_url?: string;
   address?: string;
+  tax_code?: string;
+  extra_note?: string;
 }
 
 export interface Wallet {

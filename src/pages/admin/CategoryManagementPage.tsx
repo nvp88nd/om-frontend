@@ -22,6 +22,7 @@ const CategoryManagementPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [productCountMap, setProductCountMap] = useState<Record<string, number>>({});
   const [form] = Form.useForm();
 
   const fetchCategories = useCallback(async () => {
@@ -29,9 +30,19 @@ const CategoryManagementPage = () => {
     try {
       const data = await productApi.getCategories();
       setCategories(data ?? []);
+
+      const products = await productApi.getProducts({ page: 1, limit: 200 });
+      const nextMap: Record<string, number> = {};
+      for (const product of products.items || []) {
+        const categoryId = product.category_id || product.category?.id;
+        if (!categoryId) continue;
+        nextMap[categoryId] = (nextMap[categoryId] || 0) + 1;
+      }
+      setProductCountMap(nextMap);
     } catch (error: any) {
       message.error(error.message || 'Không thể tải danh mục');
       setCategories([]);
+      setProductCountMap({});
     } finally {
       setIsLoading(false);
     }
@@ -120,7 +131,7 @@ const CategoryManagementPage = () => {
       title: 'Số sản phẩm',
       key: 'productCount',
       align: 'center' as const,
-      render: () => '-',
+      render: (_: unknown, record: Category) => productCountMap[record.id] || 0,
     },
     {
       title: 'Thao tác',

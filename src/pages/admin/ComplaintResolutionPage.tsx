@@ -1,4 +1,4 @@
-import { Button, Card, Space, Table, Tag, Typography, message } from 'antd';
+import { Button, Card, Input, Space, Table, Tabs, Tag, Typography, message } from 'antd';
 import { CheckCircleOutlined, CloseCircleOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { complaintViolationApi } from '@/services';
@@ -16,6 +16,8 @@ const getStatusMeta = (status: number) => {
 const ComplaintResolutionPage = () => {
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState<'ALL' | 'PENDING' | 'PROCESSED' | 'REJECTED'>('PENDING');
+  const [search, setSearch] = useState('');
 
   const fetchComplaints = useCallback(async () => {
     setIsLoading(true);
@@ -45,12 +47,28 @@ const ComplaintResolutionPage = () => {
   };
 
   const rows = useMemo(
-    () =>
-      complaints.map((complaint) => ({
+    () => {
+      const mapped = complaints.map((complaint) => ({
         ...complaint,
         statusMeta: getStatusMeta(Number(complaint.status)),
-      })),
-    [complaints],
+      }));
+
+      const byTab = mapped.filter((item) => {
+        if (activeTab === 'ALL') return true;
+        if (activeTab === 'PENDING') return Number(item.status) === ComplaintStatus.PENDING;
+        if (activeTab === 'PROCESSED') return Number(item.status) === ComplaintStatus.PROCESSED;
+        return Number(item.status) === ComplaintStatus.REJECTED;
+      });
+
+      const q = search.trim().toLowerCase();
+      if (!q) return byTab;
+
+      return byTab.filter((item) => {
+        const target = `${item.target_type || ''} ${item.target_id || ''}`.toLowerCase();
+        return target.includes(q) || String(item.reason || '').toLowerCase().includes(q);
+      });
+    },
+    [complaints, activeTab, search],
   );
 
   const columns = [
@@ -127,12 +145,32 @@ const ComplaintResolutionPage = () => {
       </div>
 
       <Card className="rounded-2xl border-none shadow-sm">
+        <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <Tabs
+            activeKey={activeTab}
+            onChange={(key) => setActiveTab(key as any)}
+            items={[
+              { key: 'PENDING', label: 'Moi tiep nhan' },
+              { key: 'PROCESSED', label: 'Da xu ly' },
+              { key: 'REJECTED', label: 'Tu choi' },
+              { key: 'ALL', label: 'Tat ca' },
+            ]}
+          />
+          <Input.Search
+            allowClear
+            className="w-full md:w-96"
+            placeholder="Tim theo doi tuong, ma doi tuong, ly do"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+
         <Table
           columns={columns as any}
           dataSource={rows}
           rowKey="id"
           loading={isLoading}
-          locale={{ emptyText: 'Không có khiếu nại nào' }}
+          locale={{ emptyText: 'Khong co khieu nai phu hop' }}
         />
       </Card>
     </div>

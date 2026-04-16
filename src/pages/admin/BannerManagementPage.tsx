@@ -3,6 +3,7 @@ import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined } from '@ant
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { contentSystemApi } from '@/services';
 import type { Banner } from '@/interfaces/content-system.interface';
+import { getBannerDisplayLimit } from '@/utils/siteSettings';
 
 const { Title, Text } = Typography;
 
@@ -12,7 +13,10 @@ const BannerManagementPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingBanner, setEditingBanner] = useState<Banner | null>(null);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<number | undefined>(undefined);
   const [form] = Form.useForm();
+  const bannerLimit = getBannerDisplayLimit();
 
   const fetchBanners = useCallback(async () => {
     setIsLoading(true);
@@ -91,7 +95,25 @@ const BannerManagementPage = () => {
   };
 
   const rows = useMemo(
-    () => banners.map((banner) => ({ ...banner, key: banner.id })),
+    () => {
+      return banners
+        .filter((banner) => {
+          if (statusFilter === undefined) return true;
+          return Number(banner.status) === Number(statusFilter);
+        })
+        .filter((banner) => {
+          const q = search.trim().toLowerCase();
+          if (!q) return true;
+          const text = `${banner.position} ${banner.link || ''}`.toLowerCase();
+          return text.includes(q);
+        })
+        .map((banner) => ({ ...banner, key: banner.id }));
+    },
+    [banners, statusFilter, search],
+  );
+
+  const activeBannerCount = useMemo(
+    () => banners.filter((banner) => Number(banner.status) === 1).length,
     [banners],
   );
 
@@ -151,14 +173,48 @@ const BannerManagementPage = () => {
         <div>
           <Title level={2} className="!m-0 font-black">Quản lý banner</Title>
           <Text type="secondary">Cấu hình các banner hiển thị trên website</Text>
+          <div className="text-xs text-slate-500 mt-1">
+            Banner đang bật: {activeBannerCount}/{bannerLimit}
+          </div>
         </div>
         <Space>
           <Button icon={<ReloadOutlined />} onClick={fetchBanners} className="rounded-xl" />
-          <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal}>Thêm banner</Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal} disabled={activeBannerCount >= bannerLimit}>
+            Thêm banner
+          </Button>
         </Space>
       </div>
 
+      {activeBannerCount >= bannerLimit && (
+        <Card className="rounded-2xl border-none shadow-sm bg-amber-50 border border-amber-100">
+          <Text className="text-amber-700">
+            Đã chạm giới hạn banner đang bật theo cài đặt hệ thống. Hãy tắt bớt banner cũ hoặc tăng giới hạn trong trang cài đặt.
+          </Text>
+        </Card>
+      )}
+
       <Card className="rounded-2xl border-none shadow-sm overflow-hidden">
+        <div className="mb-4 flex flex-wrap gap-3">
+          <Input.Search
+            allowClear
+            className="w-80"
+            placeholder="Tim theo vi tri hoac link"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+          <Select
+            allowClear
+            placeholder="Loc trang thai"
+            className="w-44"
+            value={statusFilter}
+            onChange={(value) => setStatusFilter(value)}
+            options={[
+              { label: 'Dang hien thi', value: 1 },
+              { label: 'Da tat', value: 0 },
+            ]}
+          />
+        </div>
+
         <Table
           dataSource={rows}
           columns={columns as any}

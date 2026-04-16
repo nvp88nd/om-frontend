@@ -57,6 +57,7 @@ export interface ProductFilter {
   limit?: number;
   search?: string;
   category_id?: string;
+  shop_id?: string;
   minPrice?: number;
   maxPrice?: number;
   status?: ProductStatus | number;

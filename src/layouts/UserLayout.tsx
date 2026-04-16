@@ -19,6 +19,9 @@ const UserLayout = () => {
   const { user } = useAuth();
   const location = useLocation();
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const selectedMenuKey = location.pathname.startsWith('/user/orders')
+    ? '/user/orders'
+    : location.pathname;
 
   const menuItems = [
     {
@@ -106,7 +109,7 @@ const UserLayout = () => {
           <Menu
             mode="inline"
             theme="light"
-            selectedKeys={[location.pathname]}
+            selectedKeys={[selectedMenuKey]}
             items={menuItems}
             className="border-none p-2"
           />
@@ -130,7 +133,7 @@ const UserLayout = () => {
           </div>
           <Menu
             mode="inline"
-            selectedKeys={[location.pathname]}
+            selectedKeys={[selectedMenuKey]}
             items={menuItems}
             className="border-none p-2"
           />

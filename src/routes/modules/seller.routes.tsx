@@ -1,11 +1,14 @@
 import SellerLayout from '@/layouts/SellerLayout';
-import SellerDashboardPage from '@/pages/seller/SellerDashboardPage';
-import ProductManagementPage from '@/pages/seller/ProductManagementPage';
 import ProductEditorPage from '@/pages/seller/ProductEditorPage';
 import OrderManagementPage from '@/pages/seller/OrderManagementPage';
-import SellerFinancePage from '@/pages/seller/SellerFinancePage';
+import ProductManagementPage from '@/pages/seller/ProductManagementPage';
 import SellerAnalyticsPage from '@/pages/seller/SellerAnalyticsPage';
+import SellerDashboardPage from '@/pages/seller/SellerDashboardPage';
+import SellerFinancePage from '@/pages/seller/SellerFinancePage';
+import SellerProfilePage from '@/pages/seller/SellerProfilePage';
+import SellerPromotionManagementPage from '@/pages/seller/SellerPromotionManagementPage';
 import SellerRegistrationPage from '@/pages/seller/SellerRegistrationPage';
+import SellerSettingsPage from '@/pages/seller/SellerSettingsPage';
 import type { RouteObject } from 'react-router-dom';
 
 export const sellerRoutes: RouteObject[] = [
@@ -42,16 +45,20 @@ export const sellerRoutes: RouteObject[] = [
         element: <SellerFinancePage />,
       },
       {
+        path: 'promotions',
+        element: <SellerPromotionManagementPage />,
+      },
+      {
         path: 'analytics',
         element: <SellerAnalyticsPage />,
       },
       {
         path: 'profile',
-        element: <div>Trang Hồ sơ Shop (Coming Soon)</div>,
+        element: <SellerProfilePage />,
       },
       {
         path: 'settings',
-        element: <div>Trang Thiết lập Shop (Coming Soon)</div>,
+        element: <SellerSettingsPage />,
       },
     ],
   },

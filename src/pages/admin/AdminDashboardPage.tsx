@@ -8,6 +8,7 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { adminApi, complaintViolationApi, productApi, shopApi } from '@/services';
 import type { Shop } from '@/interfaces/shop.interface';
 import type { AdminLog } from '@/interfaces/admin.interface';
@@ -16,6 +17,7 @@ import type { Complaint } from '@/interfaces/complaint-violation.interface';
 const { Title, Text } = Typography;
 
 const AdminDashboardPage = () => {
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [shops, setShops] = useState<Shop[]>([]);
   const [pendingProducts, setPendingProducts] = useState(0);
@@ -65,6 +67,13 @@ const AdminDashboardPage = () => {
     ],
     [pendingShops.length, pendingProducts, complaints, shops.length],
   );
+
+  const riskStats = useMemo(() => {
+    const lockedShops = shops.filter((shop) => Number(shop.status) === 3).length;
+    const rejectedShops = shops.filter((shop) => Number(shop.status) === 2).length;
+    const pendingComplaints = complaints.filter((item) => Number(item.status) === 0).length;
+    return { lockedShops, rejectedShops, pendingComplaints };
+  }, [shops, complaints]);
 
   return (
     <div className="space-y-8">
@@ -168,6 +177,34 @@ const AdminDashboardPage = () => {
                 </List.Item>
               )}
             />
+          </Card>
+        </Col>
+      </Row>
+
+      <Row gutter={[24, 24]}>
+        <Col xs={24} xl={16}>
+          <Card title={<span className="font-bold">Loi tat quan tri nhanh</span>} className="rounded-2xl border-none shadow-sm">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <Button block size="large" onClick={() => navigate('/admin/shops')}>Phe duyet gian hang</Button>
+              <Button block size="large" onClick={() => navigate('/admin/products')}>Kiem duyet san pham</Button>
+              <Button block size="large" onClick={() => navigate('/admin/complaints')}>Xu ly khieu nai</Button>
+              <Button block size="large" onClick={() => navigate('/admin/permissions')}>Quan tri phan quyen</Button>
+            </div>
+          </Card>
+        </Col>
+        <Col xs={24} xl={8}>
+          <Card title={<span className="font-bold">Canh bao he thong</span>} className="rounded-2xl border-none shadow-sm">
+            <Space direction="vertical" className="w-full" size={10}>
+              <Tag color={riskStats.pendingComplaints > 0 ? 'orange' : 'green'}>
+                Khieu nai chua xu ly: {riskStats.pendingComplaints}
+              </Tag>
+              <Tag color={riskStats.lockedShops > 0 ? 'red' : 'green'}>
+                Gian hang dang bi khoa: {riskStats.lockedShops}
+              </Tag>
+              <Tag color={riskStats.rejectedShops > 0 ? 'volcano' : 'green'}>
+                Gian hang bi tu choi: {riskStats.rejectedShops}
+              </Tag>
+            </Space>
           </Card>
         </Col>
       </Row>

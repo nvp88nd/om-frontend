@@ -1,16 +1,23 @@
-import { Button, Card, Col, Row, Statistic, Table, Tag, Typography, message } from 'antd';
+import { Button, Card, Col, DatePicker, Row, Select, Statistic, Table, Tag, Typography, message } from 'antd';
 import { DollarCircleOutlined, EyeOutlined, ReloadOutlined, RiseOutlined, ShoppingCartOutlined } from '@ant-design/icons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { orderApi, productApi } from '@/services';
 import type { ShopOrder } from '@/interfaces/order.interface';
 import type { Product } from '@/interfaces/product.interface';
+import { formatCurrencyVND, formatPercent, summarizeSellerOrders } from '@/utils/seller';
+import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
+const { RangePicker } = DatePicker;
+
+type TimePreset = '7d' | '30d' | '90d' | 'custom';
 
 const SellerAnalyticsPage = () => {
   const [orders, setOrders] = useState<ShopOrder[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [timePreset, setTimePreset] = useState<TimePreset>('30d');
+  const [customRange, setCustomRange] = useState<[dayjs.Dayjs, dayjs.Dayjs] | null>(null);
 
   const fetchData = useCallback(async () => {
     setIsLoading(true);
@@ -35,36 +42,50 @@ const SellerAnalyticsPage = () => {
     fetchData();
   }, [fetchData]);
 
+  const filteredOrders = useMemo(() => {
+    const now = dayjs();
+    let start = now.subtract(30, 'day');
+    let end = now;
+
+    if (timePreset === '7d') {
+      start = now.subtract(7, 'day');
+    }
+
+    if (timePreset === '90d') {
+      start = now.subtract(90, 'day');
+    }
+
+    if (timePreset === 'custom' && customRange) {
+      start = customRange[0].startOf('day');
+      end = customRange[1].endOf('day');
+    }
+
+    return orders.filter((order) => {
+      if (!order.order?.created_at) return false;
+      const createdAt = dayjs(order.order.created_at);
+      return createdAt.isAfter(start) && createdAt.isBefore(end);
+    });
+  }, [orders, timePreset, customRange]);
+
   const metrics = useMemo(() => {
-    const totalOrders = orders.length;
-    const completedOrders = orders.filter((order) => {
-      const status = String(order.status).toUpperCase();
-      return status === '3' || status === 'COMPLETED' || status === 'DELIVERED';
-    }).length;
-
-    const totalRevenue = orders.reduce((sum, order) => {
-      const status = String(order.status).toUpperCase();
-      if (status === '3' || status === 'COMPLETED' || status === 'DELIVERED') {
-        return sum + Number(order.subtotal || 0);
-      }
-      return sum;
-    }, 0);
-
-    const conversionRate = totalOrders > 0 ? (completedOrders / totalOrders) * 100 : 0;
+    const summary = summarizeSellerOrders(filteredOrders);
+    const conversionRate = summary.totalOrders > 0 ? (summary.completedOrders / summary.totalOrders) * 100 : 0;
 
     return {
-      totalOrders,
-      completedOrders,
-      totalRevenue,
+      totalOrders: summary.totalOrders,
+      completedOrders: summary.completedOrders,
+      cancelledOrders: summary.cancelledOrders,
+      totalRevenue: summary.totalRevenue,
+      pendingRevenue: summary.pendingRevenue,
       conversionRate,
-      productViewsProxy: totalOrders * 12,
+      productViewsProxy: summary.totalOrders * 12,
     };
-  }, [orders]);
+  }, [filteredOrders]);
 
   const topProducts = useMemo(() => {
     const map = new Map<string, { name: string; sales: number; revenue: number }>();
 
-    for (const order of orders) {
+    for (const order of filteredOrders) {
       for (const item of order.items ?? []) {
         const productId = item.variant?.product?.id || item.id;
         const productName = item.variant?.product?.name || 'Sản phẩm';
@@ -85,7 +106,7 @@ const SellerAnalyticsPage = () => {
       }))
       .sort((a, b) => b.revenue - a.revenue)
       .slice(0, 10);
-  }, [orders]);
+  }, [filteredOrders]);
 
   return (
     <div className="space-y-6">
@@ -94,9 +115,34 @@ const SellerAnalyticsPage = () => {
           <Title level={2} className="!m-0 font-black">Phân tích kinh doanh</Title>
           <Text type="secondary">Theo dõi các chỉ số tăng trưởng theo dữ liệu đơn hàng thực tế</Text>
         </div>
-        <Button icon={<ReloadOutlined />} onClick={fetchData} className="rounded-xl" loading={isLoading}>
-          Làm mới
-        </Button>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Select<TimePreset>
+            value={timePreset}
+            className="min-w-44"
+            onChange={(value) => setTimePreset(value)}
+            options={[
+              { value: '7d', label: '7 ngày gần nhất' },
+              { value: '30d', label: '30 ngày gần nhất' },
+              { value: '90d', label: '90 ngày gần nhất' },
+              { value: 'custom', label: 'Tùy chọn' },
+            ]}
+          />
+          {timePreset === 'custom' && (
+            <RangePicker
+              value={customRange as any}
+              onChange={(value) => {
+                if (!value || value.length !== 2 || !value[0] || !value[1]) {
+                  setCustomRange(null);
+                  return;
+                }
+                setCustomRange([value[0], value[1]]);
+              }}
+            />
+          )}
+          <Button icon={<ReloadOutlined />} onClick={fetchData} className="rounded-xl" loading={isLoading}>
+            Làm mới
+          </Button>
+        </div>
       </div>
 
       <Row gutter={[24, 24]}>
@@ -114,7 +160,7 @@ const SellerAnalyticsPage = () => {
         </Col>
         <Col xs={24} md={12} xl={6}>
           <Card className="rounded-2xl border-none shadow-sm p-4 border-l-4 border-l-orange-500" loading={isLoading}>
-            <Statistic title="Tỷ lệ hoàn tất" value={metrics.conversionRate.toFixed(1)} suffix="%" prefix={<RiseOutlined />} />
+            <Statistic title="Tỷ lệ hoàn tất" value={formatPercent(metrics.conversionRate)} prefix={<RiseOutlined />} />
             <Text type="secondary" className="text-xs">Theo trạng thái đơn</Text>
           </Card>
         </Col>
@@ -122,6 +168,23 @@ const SellerAnalyticsPage = () => {
           <Card className="rounded-2xl border-none shadow-sm p-4 border-l-4 border-l-purple-500" loading={isLoading}>
             <Statistic title="Doanh thu" value={metrics.totalRevenue} prefix={<DollarCircleOutlined />} suffix="đ" />
             <Text type="secondary" className="text-xs">Từ đơn đã hoàn thành</Text>
+          </Card>
+        </Col>
+      </Row>
+
+      <Row gutter={[24, 24]}>
+        <Col xs={24} md={12}>
+          <Card className="rounded-2xl border-none shadow-sm" loading={isLoading}>
+            <Text type="secondary" className="text-xs">Doanh thu chờ đối soát</Text>
+            <Title level={4} className="!mb-0 !mt-1 text-amber-600">{formatCurrencyVND(metrics.pendingRevenue)}</Title>
+          </Card>
+        </Col>
+        <Col xs={24} md={12}>
+          <Card className="rounded-2xl border-none shadow-sm" loading={isLoading}>
+            <Text type="secondary" className="text-xs">Tỷ lệ hủy đơn</Text>
+            <Title level={4} className="!mb-0 !mt-1 text-rose-600">
+              {formatPercent(metrics.totalOrders ? (metrics.cancelledOrders / metrics.totalOrders) * 100 : 0)}
+            </Title>
           </Card>
         </Col>
       </Row>
@@ -138,7 +201,7 @@ const SellerAnalyticsPage = () => {
               title: 'Doanh thu',
               dataIndex: 'revenue',
               key: 'revenue',
-              render: (value) => <Text strong className="text-primary">{Number(value).toLocaleString('vi-VN')} đ</Text>,
+              render: (value) => <Text strong className="text-primary">{formatCurrencyVND(Number(value || 0))}</Text>,
             },
             {
               title: 'Xu hướng',

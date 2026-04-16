@@ -3,9 +3,11 @@ import {
   Button,
   Card,
   Descriptions,
+  Input,
   Modal,
   Space,
   Table,
+  Tabs,
   Tag,
   Typography,
   message,
@@ -35,6 +37,10 @@ const ShopApprovalPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isActionLoading, setIsActionLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<'ALL' | 'PENDING' | 'ACTIVE' | 'REJECTED' | 'LOCKED'>('PENDING');
+  const [search, setSearch] = useState('');
+  const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
+  const [rejectReason, setRejectReason] = useState('Khong dat tieu chi kiem duyet gian hang');
   const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
 
   const fetchShops = useCallback(async () => {
@@ -70,10 +76,43 @@ const ShopApprovalPage = () => {
     }
   };
 
-  const pendingShops = useMemo(
-    () => shops.filter((shop) => Number(shop.status) === 0),
-    [shops],
-  );
+  const filteredShops = useMemo(() => {
+    const byTab = shops.filter((shop) => {
+      const status = Number(shop.status);
+      if (activeTab === 'ALL') return true;
+      if (activeTab === 'PENDING') return status === 0;
+      if (activeTab === 'ACTIVE') return status === 1;
+      if (activeTab === 'REJECTED') return status === 2;
+      return status === 3;
+    });
+
+    const q = search.trim().toLowerCase();
+    if (!q) return byTab;
+
+    return byTab.filter((shop) => {
+      const ownerText = `${shop.owner?.full_name || ''} ${shop.owner?.email || ''}`.toLowerCase();
+      return shop.name.toLowerCase().includes(q) || shop.slug.toLowerCase().includes(q) || ownerText.includes(q);
+    });
+  }, [shops, activeTab, search]);
+
+  const openRejectModal = (shop: Shop) => {
+    setSelectedShop(shop);
+    setRejectReason('Khong dat tieu chi kiem duyet gian hang');
+    setIsRejectModalOpen(true);
+  };
+
+  const confirmReject = async () => {
+    if (!selectedShop) return;
+    const reason = rejectReason.trim();
+    if (!reason) {
+      message.warning('Vui long nhap ly do tu choi');
+      return;
+    }
+
+    await handleUpdateStatus(selectedShop.id, 2, reason);
+    setIsRejectModalOpen(false);
+    setSelectedShop(null);
+  };
 
   const columns = [
     {
@@ -136,7 +175,7 @@ const ShopApprovalPage = () => {
             danger
             icon={<CloseCircleOutlined />}
             loading={isActionLoading}
-            onClick={() => handleUpdateStatus(record.id, 2, 'Không đạt tiêu chí kiểm duyệt')}
+            onClick={() => openRejectModal(record)}
           >
             Từ chối
           </Button>
@@ -156,13 +195,34 @@ const ShopApprovalPage = () => {
       </div>
 
       <Card className="rounded-2xl border-none shadow-sm">
+        <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <Tabs
+            activeKey={activeTab}
+            onChange={(key) => setActiveTab(key as any)}
+            items={[
+              { key: 'PENDING', label: 'Cho duyet' },
+              { key: 'ACTIVE', label: 'Dang hoat dong' },
+              { key: 'REJECTED', label: 'Tu choi' },
+              { key: 'LOCKED', label: 'Da khoa' },
+              { key: 'ALL', label: 'Tat ca' },
+            ]}
+          />
+          <Input.Search
+            allowClear
+            className="w-full md:w-80"
+            placeholder="Tim theo ten shop, slug, chu shop"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+
         <Table
           columns={columns as any}
-          dataSource={pendingShops}
+          dataSource={filteredShops}
           rowKey="id"
           pagination={{ pageSize: 10 }}
           loading={isLoading}
-          locale={{ emptyText: 'Không có shop nào chờ duyệt' }}
+          locale={{ emptyText: 'Khong co shop phu hop' }}
         />
       </Card>
 
@@ -184,7 +244,7 @@ const ShopApprovalPage = () => {
                 key="reject"
                 danger
                 loading={isActionLoading}
-                onClick={() => handleUpdateStatus(selectedShop.id, 2, 'Không đạt tiêu chí kiểm duyệt')}
+                onClick={() => openRejectModal(selectedShop)}
               >
                 Từ chối yêu cầu
               </Button>,
@@ -230,6 +290,23 @@ const ShopApprovalPage = () => {
             </Descriptions>
           </div>
         )}
+      </Modal>
+
+      <Modal
+        title="Ly do tu choi gian hang"
+        open={isRejectModalOpen}
+        onCancel={() => setIsRejectModalOpen(false)}
+        onOk={confirmReject}
+        confirmLoading={isActionLoading}
+        okText="Xac nhan tu choi"
+        cancelText="Huy"
+      >
+        <Input.TextArea
+          rows={4}
+          value={rejectReason}
+          onChange={(event) => setRejectReason(event.target.value)}
+          placeholder="Nhap ly do tu choi"
+        />
       </Modal>
     </div>
   );

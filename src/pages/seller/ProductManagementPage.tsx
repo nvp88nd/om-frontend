@@ -1,4 +1,4 @@
-import { Table, Button, Space, Input, Tag, Card, Typography, Image, Badge, Tooltip, Popconfirm, message } from 'antd';
+import { Table, Button, Space, Input, Select, Tag, Card, Typography, Image, Badge, Tooltip, Popconfirm, message } from 'antd';
 import {
   PlusOutlined,
   SearchOutlined,
@@ -9,7 +9,8 @@ import {
 } from '@ant-design/icons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { productApi } from '@/services';
+import { orderApi, productApi } from '@/services';
+import { formatCurrencyVND, normalizeShopOrderStatus } from '@/utils/seller';
 
 const { Title, Text } = Typography;
 
@@ -18,8 +19,10 @@ const ProductManagementPage = () => {
   const [products, setProducts] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string | undefined>(undefined);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
+  const [soldByProduct, setSoldByProduct] = useState<Record<string, number>>({});
 
   const fetchProducts = useCallback(async () => {
     setIsLoading(true);
@@ -28,17 +31,32 @@ const ProductManagementPage = () => {
         page,
         limit: 10,
         search: search || undefined,
+        status: statusFilter ? Number(statusFilter) : undefined,
       } as any);
       setProducts(resp.items ?? []);
       setTotal(resp.total ?? 0);
+
+      const orders = await orderApi.getShopOrders();
+      const soldMap: Record<string, number> = {};
+      for (const order of orders ?? []) {
+        if (normalizeShopOrderStatus(order.status) !== 'DELIVERED') continue;
+
+        for (const item of order.items || []) {
+          const productId = item.variant?.product?.id;
+          if (!productId) continue;
+          soldMap[productId] = (soldMap[productId] || 0) + Number(item.quantity || 0);
+        }
+      }
+      setSoldByProduct(soldMap);
     } catch (error: any) {
       message.error(error.message || 'Không thể tải danh sách sản phẩm');
       setProducts([]);
       setTotal(0);
+      setSoldByProduct({});
     } finally {
       setIsLoading(false);
     }
-  }, [page, search]);
+  }, [page, search, statusFilter]);
 
   useEffect(() => {
     fetchProducts();
@@ -103,7 +121,7 @@ const ProductManagementPage = () => {
         key: 'price',
         render: (price: number) => (
           <Text strong className="text-primary">
-            {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(price || 0))}
+            {formatCurrencyVND(Number(price || 0))}
           </Text>
         ),
       },
@@ -121,7 +139,7 @@ const ProductManagementPage = () => {
       {
         title: 'Đã bán',
         key: 'sold',
-        render: () => 0,
+        render: (_: unknown, record: any) => soldByProduct[record.id] || 0,
       },
       {
         title: 'Trạng thái',
@@ -160,7 +178,7 @@ const ProductManagementPage = () => {
         ),
       },
     ],
-    [navigate],
+    [navigate, soldByProduct],
   );
 
   return (
@@ -195,6 +213,22 @@ const ProductManagementPage = () => {
             onChange={(e) => {
               setPage(1);
               setSearch(e.target.value);
+            }}
+          />
+          <Select
+            allowClear
+            placeholder="Lọc theo trạng thái"
+            className="min-w-56"
+            value={statusFilter}
+            options={[
+              { value: '0', label: 'Nháp' },
+              { value: '1', label: 'Chờ duyệt' },
+              { value: '2', label: 'Đang bán' },
+              { value: '3', label: 'Từ chối' },
+            ]}
+            onChange={(value) => {
+              setPage(1);
+              setStatusFilter(value);
             }}
           />
         </div>

@@ -5,16 +5,27 @@ import {
   BellOutlined,
   DashboardOutlined,
   DollarCircleOutlined,
+  GiftOutlined,
   LogoutOutlined,
   MenuUnfoldOutlined,
   SettingOutlined,
   ShopOutlined,
   ShoppingOutlined,
   UnorderedListOutlined,
-  UserOutlined
+  UserOutlined,
 } from '@ant-design/icons';
-import { Avatar, Button, Dropdown, Layout, Menu, Space, Typography, message, type MenuProps } from 'antd';
-import { useState } from 'react';
+import {
+  Avatar,
+  Button,
+  Dropdown,
+  Layout,
+  Menu,
+  Space,
+  Typography,
+  message,
+  type MenuProps,
+} from 'antd';
+import { useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 const { Header, Sider, Content } = Layout;
@@ -25,6 +36,13 @@ const SellerLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
+
+  const selectedMenuKey = useMemo(() => {
+    if (location.pathname.startsWith('/seller-center/products/edit')) {
+      return '/seller-center/products';
+    }
+    return location.pathname;
+  }, [location.pathname]);
 
   const menuItems = [
     {
@@ -58,6 +76,11 @@ const SellerLayout = () => {
       label: <Link to="/seller-center/finance">Tài chính & Ví</Link>,
     },
     {
+      key: '/seller-center/promotions',
+      icon: <GiftOutlined />,
+      label: <Link to="/seller-center/promotions">Khuyến mãi & Voucher</Link>,
+    },
+    {
       key: '/seller-center/analytics',
       icon: <BarChartOutlined />,
       label: <Link to="/seller-center/analytics">Phân tích & Báo cáo</Link>,
@@ -67,11 +90,11 @@ const SellerLayout = () => {
       icon: <ShopOutlined />,
       label: <Link to="/seller-center/profile">Hồ sơ Shop</Link>,
     },
-    {
-      key: '/seller-center/settings',
-      icon: <SettingOutlined />,
-      label: <Link to="/seller-center/settings">Thiết lập Shop</Link>,
-    },
+    // {
+    //   key: '/seller-center/settings',
+    //   icon: <SettingOutlined />,
+    //   label: <Link to="/seller-center/settings">Thiết lập Shop</Link>,
+    // },
   ];
 
   const userMenuItems: MenuProps['items'] = [
@@ -97,8 +120,7 @@ const SellerLayout = () => {
   ];
 
   return (
-    <Layout className="min-h-screen bg-slate-50">
-      {/* Sider */}
+    <Layout className="h-screen overflow-hidden bg-slate-50">
       <Sider
         trigger={null}
         collapsible
@@ -112,27 +134,27 @@ const SellerLayout = () => {
             <ShopOutlined className="text-white text-lg" />
           </div>
           {!collapsed && (
-            <Title level={4} className="!m-0 !text-primary !font-black tracking-tight uppercase">Seller Center</Title>
+            <Title level={4} className="!m-0 !text-primary !font-black tracking-tight uppercase">
+              Seller Center
+            </Title>
           )}
         </div>
 
         <Menu
           mode="inline"
-          selectedKeys={[location.pathname]}
+          selectedKeys={[selectedMenuKey]}
           defaultOpenKeys={['products-group']}
           items={menuItems}
           className="border-none px-2"
         />
       </Sider>
 
-      {/* Main Layout */}
       <Layout
         style={{
-          // marginLeft: collapsed ? 80 : 260, 
-          transition: 'margin-left 0.2s'
+          transition: 'margin-left 0.2s',
+          height: '100vh',
         }}
       >
-        {/* Top Header */}
         <Header className="sticky top-0 z-40 bg-white p-0 h-16 flex items-center justify-between px-6 border-b border-slate-100 shadow-sm">
           <div className="flex items-center gap-4">
             <Button
@@ -155,8 +177,7 @@ const SellerLayout = () => {
           </div>
         </Header>
 
-        {/* Page Content */}
-        <Content className="p-6 md:p-8">
+        <Content className="p-6 md:p-8 overflow-y-auto h-[calc(100vh-64px)]">
           <div className="max-w-[1400px] mx-auto">
             <Outlet />
           </div>

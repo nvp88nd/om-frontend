@@ -1,6 +1,8 @@
 import { Row, Col, Card, Statistic, Typography, Table, Tag, Button, message } from 'antd';
 import {
   ArrowUpOutlined,
+  SettingOutlined,
+  ShopOutlined,
   ShoppingCartOutlined,
   DollarCircleOutlined,
   InboxOutlined,
@@ -11,18 +13,9 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { orderApi, productApi, shopApi } from '@/services';
+import { formatCurrencyVND, getSellerOrderStatusMeta, summarizeSellerOrders } from '@/utils/seller';
 
 const { Title, Text } = Typography;
-
-const toStatusLabel = (status: string | number) => {
-  const normalized = String(status).toUpperCase();
-  if (normalized === '0' || normalized === 'PENDING') return { text: 'CHỜ XÁC NHẬN', color: 'orange' };
-  if (normalized === '1' || normalized === 'PROCESSING') return { text: 'ĐANG XỬ LÝ', color: 'blue' };
-  if (normalized === '2' || normalized === 'SHIPPING' || normalized === 'SHIPPED') return { text: 'ĐANG GIAO', color: 'purple' };
-  if (normalized === '3' || normalized === 'COMPLETED' || normalized === 'DELIVERED') return { text: 'ĐÃ GIAO', color: 'green' };
-  if (normalized === '4' || normalized === 'CANCELLED') return { text: 'ĐÃ HỦY', color: 'red' };
-  return { text: normalized, color: 'default' };
-};
 
 const SellerDashboardPage = () => {
   const navigate = useNavigate();
@@ -58,24 +51,18 @@ const SellerDashboardPage = () => {
   }, [fetchDashboard]);
 
   const stats = useMemo(() => {
-    const totalRevenue = shopOrders.reduce((sum, orderShop) => {
-      const status = String(orderShop.status);
-      if (status === '3' || status.toUpperCase() === 'COMPLETED' || status.toUpperCase() === 'DELIVERED') {
-        return sum + Number(orderShop.subtotal || 0);
-      }
-      return sum;
-    }, 0);
+    const summary = summarizeSellerOrders(shopOrders);
 
     return [
       {
         title: 'Tổng doanh thu',
-        value: totalRevenue,
+        value: summary.totalRevenue,
         prefix: <DollarCircleOutlined />,
         suffix: 'VND',
       },
       {
         title: 'Đơn hàng mới',
-        value: shopOrders.filter((orderShop) => String(orderShop.status) === '0').length,
+        value: shopOrders.filter((orderShop) => getSellerOrderStatusMeta(orderShop.status).key === 'PENDING').length,
         prefix: <ShoppingCartOutlined />,
       },
       {
@@ -92,6 +79,31 @@ const SellerDashboardPage = () => {
     ];
   }, [shopOrders, productsTotal, walletBalance]);
 
+  const orderStatusOverview = useMemo(() => {
+    const counters = {
+      PENDING: 0,
+      PROCESSING: 0,
+      SHIPPED: 0,
+      DELIVERED: 0,
+      CANCELLED: 0,
+    };
+
+    for (const order of shopOrders) {
+      const key = getSellerOrderStatusMeta(order.status).key;
+      if (key in counters) {
+        counters[key as keyof typeof counters] += 1;
+      }
+    }
+
+    return [
+      { label: 'Chờ xác nhận', color: 'orange', value: counters.PENDING },
+      { label: 'Chờ lấy hàng', color: 'blue', value: counters.PROCESSING },
+      { label: 'Đang giao', color: 'purple', value: counters.SHIPPED },
+      { label: 'Đã giao', color: 'green', value: counters.DELIVERED },
+      { label: 'Đã hủy', color: 'red', value: counters.CANCELLED },
+    ];
+  }, [shopOrders]);
+
   const recentOrders = useMemo(
     () =>
       shopOrders.slice(0, 5).map((orderShop) => ({
@@ -105,7 +117,7 @@ const SellerDashboardPage = () => {
           ? new Date(orderShop.order.created_at).toLocaleDateString('vi-VN')
           : '-',
         total: Number(orderShop.subtotal || 0),
-        status: toStatusLabel(orderShop.status),
+        status: getSellerOrderStatusMeta(orderShop.status),
       })),
     [shopOrders],
   );
@@ -124,9 +136,7 @@ const SellerDashboardPage = () => {
       dataIndex: 'total',
       key: 'total',
       render: (value: number) => (
-        <span className="font-bold">
-          {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value)}
-        </span>
+        <span className="font-bold">{formatCurrencyVND(value)}</span>
       ),
     },
     {
@@ -138,7 +148,15 @@ const SellerDashboardPage = () => {
     {
       title: 'Thao tác',
       key: 'action',
-      render: () => <Button size="small" icon={<EyeOutlined />}>Chi tiết</Button>,
+      render: (_: unknown, record: { id: string }) => (
+        <Button
+          size="small"
+          icon={<EyeOutlined />}
+          onClick={() => navigate('/seller-center/orders')}
+        >
+          Mở đơn {record.id}
+        </Button>
+      ),
     },
   ];
 
@@ -199,10 +217,29 @@ const SellerDashboardPage = () => {
                 <span>Quản lý ví Shop</span>
                 <span className="text-slate-300 group-hover:text-primary">➜</span>
               </Button>
+              <Button size="large" block icon={<ShopOutlined />} className="h-16 text-left flex items-center justify-between rounded-xl group" onClick={() => navigate('/seller-center/profile')}>
+                <span>Cập nhật hồ sơ shop</span>
+                <span className="text-slate-300 group-hover:text-primary">➜</span>
+              </Button>
+              <Button size="large" block icon={<SettingOutlined />} className="h-16 text-left flex items-center justify-between rounded-xl group" onClick={() => navigate('/seller-center/settings')}>
+                <span>Thiết lập vận hành</span>
+                <span className="text-slate-300 group-hover:text-primary">➜</span>
+              </Button>
             </div>
           </Card>
         </Col>
       </Row>
+
+      <Card title={<span className="font-bold">Phân bổ trạng thái đơn hàng</span>} className="rounded-2xl border-none shadow-sm" loading={isLoading}>
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+          {orderStatusOverview.map((item) => (
+            <div key={item.label} className="rounded-xl border border-slate-100 p-4 bg-slate-50">
+              <Tag color={item.color} className="mb-2">{item.label}</Tag>
+              <div className="text-2xl font-black text-slate-800">{item.value}</div>
+            </div>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 };

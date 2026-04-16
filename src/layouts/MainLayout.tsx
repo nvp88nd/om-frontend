@@ -1,7 +1,10 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/contexts/CartContext';
+import { notificationApi } from '@/services';
+import { readAdminSystemSettings } from '@/utils/siteSettings';
 import {
   AppstoreOutlined,
+  BellOutlined,
   LogoutOutlined,
   SafetyCertificateOutlined,
   SearchOutlined,
@@ -12,7 +15,7 @@ import {
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 import { Avatar, Badge, Button, Drawer, Dropdown, Input, Layout, Menu, Space, message } from 'antd';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 const { Header, Content, Footer } = Layout;
@@ -23,6 +26,26 @@ const MainLayout = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const { itemsCount } = useCart();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const systemSettings = readAdminSystemSettings();
+
+  const fetchUnreadCount = useCallback(async () => {
+    if (!isAuthenticated) {
+      setUnreadCount(0);
+      return;
+    }
+
+    try {
+      const response = await notificationApi.getUnreadCount();
+      setUnreadCount(Number(response?.count || 0));
+    } catch {
+      setUnreadCount(0);
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    void fetchUnreadCount();
+  }, [fetchUnreadCount]);
 
   const handleLogout = () => {
     logout();
@@ -36,6 +59,11 @@ const MainLayout = () => {
       key: 'profile',
       label: <Link to="/user/profile">Thông tin cá nhân</Link>,
       icon: <UserOutlined />,
+    },
+    {
+      key: 'notifications',
+      label: <Link to="/user/notifications">Thông báo của tôi</Link>,
+      icon: <BellOutlined />,
     },
     ...(user?.role?.code === 'ADMIN' ? [{
       key: 'admin-panel',
@@ -113,7 +141,7 @@ const MainLayout = () => {
           <div className="flex items-center gap-2 sm:gap-4">
             {/* Desktop Nav */}
             <nav className="hidden lg:flex items-center gap-6 mr-2">
-              {user && (
+              {user && systemSettings.allowSellerRegistration && (
                 <Link to="/seller-registration" className="text-primary hover:text-primary-dark text-sm font-bold flex items-center gap-1 bg-orange-50 px-3 py-1.5 rounded-full transition-all">
                   <ShopOutlined /> Bán hàng cùng OpenMarket
                 </Link>
@@ -133,11 +161,20 @@ const MainLayout = () => {
             </nav>
 
             {/* Mobile Cart Icon (Always visible if not in nav) */}
-            <Link to="/cart" className="lg:hidden flex items-center text-slate-700 hover:text-primary transition-colors p-2">
-              <Badge count={itemsCount} size="small">
-                <ShoppingCartOutlined className="text-2xl" />
-              </Badge>
-            </Link>
+            <Space size={8}>
+              {isAuthenticated && (
+                <Link to="/user/notifications" className="flex items-center text-slate-700 hover:text-primary transition-colors p-2">
+                  <Badge count={unreadCount} size="small">
+                    <BellOutlined className="text-2xl" />
+                  </Badge>
+                </Link>
+              )}
+              <Link to="/cart" className="lg:hidden flex items-center text-slate-700 hover:text-primary transition-colors p-2">
+                <Badge count={itemsCount} size="small">
+                  <ShoppingCartOutlined className="text-2xl" />
+                </Badge>
+              </Link>
+            </Space>
 
             <div className="flex items-center">
               {isAuthenticated ? (
@@ -220,6 +257,7 @@ const MainLayout = () => {
             { type: 'divider' },
             ...(isAuthenticated ? [
               { key: '/user/profile', label: <Link to="/user/profile" onClick={() => setIsMobileMenuOpen(false)}>Hồ sơ cá nhân</Link>, icon: <UserOutlined /> },
+              { key: '/user/notifications', label: <Link to="/user/notifications" onClick={() => setIsMobileMenuOpen(false)}>Thông báo của tôi</Link>, icon: <BellOutlined /> },
               { key: '/user/address', label: <Link to="/user/address" onClick={() => setIsMobileMenuOpen(false)}>Địa chỉ của tôi</Link>, icon: <SettingOutlined /> },
               { key: 'logout', label: 'Đăng xuất', icon: <LogoutOutlined />, onClick: handleLogout, danger: true },
             ] : [])

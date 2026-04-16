@@ -1,13 +1,17 @@
 import AdminLayout from '@/layouts/AdminLayout';
 import AdminDashboardPage from '@/pages/admin/AdminDashboardPage';
-import UserManagementPage from '@/pages/admin/UserManagementPage';
-import ShopApprovalPage from '@/pages/admin/ShopApprovalPage';
-import CategoryManagementPage from '@/pages/admin/CategoryManagementPage';
-import ProductModerationPage from '@/pages/admin/ProductModerationPage';
-import ComplaintResolutionPage from '@/pages/admin/ComplaintResolutionPage';
 import AdminFinancePage from '@/pages/admin/AdminFinancePage';
+import AdminPromotionManagementPage from '@/pages/admin/AdminPromotionManagementPage';
+import AdminSettingsPage from '@/pages/admin/AdminSettingsPage';
 import BannerManagementPage from '@/pages/admin/BannerManagementPage';
+import CategoryManagementPage from '@/pages/admin/CategoryManagementPage';
+import ComplaintResolutionPage from '@/pages/admin/ComplaintResolutionPage';
+import ReturnRequestManagementPage from '@/pages/admin/ReturnRequestManagementPage';
 import ForbiddenKeywordsPage from '@/pages/admin/ForbiddenKeywordsPage';
+import ProductModerationPage from '@/pages/admin/ProductModerationPage';
+import RolePermissionManagementPage from '@/pages/admin/RolePermissionManagementPage';
+import ShopApprovalPage from '@/pages/admin/ShopApprovalPage';
+import UserManagementPage from '@/pages/admin/UserManagementPage';
 import type { RouteObject } from 'react-router-dom';
 
 export const adminRoutes: RouteObject[] = [
@@ -36,12 +40,24 @@ export const adminRoutes: RouteObject[] = [
         element: <ProductModerationPage />,
       },
       {
+        path: 'promotions',
+        element: <AdminPromotionManagementPage />,
+      },
+      {
         path: 'complaints',
         element: <ComplaintResolutionPage />,
       },
       {
+        path: 'return-requests',
+        element: <ReturnRequestManagementPage />,
+      },
+      {
         path: 'finance',
         element: <AdminFinancePage />,
+      },
+      {
+        path: 'permissions',
+        element: <RolePermissionManagementPage />,
       },
       {
         path: 'content/banners',
@@ -53,7 +69,7 @@ export const adminRoutes: RouteObject[] = [
       },
       {
         path: 'settings',
-        element: <div>Trang Cài đặt hệ thống (Coming Soon)</div>,
+        element: <AdminSettingsPage />,
       },
     ],
   },

@@ -23,6 +23,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { orderApi, shopApi } from '@/services';
 import type { ShopOrder } from '@/interfaces/order.interface';
 import type { Withdrawal } from '@/interfaces/shop.interface';
+import { formatCurrencyVND, summarizeSellerOrders } from '@/utils/seller';
 
 const { Title, Text } = Typography;
 
@@ -81,6 +82,16 @@ const SellerFinancePage = () => {
       return;
     }
 
+    if (withdrawAmount > walletBalance) {
+      message.warning('Số tiền rút không được vượt quá số dư ví');
+      return;
+    }
+
+    if (withdrawAmount < 10000) {
+      message.warning('Số tiền rút tối thiểu là 10,000đ');
+      return;
+    }
+
     setIsSubmittingWithdrawal(true);
     try {
       await shopApi.createWithdrawal({ amount: withdrawAmount });
@@ -96,31 +107,11 @@ const SellerFinancePage = () => {
   };
 
   const summary = useMemo(() => {
-    const available = orders.reduce((sum, order) => {
-      const status = String(order.status).toUpperCase();
-      if (status === '3' || status === 'COMPLETED' || status === 'DELIVERED') {
-        return sum + Number(order.subtotal || 0);
-      }
-      return sum;
-    }, 0);
-
-    const pending = orders.reduce((sum, order) => {
-      const status = String(order.status).toUpperCase();
-      if (
-        status === '0' ||
-        status === '1' ||
-        status === '2' ||
-        status === 'PENDING' ||
-        status === 'PROCESSING' ||
-        status === 'SHIPPED' ||
-        status === 'SHIPPING'
-      ) {
-        return sum + Number(order.subtotal || 0);
-      }
-      return sum;
-    }, 0);
-
-    return { available, pending };
+    const result = summarizeSellerOrders(orders);
+    return {
+      available: result.totalRevenue,
+      pending: result.pendingRevenue,
+    };
   }, [orders]);
 
   const transactions = useMemo<TransactionRow[]>(() => {
@@ -190,7 +181,7 @@ const SellerFinancePage = () => {
         <Col xs={24} md={12}>
           <Card className="rounded-2xl border-none shadow-sm text-center py-4" loading={isLoading}>
             <Text type="secondary" className="block mb-1">Doanh thu đã ghi nhận</Text>
-            <Title level={4} className="!m-0 text-green-600">{summary.available.toLocaleString('vi-VN')} đ</Title>
+            <Title level={4} className="!m-0 text-green-600">{formatCurrencyVND(summary.available)}</Title>
           </Card>
         </Col>
         <Col xs={24} md={12}>
@@ -220,7 +211,7 @@ const SellerFinancePage = () => {
               key: 'amount',
               render: (value: number, record: TransactionRow) => (
                 <Text strong className={record.type === 'AVAILABLE' ? 'text-green-500' : 'text-orange-500'}>
-                  + {value.toLocaleString('vi-VN')} đ
+                  + {formatCurrencyVND(value)}
                 </Text>
               ),
             },
@@ -250,7 +241,7 @@ const SellerFinancePage = () => {
               title: 'Số tiền',
               dataIndex: 'amount',
               key: 'amount',
-              render: (value: number) => `${Number(value).toLocaleString('vi-VN')} đ`,
+              render: (value: number) => formatCurrencyVND(Number(value || 0)),
             },
             {
               title: 'Trạng thái',
@@ -284,16 +275,17 @@ const SellerFinancePage = () => {
         cancelText="Hủy bỏ"
       >
         <div className="space-y-3">
-          <Text type="secondary">Số dư khả dụng: {walletBalance.toLocaleString('vi-VN')} đ</Text>
+          <Text type="secondary">Số dư khả dụng: {formatCurrencyVND(walletBalance)}</Text>
           <InputNumber<number>
             className="w-full"
-            min={1}
+            min={10000}
             placeholder="Nhập số tiền muốn rút"
             value={withdrawAmount}
             onChange={(value) => setWithdrawAmount(Number(value || 0))}
             formatter={(value) => `${value || 0}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
             parser={(value) => Number((value || '').replace(/,/g, '')) || 0}
           />
+          <Text type="secondary" className="text-xs block">Số tiền tối thiểu: 10,000đ</Text>
         </div>
       </Modal>
     </div>
