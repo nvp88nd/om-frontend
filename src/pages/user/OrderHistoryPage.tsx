@@ -28,6 +28,12 @@ import ComplaintModal from '@/components/user/ComplaintModal';
 
 const { Title, Text } = Typography;
 
+const getFullImageUrl = (url?: string) => {
+  if (!url) return '';
+  if (url.startsWith('http') || url.startsWith('data:')) return url;
+  return url;
+};
+
 const formatPrice = (price: number) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
 
@@ -116,7 +122,7 @@ const OrderHistoryPage = () => {
         {order.items.map((item, index) => (
           <div key={item.id || index} className="flex gap-4">
             <div className="w-20 h-20 rounded-xl bg-slate-100 overflow-hidden border border-slate-100 flex-shrink-0">
-              <img src={item.product_image || 'https://placehold.co/120x120/png'} className="w-full h-full object-cover" />
+              <img src={getFullImageUrl(item.product_image)} className="w-full h-full object-cover" />
             </div>
             <div className="flex-1 min-w-0">
               <Title level={5} className="!m-0 !mb-1 text-sm md:text-base line-clamp-1">{item.product_name}</Title>
@@ -150,33 +156,38 @@ const OrderHistoryPage = () => {
             </Text>
           )}
         </div>
-        <div className="flex flex-col items-end gap-4">
+        <div className="flex flex-col items-end gap-1">
           <div className="flex items-center gap-2">
             <Text className="text-slate-500">Thành tiền:</Text>
             <Title level={3} className="!m-0 text-primary !font-black">{formatPrice(Number(order.total_amount || 0))}</Title>
           </div>
-          <div className="flex gap-2">
-            <Link to={`/user/orders/${order.id}`}>
-              <Button className="rounded-lg font-bold">Xem chi tiết</Button>
-            </Link>
-            {order.status === OrderStatus.PENDING && (
-              <Button danger className="rounded-lg font-bold" onClick={() => handleCancelOrder(order.id)}>
-                Hủy đơn hàng
-              </Button>
-            )}
-            {(order.status === OrderStatus.DELIVERED || order.status === OrderStatus.SHIPPED) && (
-              <Button
-                icon={<ExclamationCircleOutlined />}
-                className="rounded-lg font-bold"
-                onClick={() => handleOpenComplaint(order.id)}
-              >
-                Khiếu nại
-              </Button>
-            )}
-            <Button className="rounded-lg font-bold flex items-center gap-1" href={`/products`}>
-              Mua lại <RightOutlined className="text-[10px]" />
+          {Number(order.shipping_fee) > 0 && (
+            <Text type="secondary" className="text-[10px]">
+              (Bao gồm {formatPrice(Number(order.shipping_fee))} phí vận chuyển)
+            </Text>
+          )}
+        </div>
+        <div className="flex gap-2">
+          <Link to={`/user/orders/${order.id}`}>
+            <Button className="rounded-lg font-bold">Xem chi tiết</Button>
+          </Link>
+          {order.status === OrderStatus.PENDING && (
+            <Button danger className="rounded-lg font-bold" onClick={() => handleCancelOrder(order.id)}>
+              Hủy đơn hàng
             </Button>
-          </div>
+          )}
+          {(order.status === OrderStatus.DELIVERED || order.status === OrderStatus.SHIPPED) && (
+            <Button
+              icon={<ExclamationCircleOutlined />}
+              className="rounded-lg font-bold"
+              onClick={() => handleOpenComplaint(order.id)}
+            >
+              Khiếu nại
+            </Button>
+          )}
+          <Button className="rounded-lg font-bold flex items-center gap-1" href={`/products`}>
+            Mua lại <RightOutlined className="text-[10px]" />
+          </Button>
         </div>
       </div>
     </Card>

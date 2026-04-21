@@ -7,6 +7,12 @@ import { productApi } from '@/services';
 
 const { Title, Text } = Typography;
 
+const getFullImageUrl = (url?: string) => {
+  if (!url) return '';
+  if (url.startsWith('http') || url.startsWith('data:')) return url;
+  return url;
+};
+
 const CategoryPage = () => {
   const navigate = useNavigate();
   const [categories, setCategories] = useState<Category[]>([]);
@@ -62,7 +68,7 @@ const CategoryPage = () => {
               <div className="flex flex-col h-full">
                 <div className="aspect-[16/9] overflow-hidden relative">
                   <img
-                    src={category.image}
+                    src={getFullImageUrl(category.image)}
                     alt={category.name}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                   />

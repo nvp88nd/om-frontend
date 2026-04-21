@@ -12,12 +12,17 @@ import ProductModerationPage from '@/pages/admin/ProductModerationPage';
 import RolePermissionManagementPage from '@/pages/admin/RolePermissionManagementPage';
 import ShopApprovalPage from '@/pages/admin/ShopApprovalPage';
 import UserManagementPage from '@/pages/admin/UserManagementPage';
+import { RequireAuth } from '../RouteGuards';
 import type { RouteObject } from 'react-router-dom';
 
 export const adminRoutes: RouteObject[] = [
   {
     path: 'admin',
-    element: <AdminLayout />,
+    element: (
+      <RequireAuth allowedRoles={['ADMIN', 'SUPER_ADMIN']}>
+        <AdminLayout />
+      </RequireAuth>
+    ),
     children: [
       {
         path: 'dashboard',

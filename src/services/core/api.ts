@@ -59,13 +59,23 @@ export const api = {
   },
 
   post: async <T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
-    const finalConfig = { ...config };
-    if (data instanceof FormData) {
-      delete finalConfig.headers?.['Content-Type'];
-    }
-
     try {
-      const response: AxiosResponse<T> = await axiosInstance.post(url, data, finalConfig);
+      const response: AxiosResponse<T> = await axiosInstance.post(url, data, config);
+      return response.data;
+    } catch (error) {
+      return handleApiError(error as { response?: { status?: number; data?: ApiErrorBody } });
+    }
+  },
+
+  postFile: async <T>(url: string, data: FormData, config?: AxiosRequestConfig): Promise<T> => {
+    try {
+      const response: AxiosResponse<T> = await axiosInstance.post(url, data, {
+        ...config,
+        headers: {
+          ...config?.headers,
+          'Content-Type': 'multipart/form-data',
+        },
+      });
       return response.data;
     } catch (error) {
       return handleApiError(error as { response?: { status?: number; data?: ApiErrorBody } });
@@ -73,13 +83,8 @@ export const api = {
   },
 
   put: async <T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
-    const finalConfig = { ...config };
-    if (data instanceof FormData) {
-      delete finalConfig.headers?.['Content-Type'];
-    }
-
     try {
-      const response: AxiosResponse<T> = await axiosInstance.put(url, data, finalConfig);
+      const response: AxiosResponse<T> = await axiosInstance.put(url, data, config);
       return response.data;
     } catch (error) {
       return handleApiError(error as { response?: { status?: number; data?: ApiErrorBody } });
@@ -87,13 +92,8 @@ export const api = {
   },
 
   patch: async <T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
-    const finalConfig = { ...config };
-    if (data instanceof FormData) {
-      delete finalConfig.headers?.['Content-Type'];
-    }
-
     try {
-      const response: AxiosResponse<T> = await axiosInstance.patch(url, data, finalConfig);
+      const response: AxiosResponse<T> = await axiosInstance.patch(url, data, config);
       return response.data;
     } catch (error) {
       return handleApiError(error as { response?: { status?: number; data?: ApiErrorBody } });

@@ -27,6 +27,7 @@ const MainLayout = () => {
   const { itemsCount } = useCart();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [headerSearch, setHeaderSearch] = useState(() => new URLSearchParams(location.search).get('q') || '');
   const systemSettings = readAdminSystemSettings();
 
   const fetchUnreadCount = useCallback(async () => {
@@ -46,6 +47,16 @@ const MainLayout = () => {
   useEffect(() => {
     void fetchUnreadCount();
   }, [fetchUnreadCount]);
+
+  const handleSubmitSearch = () => {
+    const keyword = headerSearch.trim();
+    if (!keyword) {
+      navigate('/products');
+      return;
+    }
+
+    navigate(`/products?q=${encodeURIComponent(keyword)}`);
+  };
 
   const handleLogout = () => {
     logout();
@@ -113,7 +124,7 @@ const MainLayout = () => {
                 {/* <svg className="w-full h-full" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
                   <path d="M44 4H30.6666V17.3334H17.3334V30.6666H4V44H44V4Z" fill="#fb923c"></path>
                 </svg> */}
-                <img src="/public/favicon.svg" alt="" />
+                <img src="/favicon.svg" alt="" />
               </div>
               <h2 className="text-xl font-bold tracking-tight m-0 text-slate-900 hidden lg:block">OpenMarket</h2>
             </Link>
@@ -127,10 +138,14 @@ const MainLayout = () => {
                 variant="borderless"
                 prefix={<SearchOutlined className="text-slate-400 mr-1" />}
                 className="flex-1 h-10 px-2"
+                value={headerSearch}
+                onChange={(event) => setHeaderSearch(event.target.value)}
+                onPressEnter={handleSubmitSearch}
               />
               <Button
                 type="primary"
                 className="h-10 px-3 sm:px-6 rounded-l-none font-medium border-none hidden sm:block"
+                onClick={handleSubmitSearch}
               >
                 Tìm kiếm
               </Button>
@@ -141,11 +156,15 @@ const MainLayout = () => {
           <div className="flex items-center gap-2 sm:gap-4">
             {/* Desktop Nav */}
             <nav className="hidden lg:flex items-center gap-6 mr-2">
-              {user && systemSettings.allowSellerRegistration && (
+              {user?.role?.code === 'SHOP_OWNER' ? (
+                <Link to="/seller-center/dashboard" className="text-primary hover:text-primary-dark text-sm font-bold flex items-center gap-1 bg-orange-50 px-3 py-1.5 rounded-full transition-all">
+                  <ShopOutlined /> Kênh người bán
+                </Link>
+              ) : user && systemSettings.allowSellerRegistration ? (
                 <Link to="/seller-registration" className="text-primary hover:text-primary-dark text-sm font-bold flex items-center gap-1 bg-orange-50 px-3 py-1.5 rounded-full transition-all">
                   <ShopOutlined /> Bán hàng cùng OpenMarket
                 </Link>
-              )}
+              ) : null}
               {navLinks.map(link => (
                 <Link key={link.to} to={link.to} className="flex items-center gap-1 text-slate-700 hover:text-primary text-sm font-medium transition-colors">
                   {link.count !== undefined ? (

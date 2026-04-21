@@ -9,32 +9,33 @@ interface ProductCardProps {
   loading?: boolean;
 }
 
-const hashToNumber = (value: string) => {
-  let hash = 0;
-  for (let i = 0; i < value.length; i += 1) {
-    hash = (hash * 31 + value.charCodeAt(i)) % 1000000;
-  }
-  return hash;
+const formatCompactNumber = (value: number | string) => {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num <= 0) return '0';
+  if (num >= 1000000) return `${(num / 1000000).toFixed(1).replace('.0', '')}m+`;
+  if (num >= 1000) return `${(num / 1000).toFixed(1).replace('.0', '')}k+`;
+  return `${num}`;
 };
 
-const formatCompactNumber = (value: number) => {
-  if (!Number.isFinite(value) || value <= 0) return '0';
-  if (value >= 1000000) return `${(value / 1000000).toFixed(1).replace('.0', '')}m+`;
-  if (value >= 1000) return `${(value / 1000).toFixed(1).replace('.0', '')}k+`;
-  return `${value}`;
+const getFullImageUrl = (url?: string) => {
+  if (!url) return '';
+  if (url.startsWith('http') || url.startsWith('data:')) return url;
+  return url;
 };
 
 const ProductCard = ({ product, loading }: ProductCardProps) => {
   const images = Array.isArray(product.images) ? product.images : [];
-  const mainImage =
+  const mainImageUrl =
     images.find((img) => img.is_main)?.image_url ||
-    images[0]?.image_url ||
-    `https://picsum.photos/seed/openmarket-product-${product.id}/640/640`;
+    images[0]?.image_url;
 
-  const seed = hashToNumber(product.id || product.name);
-  const soldCount = 80 + (seed % 3000);
-  const mockRating = Number((4 + (seed % 11) / 10).toFixed(1));
-  const safePrice = Number.isFinite(product.base_price) ? product.base_price : 0;
+  const mainImage = mainImageUrl 
+    ? getFullImageUrl(mainImageUrl)
+    : `https://picsum.photos/seed/openmarket-product-${product.id}/640/640`;
+
+  const soldCount = Number(product.sold_count || 0);
+  const rating = Number(product.average_rating || 0);
+  const safePrice = Number(product.base_price || 0);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
@@ -72,8 +73,8 @@ const ProductCard = ({ product, loading }: ProductCardProps) => {
 
           <div>
             <div className="flex items-center gap-1 mb-1">
-              <Rate disabled allowHalf value={mockRating} style={{ fontSize: 12 }} className="flex items-center" />
-              <span className="text-[10px] text-slate-400">({mockRating})</span>
+              <Rate disabled allowHalf value={rating} style={{ fontSize: 12 }} className="flex items-center" />
+              <span className="text-[10px] text-slate-400">({rating > 0 ? rating.toFixed(1) : 'N/A'})</span>
             </div>
 
             <div className="flex items-center justify-between">

@@ -8,6 +8,12 @@ import type { Product } from '@/interfaces/product.interface';
 
 const { Title, Text } = Typography;
 
+const getFullImageUrl = (url?: string) => {
+  if (!url) return '';
+  if (url.startsWith('http') || url.startsWith('data:')) return url;
+  return url;
+};
+
 const WISHLIST_STORAGE_KEY = 'wishlist_product_ids';
 
 const readWishlistIds = (): string[] => {
@@ -108,7 +114,8 @@ const WishlistPage = () => {
       {items.length > 0 ? (
         <Row gutter={[16, 16]}>
           {items.map((item) => {
-            const image = item.images?.[0]?.image_url || 'https://placehold.co/400x400/png';
+            const mainImageUrl = item.images?.find(img => img.is_main)?.image_url || item.images?.[0]?.image_url;
+            const image = getFullImageUrl(mainImageUrl) || 'https://placehold.co/400x400/png';
             return (
               <Col key={item.id} xs={24} sm={12} lg={8} xl={6}>
                 <Card

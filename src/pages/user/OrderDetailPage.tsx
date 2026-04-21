@@ -28,6 +28,12 @@ import ReturnRequestModal from '@/components/user/ReturnRequestModal';
 
 const { Title, Text } = Typography;
 
+const getFullImageUrl = (url?: string) => {
+    if (!url) return '';
+    if (url.startsWith('http') || url.startsWith('data:')) return url;
+    return url;
+};
+
 const formatPrice = (price: number) =>
     new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
 
@@ -202,7 +208,7 @@ const OrderDetailPage = () => {
                                 <div className="flex gap-4 items-start">
                                     <div className="w-20 h-20 rounded-lg border border-slate-100 overflow-hidden bg-slate-50 flex-shrink-0">
                                         <img
-                                            src={item.product_image || 'https://placehold.co/120x120/png'}
+                                            src={getFullImageUrl(item.product_image)}
                                             alt={item.product_name}
                                             className="w-full h-full object-cover"
                                         />
@@ -260,11 +266,28 @@ const OrderDetailPage = () => {
                 <Divider />
 
                 <div className="flex justify-end">
-                    <Space direction="vertical" size={2} className="text-right">
-                        <Text>Tổng tiền hàng: {formatPrice(itemTotal)}</Text>
-                        <Text className="text-lg font-bold text-primary">
-                            Thành tiền: {formatPrice(Number(order.total_amount || 0))}
-                        </Text>
+                    <Space direction="vertical" size={2} className="text-right w-full max-w-xs">
+                        <div className="flex justify-between">
+                            <Text type="secondary">Tổng tiền hàng:</Text>
+                            <Text>{formatPrice(itemTotal)}</Text>
+                        </div>
+                        <div className="flex justify-between">
+                            <Text type="secondary">Phí vận chuyển:</Text>
+                            <Text>{formatPrice(Number(order.shipping_fee || 0))}</Text>
+                        </div>
+                        {Number(order.discount_amount) > 0 && (
+                            <div className="flex justify-between">
+                                <Text type="secondary">Giảm giá:</Text>
+                                <Text type="danger">- {formatPrice(Number(order.discount_amount))}</Text>
+                            </div>
+                        )}
+                        <Divider className="my-2" />
+                        <div className="flex justify-between">
+                            <Text className="text-lg font-bold">Thành tiền:</Text>
+                            <Text className="text-lg font-bold text-primary">
+                                {formatPrice(Number(order.total_amount || 0))}
+                            </Text>
+                        </div>
                     </Space>
                 </div>
             </Card>

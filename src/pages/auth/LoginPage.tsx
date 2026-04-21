@@ -10,12 +10,13 @@ import {
 } from '@ant-design/icons';
 import { Button, Divider, Form, Input, message, Typography } from 'antd';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 const { Title, Text, Paragraph } = Typography;
 
 const LoginPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -28,7 +29,8 @@ const LoginPage = () => {
       };
       await login(loginData);
       message.success('Đăng nhập thành công!');
-      navigate('/');
+      const redirectPath = (location.state as { from?: string } | null)?.from || '/';
+      navigate(redirectPath);
     } catch (error: any) {
       console.error('Login failed:', error);
       message.error(error.message || 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin!');
@@ -156,12 +158,12 @@ const LoginPage = () => {
             </Form.Item>
           </Form>
 
-          <Divider plain className="text-slate-400 font-normal text-sm my-8">Hoặc tiếp tục với</Divider>
+          <Divider plain className="text-slate-400 font-normal text-sm my-8">Đăng nhập mạng xã hội sẽ sớm hỗ trợ</Divider>
 
           <div className="grid grid-cols-1 gap-4 mb-8">
-            <Button className="h-12 rounded-lg flex items-center justify-center gap-2 font-semibold">
+            <Button disabled className="h-12 rounded-lg flex items-center justify-center gap-2 font-semibold">
               <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" className="w-5 h-5" />
-              Google
+              Google (sắp có)
             </Button>
           </div>
 

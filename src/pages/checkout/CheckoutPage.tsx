@@ -10,6 +10,12 @@ import { PromotionType } from '@/interfaces/promotion.interface';
 
 const { Title, Text, Paragraph } = Typography;
 
+const getFullImageUrl = (url?: string) => {
+  if (!url) return '';
+  if (url.startsWith('http') || url.startsWith('data:')) return url;
+  return url;
+};
+
 type CheckoutItem = {
   variant_id: string;
   product_id?: string;
@@ -24,8 +30,8 @@ const CheckoutPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { cart, refreshCart } = useCart();
-  const selectedVariantIds = (location.state?.selectedVariantIds as string[]) || [];
-  const selectedItemsState = (location.state?.selectedItems as CheckoutItem[]) || [];
+  const selectedVariantIds = useMemo(() => (location.state?.selectedVariantIds as string[]) || [], [location.state]);
+  const selectedItemsState = useMemo(() => (location.state?.selectedItems as CheckoutItem[]) || [], [location.state]);
 
   const [addresses, setAddresses] = useState<UserAddress[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
@@ -36,6 +42,68 @@ const CheckoutPage = () => {
   const [appliedVouchers, setAppliedVouchers] = useState<Record<string, { code: string; discount: number; promotion_id: string }>>({});
   const [voucherCodeInput, setVoucherCodeInput] = useState('');
   const [isValidatingVoucher, setIsValidatingVoucher] = useState(false);
+
+  const [shippingFees, setShippingFees] = useState<Record<string, number>>({});
+  const [isCalculatingShipping, setIsCalculatingShipping] = useState(false);
+
+  const selectedProducts = useMemo(() => {
+    return selectedItemsState.length > 0
+      ? selectedItemsState
+      : cart?.items.filter(item => selectedVariantIds.includes(item.variant_id)) || [];
+  }, [selectedItemsState, cart, selectedVariantIds]);
+
+  const shopGroups = useMemo(() => {
+    const groups: Record<string, { shop_id: string; shop_name: string; items: any[]; subtotal: number }> = {};
+    selectedProducts.forEach((item: any) => {
+      // Accessing shop info depends on how it's structured in the cart or passed state
+      const shopId = item.product?.shop?.id || item.shop_id || 'unknown';
+      const shopName = item.product?.shop?.name || item.shop_name || 'Cửa hàng';
+
+      if (!groups[shopId]) {
+        groups[shopId] = { shop_id: shopId, shop_name: shopName, items: [], subtotal: 0 };
+      }
+      groups[shopId].items.push(item);
+      groups[shopId].subtotal += item.price * item.quantity;
+    });
+    return groups;
+  }, [selectedProducts]);
+
+  // Calculate shipping fees when address or products change
+  useEffect(() => {
+    if (!selectedAddressId || Object.keys(shopGroups).length === 0) {
+      setShippingFees(prev => Object.keys(prev).length === 0 ? prev : {});
+      return;
+    }
+
+    const calculateShipping = async () => {
+      setIsCalculatingShipping(true);
+      try {
+        const shopsData = Object.values(shopGroups).map(group => ({
+          shop_id: group.shop_id,
+          item_count: group.items.length,
+          subtotal: group.subtotal
+        }));
+
+        const response = await orderApi.calculateShipping({
+          shops: shopsData,
+          address_id: selectedAddressId
+        });
+
+        const fees: Record<string, number> = {};
+        for (const [shopId, fee] of Object.entries(response.by_shop)) {
+          fees[shopId] = fee.total_fee;
+        }
+        setShippingFees(fees);
+      } catch (error) {
+        console.error('Error calculating shipping:', error);
+        setShippingFees({});
+      } finally {
+        setIsCalculatingShipping(false);
+      }
+    };
+
+    calculateShipping();
+  }, [selectedAddressId, shopGroups]);
 
   useEffect(() => {
     if (selectedVariantIds.length === 0 && selectedItemsState.length === 0) {
@@ -62,36 +130,14 @@ const CheckoutPage = () => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
   };
 
-  const selectedProducts = useMemo(() => {
-    return selectedItemsState.length > 0
-      ? selectedItemsState
-      : cart?.items.filter(item => selectedVariantIds.includes(item.variant_id)) || [];
-  }, [selectedItemsState, cart, selectedVariantIds]);
-
-  const shopGroups = useMemo(() => {
-    const groups: Record<string, { shop_id: string; shop_name: string; items: any[]; subtotal: number }> = {};
-    selectedProducts.forEach((item: any) => {
-      // Accessing shop info depends on how it's structured in the cart or passed state
-      const shopId = item.product?.shop?.id || item.shop_id || 'unknown';
-      const shopName = item.product?.shop?.name || item.shop_name || 'Cửa hàng';
-
-      if (!groups[shopId]) {
-        groups[shopId] = { shop_id: shopId, shop_name: shopName, items: [], subtotal: 0 };
-      }
-      groups[shopId].items.push(item);
-      groups[shopId].subtotal += item.price * item.quantity;
-    });
-    return groups;
-  }, [selectedProducts]);
-
   const totalProductAmount = selectedProducts.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   const totalDiscount = useMemo(() => {
     return Object.values(appliedVouchers).reduce((sum, v) => sum + v.discount, 0);
   }, [appliedVouchers]);
 
-  const shippingFee = 0; // Giả sử freeship
-  const totalAmount = Math.max(0, totalProductAmount + shippingFee - totalDiscount);
+  const totalShippingFee = Object.values(shippingFees).reduce((sum, fee) => sum + fee, 0);
+  const totalAmount = Math.max(0, totalProductAmount + totalShippingFee - totalDiscount);
 
   const handleApplyVoucher = async () => {
     const code = voucherCodeInput.trim().toUpperCase();
@@ -269,7 +315,7 @@ const CheckoutPage = () => {
                 {selectedProducts.map(item => (
                   <div key={item.variant_id} className="flex gap-4 py-4 first:pt-0 last:pb-0">
                     <div className="w-16 h-16 rounded-lg bg-slate-100 overflow-hidden border border-slate-100">
-                      <img src={item.product_image} className="w-full h-full object-cover" />
+                      <img src={getFullImageUrl(item.product_image)} className="w-full h-full object-cover" />
                     </div>
                     <div className="flex-1">
                       <Title level={5} className="!m-0 !text-sm leading-tight line-clamp-1">{item.product_name}</Title>
@@ -381,7 +427,13 @@ const CheckoutPage = () => {
                 </div>
                 <div className="flex justify-between">
                   <Text className="text-slate-400">Phí vận chuyển</Text>
-                  <Text className="text-green-400 font-bold">Miễn phí</Text>
+                  {isCalculatingShipping ? (
+                    <Text className="text-slate-300 text-sm">Đang tính...</Text>
+                  ) : totalShippingFee > 0 ? (
+                    <Text className="text-orange-400 font-bold">{formatPrice(totalShippingFee)}</Text>
+                  ) : (
+                    <Text className="text-green-400 font-bold">Miễn phí</Text>
+                  )}
                 </div>
                 <div className="flex justify-between pb-4">
                   <Text className="text-slate-400">Giảm giá voucher</Text>
@@ -434,7 +486,6 @@ const CheckoutPage = () => {
         </Col>
       </Row>
     </div>
-  );
-};
-
+  )
+}
 export default CheckoutPage;

@@ -23,7 +23,10 @@ export default defineConfig({
       '/api': {
         target: apiBaseUrl,
         changeOrigin: true,
-        rewrite: (requestPath) => requestPath.replace(/^\/api/, ''),
+      },
+      '/uploads': {
+        target: apiBaseUrl,
+        changeOrigin: true,
       },
     },
   },

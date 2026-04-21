@@ -9,12 +9,17 @@ import WishlistPage from '@/pages/user/WishlistPage';
 import NotificationPage from '@/pages/user/NotificationPage';
 import VoucherWalletPage from '@/pages/user/VoucherWalletPage';
 import ChatPage from '@/pages/user/ChatPage';
+import { RequireAuth } from '../RouteGuards';
 import { Navigate, type RouteObject } from 'react-router-dom';
 
 export const userRoutes: RouteObject[] = [
   {
     path: 'user',
-    element: <UserLayout />,
+    element: (
+      <RequireAuth>
+        <UserLayout />
+      </RequireAuth>
+    ),
     children: [
       {
         index: true,

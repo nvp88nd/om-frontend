@@ -8,7 +8,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (credentials: LoginPayload) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   updateUser: (userData: any) => void;
 }
@@ -51,19 +51,23 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       const response = await authApi.login(credentials);
       localStorage.setItem('access_token', response.accessToken);
-      // Optional: Store refresh token
       localStorage.setItem('refresh_token', response.refreshToken);
-      // setUser(response.user);
-      refreshUser();
+      await refreshUser();
     } catch (error) {
       throw error;
     }
   };
 
-  const logout = () => {
-    localStorage.removeItem('access_token');
-    setUser(null);
-    // Optional: Call authApi.logout() if backend supports it
+  const logout = async () => {
+    try {
+      await authApi.logout();
+    } catch {
+      // Ignore network/logout API errors and always clear local auth state.
+    } finally {
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
+      setUser(null);
+    }
   };
 
   return (

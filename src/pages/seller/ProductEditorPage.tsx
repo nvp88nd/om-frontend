@@ -2,6 +2,7 @@ import {
   ArrowLeftOutlined,
   PlusOutlined,
   SaveOutlined,
+  DeleteOutlined,
 } from '@ant-design/icons';
 import {
   Button,
@@ -16,11 +17,13 @@ import {
   Space,
   Typography,
   message,
+  Upload,
 } from 'antd';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { productApi } from '@/services';
+import { productApi, uploadApi } from '@/services';
 import type { Category, Product } from '@/interfaces/product.interface';
+import type { UploadFile, UploadProps } from 'antd';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -44,6 +47,7 @@ const ProductEditorPage = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
 
   const fetchData = useCallback(async () => {
     setIsLoading(true);
@@ -64,12 +68,15 @@ const ProductEditorPage = () => {
           base_price: Number(productResp.base_price || 0),
           stock: Number(productResp.variants?.[0]?.stock || 0),
           sku: productResp.variants?.[0]?.sku || '',
-          image_urls: (productResp.images || []).map((image) => image.image_url),
         });
-      } else {
-        form.setFieldsValue({
-          image_urls: [''],
-        });
+
+        const initialFiles: UploadFile[] = (productResp.images || []).map((img, idx) => ({
+          uid: `-${idx}`,
+          name: `image-${idx}`,
+          status: 'done',
+          url: img.image_url,
+        }));
+        setFileList(initialFiles);
       }
     } catch (error: any) {
       message.error(error.message || 'Không thể tải dữ liệu sản phẩm');
@@ -87,17 +94,33 @@ const ProductEditorPage = () => {
     [categories],
   );
 
+  const handleUpload: UploadProps['onChange'] = ({ fileList: newFileList }) => {
+    setFileList(newFileList);
+  };
+
   const onFinish = async (values: any) => {
     const slug = values.slug || toSlug(values.name);
-    const validImageUrls = (values.image_urls || []).map((item: string) => item?.trim()).filter(Boolean);
-
-    if (!isEdit && validImageUrls.length === 0) {
-      message.warning('Vui lòng nhập ít nhất 1 URL ảnh sản phẩm');
-      return;
-    }
-
+    
     setIsSubmitting(true);
     try {
+      const finalImages: { image_url: string; is_main: boolean }[] = [];
+      
+      for (let i = 0; i < fileList.length; i += 1) {
+        const file = fileList[i];
+        if (file.url) {
+          finalImages.push({ image_url: file.url, is_main: i === 0 });
+        } else if (file.originFileObj) {
+          const res = await uploadApi.uploadImage(file.originFileObj);
+          finalImages.push({ image_url: res.url, is_main: i === 0 });
+        }
+      }
+
+      if (finalImages.length === 0) {
+        message.warning('Vui lòng tải lên ít nhất 1 ảnh sản phẩm');
+        setIsSubmitting(false);
+        return;
+      }
+
       if (isEdit && id) {
         await productApi.updateProduct(id, {
           name: values.name,
@@ -105,6 +128,7 @@ const ProductEditorPage = () => {
           category_id: values.category_id,
           description: values.description,
           base_price: Number(values.base_price || 0),
+          images: finalImages,
         });
         message.success('Cập nhật sản phẩm thành công');
       } else {
@@ -122,10 +146,7 @@ const ProductEditorPage = () => {
               attribute_value_ids: [],
             },
           ],
-          images: validImageUrls.map((url: string, index: number) => ({
-            image_url: url,
-            is_main: index === 0,
-          })),
+          images: finalImages,
         });
         message.success('Đã thêm sản phẩm mới');
       }
@@ -246,39 +267,25 @@ const ProductEditorPage = () => {
               </Form.Item>
             </Col>
           </Row>
-
-          {/* {isEdit && (
-            <Text type="secondary" className="text-xs">
-              Lưu ý: Phiên bản hiện tại chỉ cập nhật thông tin cơ bản, chưa hỗ trợ chỉnh sửa biến thể/ảnh qua endpoint update.
-            </Text>
-          )} */}
         </Card>
 
-        <Card title={<span className="font-bold text-lg">Ảnh sản phẩm (URL)</span>} className="rounded-2xl border-none shadow-sm" loading={isLoading}>
-          <Form.List name="image_urls">
-            {(fields, { add, remove }) => (
-              <div className="space-y-3">
-                {fields.map((field, index) => (
-                  <Space key={field.key} className="w-full" align="start">
-                    <Form.Item
-                      {...field}
-                      className="!mb-0 flex-1"
-                      rules={[
-                        { required: index === 0 && !isEdit, message: 'Vui lòng nhập URL ảnh chính' },
-                        { type: 'url', message: 'URL ảnh không hợp lệ' },
-                      ]}
-                    >
-                      <Input placeholder={index === 0 ? 'URL ảnh chính' : 'URL ảnh phụ'} />
-                    </Form.Item>
-                    <Button danger onClick={() => remove(field.name)}>Xóa</Button>
-                  </Space>
-                ))}
-                <Button type="dashed" icon={<PlusOutlined />} onClick={() => add('')} block>
-                  Thêm URL ảnh
-                </Button>
+        <Card title={<span className="font-bold text-lg">Ảnh sản phẩm</span>} className="rounded-2xl border-none shadow-sm" loading={isLoading}>
+          <Upload
+            listType="picture-card"
+            fileList={fileList}
+            onChange={handleUpload}
+            beforeUpload={() => false}
+          >
+            {fileList.length >= 8 ? null : (
+              <div>
+                <PlusOutlined />
+                <div style={{ marginTop: 8 }}>Tải lên</div>
               </div>
             )}
-          </Form.List>
+          </Upload>
+          <Text type="secondary" className="text-xs mt-2 block">
+            Lưu ý: Ảnh đầu tiên sẽ là ảnh đại diện của sản phẩm.
+          </Text>
         </Card>
 
         <Divider dashed />

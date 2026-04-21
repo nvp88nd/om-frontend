@@ -80,6 +80,7 @@ export interface Order {
   status: OrderStatus;
   total_amount: number;
   discount_amount?: number;
+  shipping_fee?: number;
   promotion_id?: string;
   payment_method: PaymentMethod;
   shipping_address_id: string;

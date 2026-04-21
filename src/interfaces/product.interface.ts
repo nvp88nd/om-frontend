@@ -36,6 +36,8 @@ export interface Product {
     name: string;
     slug?: string;
   };
+  average_rating?: number;
+  sold_count?: number;
   createdAt?: string;
   updatedAt?: string;
   created_at?: string;
@@ -61,6 +63,8 @@ export interface ProductFilter {
   minPrice?: number;
   maxPrice?: number;
   status?: ProductStatus | number;
+  sortBy?: 'created_at' | 'base_price' | 'name';
+  sortOrder?: 'ASC' | 'DESC';
 }
 
 export interface Category {

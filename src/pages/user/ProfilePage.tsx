@@ -3,7 +3,7 @@ import { UserOutlined, CameraOutlined, MailOutlined, PhoneOutlined } from '@ant-
 import { useAuth } from '@/contexts/AuthContext';
 import { useState, useEffect } from 'react';
 import type { UpdateProfilePayload } from '@/interfaces';
-import { userApi } from '@/services';
+import { userApi, uploadApi } from '@/services';
 import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
@@ -13,6 +13,8 @@ const ProfilePage = () => {
   const { user, updateUser } = useAuth();
   const [form] = Form.useForm();
   const [isLoading, setIsLoading] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState<string | undefined>(undefined);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -23,22 +25,43 @@ const ProfilePage = () => {
         gender: user.gender,
         date_of_birth: user.date_of_birth ? dayjs(user.date_of_birth) : undefined,
       });
+      setAvatarPreview(user.avatar_url);
     }
   }, [user, form]);
+
+  const handleAvatarChange = (info: any) => {
+    const file = info.file;
+    if (file) {
+      setSelectedFile(file);
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setAvatarPreview(event.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const onFinish = async (values: any) => {
     setIsLoading(true);
     try {
+      let avatarUrl = user?.avatar_url;
+      if (selectedFile) {
+        const res = await uploadApi.uploadImage(selectedFile);
+        avatarUrl = res.url;
+      }
+
       const payload: UpdateProfilePayload = {
         full_name: values.full_name,
         phone_number: values.phone_number,
         gender: values.gender,
         date_of_birth: values.date_of_birth ? values.date_of_birth.format('YYYY-MM-DD') : undefined,
+        avatar_url: avatarUrl,
       };
 
       const updatedUser = await userApi.updateProfile(payload);
       updateUser(updatedUser);
       message.success('Cập nhật hồ sơ thành công!');
+      setSelectedFile(null);
     } catch (error: any) {
       message.error(error.message || 'Cập nhật thất bại. Vui lòng thử lại sau!');
     } finally {
@@ -69,7 +92,7 @@ const ProfilePage = () => {
               <div className="relative group cursor-pointer">
                 <Avatar 
                   size={150} 
-                  src={user?.avatar_url} 
+                  src={avatarPreview} 
                   icon={<UserOutlined />} 
                   className="border-4 border-orange-50"
                 />
@@ -78,13 +101,19 @@ const ProfilePage = () => {
                 </div>
               </div>
               <div className="mt-4 text-center">
-                <Upload showUploadList={false}>
+                <Upload 
+                  showUploadList={false} 
+                  beforeUpload={(file) => {
+                    handleAvatarChange({ file });
+                    return false;
+                  }}
+                >
                   <Button icon={<CameraOutlined />}>Thay đổi ảnh đại diện</Button>
                 </Upload>
                 <div className="mt-2">
                   <Text type="secondary" className="text-xs">
-                    Dung lượng file tối đa 1 MB<br />
-                    Định dạng: .JPEG, .PNG
+                    Dung lượng file tối đa 5 MB<br />
+                    Định dạng: .JPEG, .PNG, .WEBP
                   </Text>
                 </div>
               </div>

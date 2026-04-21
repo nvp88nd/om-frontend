@@ -33,6 +33,12 @@ import { Link, useNavigate } from 'react-router-dom';
 
 const { Title, Text } = Typography;
 
+const getFullImageUrl = (url?: string) => {
+  if (!url) return '';
+  if (url.startsWith('http') || url.startsWith('data:')) return url;
+  return url;
+};
+
 type RecommendTab = 'for-you' | 'latest' | 'price-asc' | 'price-desc';
 
 interface FeaturedCategory {
@@ -410,11 +416,10 @@ const HomePage = () => {
           <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
             <div>
               <Title level={3} className="!m-0 !text-2xl font-bold">
-                Banner & Quảng cáo nổi bật
+                Ưu đãi nổi bật
               </Title>
-              <Text type="secondary">Nội dung hiển thị được đồng bộ từ phần quản trị banner</Text>
+              <Text type="secondary">Khám phá các chương trình khuyến mãi và sự kiện mới nhất</Text>
             </div>
-            <Tag color="orange">Hiển thị {showcaseBanners.length} banner</Tag>
           </div>
 
           <Carousel autoplay dots>
@@ -422,7 +427,7 @@ const HomePage = () => {
               <div key={banner.id}>
                 <div className="rounded-2xl overflow-hidden min-h-[240px] md:min-h-[320px] relative bg-slate-900">
                   <img
-                    src={banner.image_url}
+                    src={getFullImageUrl(banner.image_url)}
                     alt={banner.position}
                     className="absolute inset-0 w-full h-full object-cover opacity-80"
                   />
@@ -431,11 +436,8 @@ const HomePage = () => {
                     <div className="max-w-[520px] text-white space-y-3">
                       <Tag color="orange" className="border-none">{banner.position}</Tag>
                       <Title level={2} className="!m-0 !text-white !mb-0">
-                        Quảng cáo từ hệ thống quản trị
+                        {banner.position === 'HERO' ? 'Sự kiện mua sắm lớn nhất năm' : 'Ưu đãi độc quyền'}
                       </Title>
-                      <Text className="text-white/85 block">
-                        Banner này được tạo ở trang quản trị và tự động xuất hiện trên trang chủ khi đang active.
-                      </Text>
                       {banner.link ? (
                         <Button
                           type="primary"
@@ -505,11 +507,10 @@ const HomePage = () => {
                 >
                   <div className="w-full aspect-square rounded-full bg-slate-50 overflow-hidden mb-4 relative p-2 group-hover:scale-105 transition-transform">
                     <img
-                      src={category.img}
+                      src={getFullImageUrl(category.img)}
                       className="w-full h-full object-cover rounded-full shadow-inner"
                       alt={category.name}
-                    />
-                  </div>
+                    />                  </div>
                   <Text className="font-bold text-base block group-hover:text-primary transition-colors">
                     {category.name}
                   </Text>
@@ -677,11 +678,10 @@ const HomePage = () => {
           <div className="flex items-center justify-between mb-6 px-2 border-l-4 border-primary pl-4 flex-wrap gap-3">
             <div>
               <Title level={3} className="!m-0 !text-2xl font-bold">
-                Quảng cáo từ đối tác
+                Dành riêng cho bạn
               </Title>
-              <Text type="secondary">Các banner vị trí cuối trang và khối quảng bá bổ sung</Text>
+              <Text type="secondary">Các ưu đãi đặc biệt từ đối tác của OpenMarket</Text>
             </div>
-            <Tag color="blue">Tối đa {bannerLimit} banner / vị trí</Tag>
           </div>
 
           <Row gutter={[16, 16]}>
@@ -690,8 +690,7 @@ const HomePage = () => {
                 <Card
                   hoverable
                   className="rounded-2xl border-none overflow-hidden shadow-sm"
-                  cover={<img src={banner.image_url} alt={banner.position} className="h-48 w-full object-cover" />}
-                  onClick={() => banner.link && window.open(banner.link, '_blank', 'noopener,noreferrer')}
+                  cover={<img src={getFullImageUrl(banner.image_url)} alt={banner.position} className="h-48 w-full object-cover" />}                  onClick={() => banner.link && window.open(banner.link, '_blank', 'noopener,noreferrer')}
                 >
                   <Space direction="vertical" size={4} className="w-full">
                     <Tag color="orange" className="w-fit">{banner.position}</Tag>
@@ -711,9 +710,9 @@ const HomePage = () => {
         <div className="flex items-end justify-between gap-4 flex-wrap mb-6">
           <div>
             <Title level={3} className="!m-0 !text-white !text-2xl font-bold flex items-center gap-2">
-              <PercentageOutlined /> Voucher đang chạy
+              <PercentageOutlined /> Khuyến mãi hấp dẫn
             </Title>
-            <Text className="text-slate-300">Các chiến dịch khuyến mãi do admin hoặc shop tạo ra sẽ hiển thị ngay tại đây</Text>
+            <Text className="text-slate-300">Săn ngay voucher ưu đãi từ hệ thống và các cửa hàng</Text>
           </div>
           <Button type="primary" className="font-bold" onClick={() => navigate('/user/vouchers')}>
             Kho voucher của tôi

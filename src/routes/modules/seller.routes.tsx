@@ -9,6 +9,7 @@ import SellerProfilePage from '@/pages/seller/SellerProfilePage';
 import SellerPromotionManagementPage from '@/pages/seller/SellerPromotionManagementPage';
 import SellerRegistrationPage from '@/pages/seller/SellerRegistrationPage';
 import SellerSettingsPage from '@/pages/seller/SellerSettingsPage';
+import { RequireAuth } from '../RouteGuards';
 import type { RouteObject } from 'react-router-dom';
 
 export const sellerRoutes: RouteObject[] = [
@@ -18,7 +19,11 @@ export const sellerRoutes: RouteObject[] = [
   },
   {
     path: 'seller-center',
-    element: <SellerLayout />,
+    element: (
+      <RequireAuth allowedRoles={['SHOP_OWNER']}>
+        <SellerLayout />
+      </RequireAuth>
+    ),
     children: [
       {
         path: 'dashboard',

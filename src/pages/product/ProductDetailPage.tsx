@@ -2,7 +2,7 @@ import ProductCard from '@/components/common/ProductCard';
 import type { Product } from '@/interfaces';
 import type { Promotion } from '@/interfaces/promotion.interface';
 import { PromotionDiscountType } from '@/interfaces/promotion.interface';
-import { productApi, promotionApi, reviewApi } from '@/services';
+import { productApi, promotionApi, reviewApi, shopApi } from '@/services';
 import {
   CopyOutlined,
   DislikeOutlined,
@@ -25,6 +25,12 @@ import ComplaintModal from '@/components/user/ComplaintModal';
 import type { Review } from '@/interfaces/review.interface';
 
 const { Title, Text, Paragraph } = Typography;
+
+const getFullImageUrl = (url?: string) => {
+  if (!url) return '';
+  if (url.startsWith('http') || url.startsWith('data:')) return url;
+  return url;
+};
 
 type ProductVariantView = {
   id?: string;
@@ -68,6 +74,13 @@ const ProductDetailPage = () => {
   const [isComplaintOpen, setIsComplaintOpen] = useState(false);
   const [complaintTargetType, setComplaintTargetType] = useState<'product' | 'review'>('product');
   const [complaintTargetId, setComplaintTargetId] = useState<string>('');
+  const [shopMetrics, setShopMetrics] = useState<{
+    response_rate: number;
+    followers_count: number;
+    product_quality_score: number;
+    created_at?: string;
+  } | null>(null);
+  const [isLoadingMetrics, setIsLoadingMetrics] = useState(false);
   const { addToCart } = useCart();
 
   const loadReviews = useCallback(async (productId: string) => {
@@ -153,6 +166,23 @@ const ProductDetailPage = () => {
     }
   }, [isAuthenticated]);
 
+  const loadShopMetrics = useCallback(async (shopId: string) => {
+    setIsLoadingMetrics(true);
+    try {
+      const metrics = await shopApi.getShopMetrics(shopId);
+      setShopMetrics({
+        response_rate: metrics.response_rate,
+        followers_count: metrics.followers_count,
+        product_quality_score: metrics.product_quality_score,
+        created_at: metrics.created_at,
+      });
+    } catch {
+      setShopMetrics(null);
+    } finally {
+      setIsLoadingMetrics(false);
+    }
+  }, []);
+
   const fetchProductDetail = useCallback(async () => {
     if (!id) {
       setProduct(null);
@@ -175,7 +205,14 @@ const ProductDetailPage = () => {
       setSelectedVariant(variants[0] ?? null);
       setQuantity(1);
 
-      await Promise.all([loadReviews(id), loadSimilarProducts(id), loadPromotions(id)]);
+      // Load reviews, similar products, promotions, and shop metrics
+      const promises: Promise<any>[] = [loadReviews(id), loadSimilarProducts(id), loadPromotions(id)];
+
+      if (data.shop?.id) {
+        promises.push(loadShopMetrics(data.shop.id));
+      }
+
+      await Promise.all(promises);
     } catch {
       setProduct(null);
       setReviews([]);
@@ -183,7 +220,7 @@ const ProductDetailPage = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [id, loadPromotions, loadSimilarProducts, loadReviews]);
+  }, [id, loadPromotions, loadSimilarProducts, loadReviews, loadShopMetrics]);
 
   useEffect(() => {
     fetchProductDetail();
@@ -358,12 +395,12 @@ const ProductDetailPage = () => {
   };
 
   const handleViewShop = () => {
-    if (!product?.shop?.name) {
+    if (!product?.shop?.id) {
       message.info('Chưa có thông tin shop');
       return;
     }
 
-    navigate(`/products?q=${encodeURIComponent(product.shop.name)}`);
+    navigate(`/shops/${product.shop.id}`);
   };
 
   const handleViewAllSimilar = () => {
@@ -459,7 +496,7 @@ const ProductDetailPage = () => {
           <Col xs={24} md={10}>
             <div className="space-y-4">
               <div className="aspect-square rounded-2xl overflow-hidden bg-slate-50 border border-slate-100">
-                <img src={activeImage} className="w-full h-full object-cover" alt={product.name} />
+                <img src={getFullImageUrl(activeImage)} className="w-full h-full object-cover" alt={product.name} />
               </div>
               <div className="flex gap-2 overflow-x-auto pb-2">
                 {product.images.map((img, idx) => (
@@ -468,7 +505,7 @@ const ProductDetailPage = () => {
                     className={`w-20 h-20 rounded-lg overflow-hidden border-2 cursor-pointer transition-all ${activeImage === img.image_url ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100'}`}
                     onClick={() => setActiveImage(img.image_url)}
                   >
-                    <img src={img.image_url} className="w-full h-full object-cover" />
+                    <img src={getFullImageUrl(img.image_url)} className="w-full h-full object-cover" />
                   </div>
                 ))}
               </div>
@@ -682,19 +719,27 @@ const ProductDetailPage = () => {
             </div>
             <div>
               <Text type="secondary" className="text-xs">Sản phẩm:</Text>
-              <Title level={5} className="!m-0 text-primary">256</Title>
+              <Title level={5} className="!m-0 text-primary">
+                {isLoadingMetrics ? 'Đang tải...' : shopMetrics?.product_quality_score ? `${shopMetrics.product_quality_score.toFixed(1)}/100` : 'N/A'}
+              </Title>
             </div>
             <div>
               <Text type="secondary" className="text-xs">Tỷ lệ phản hồi:</Text>
-              <Title level={5} className="!m-0 text-primary">99%</Title>
+              <Title level={5} className="!m-0 text-primary">
+                {isLoadingMetrics ? 'Đang tải...' : shopMetrics?.response_rate ? `${shopMetrics.response_rate.toFixed(1)}%` : 'N/A'}
+              </Title>
             </div>
             <div>
               <Text type="secondary" className="text-xs">Tham gia:</Text>
-              <Title level={5} className="!m-0 text-primary">2 năm trước</Title>
+              <Title level={5} className="!m-0 text-primary">
+                {isLoadingMetrics ? 'Đang tải...' : shopMetrics?.created_at ? new Date(shopMetrics.created_at).toLocaleDateString('vi-VN') : 'N/A'}
+              </Title>
             </div>
             <div>
               <Text type="secondary" className="text-xs">Người theo dõi:</Text>
-              <Title level={5} className="!m-0 text-primary">15.2k</Title>
+              <Title level={5} className="!m-0 text-primary">
+                {isLoadingMetrics ? 'Đang tải...' : shopMetrics?.followers_count !== undefined ? shopMetrics.followers_count : 'N/A'}
+              </Title>
             </div>
           </div>
         </div>
@@ -723,11 +768,11 @@ const ProductDetailPage = () => {
                       <table className="w-full mt-4 border-collapse">
                         <tbody>
                           {[
-                            ['Thương hiệu', 'OpenMarket'],
-                            ['Xuất xứ', 'Việt Nam'],
-                            ['Chất liệu', 'Kim loại, Kính'],
-                            ['Kích thước', '160 x 75 x 8 mm'],
-                            ['Trọng lượng', '180g'],
+                            ['Danh mục', product.category?.name || 'N/A'],
+                            ['Shop', product.shop?.name || 'N/A'],
+                            ['Slug', product.slug],
+                            ['Biến thể', String(product.variants?.length || 0)],
+                            ['Kho khả dụng', String((product.variants || []).reduce((sum, item) => sum + Number(item.stock || 0), 0))],
                           ].map(([label, value]) => (
                             <tr key={label} className="border-b border-slate-50">
                               <td className="py-3 text-slate-500 w-1/3">{label}</td>

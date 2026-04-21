@@ -21,6 +21,8 @@ const mapProductFilter = (filter?: ProductFilter) => {
     min_price: filter.minPrice,
     max_price: filter.maxPrice,
     status: filter.status,
+    sort_by: filter.sortBy,
+    sort_order: filter.sortOrder,
   };
 };
 

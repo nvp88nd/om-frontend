@@ -11,6 +11,7 @@ export const shopApi = {
   getShops: () => api.get<Shop[]>('/shop'),
   getMyShop: () => api.get<Shop>('/shop/my-shop'),
   getShopById: (id: string) => api.get<Shop>(`/shop/${id}`),
+  getShopMetrics: (id: string) => api.get<{ id: string; name: string; response_rate: number; followers_count: number; product_quality_score: number; created_at: string }>(`/shop/${id}/metrics`),
   getWallet: () => api.get<Wallet>('/shop/wallet'),
   getWithdrawals: () => api.get<Withdrawal[]>('/shop/wallet/withdrawals'),
   createWithdrawal: (data: { amount: number }) =>

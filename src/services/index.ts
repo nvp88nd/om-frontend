@@ -13,4 +13,5 @@ export * from './promotionApi';
 export * from './reviewApi';
 export * from './shopApi';
 export * from './userApi';
+export * from './uploadApi';
 

@@ -6,6 +6,12 @@ import { useState } from 'react';
 
 const { Title, Text } = Typography;
 
+const getFullImageUrl = (url?: string) => {
+  if (!url) return '';
+  if (url.startsWith('http') || url.startsWith('data:')) return url;
+  return url;
+};
+
 const CartPage = () => {
   const navigate = useNavigate();
   const { cart, updateQuantity, removeItem, isLoading } = useCart();
@@ -116,7 +122,7 @@ const CartPage = () => {
                   
                   <div className="flex flex-1 items-center gap-4 pl-2 md:pl-4">
                     <div className="w-20 h-20 md:w-24 md:h-24 rounded-xl bg-slate-100 overflow-hidden flex-shrink-0 border border-slate-100">
-                      <img src={item.product_image} alt={item.product_name} className="w-full h-full object-cover" />
+                      <img src={getFullImageUrl(item.product_image)} alt={item.product_name} className="w-full h-full object-cover" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <Title level={5} className="!m-0 !mb-1 text-sm md:text-base leading-snug line-clamp-2 hover:text-primary transition-colors">

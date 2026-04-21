@@ -1,5 +1,6 @@
 import {
     EditOutlined,
+    PlusOutlined,
     ReloadOutlined,
     SaveOutlined,
     ShopOutlined,
@@ -18,11 +19,13 @@ import {
     Tag,
     Typography,
     message,
+    Upload,
 } from 'antd';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { orderApi, productApi, shopApi } from '@/services';
+import { orderApi, productApi, shopApi, uploadApi } from '@/services';
 import type { Shop } from '@/interfaces/shop.interface';
 import { formatCurrencyVND, summarizeSellerOrders } from '@/utils/seller';
+import type { UploadFile, UploadProps } from 'antd';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -54,6 +57,7 @@ const SellerProfilePage = () => {
     const [productsCount, setProductsCount] = useState(0);
     const [totalOrders, setTotalOrders] = useState(0);
     const [totalRevenue, setTotalRevenue] = useState(0);
+    const [fileList, setFileList] = useState<UploadFile[]>([]);
 
     const fetchData = useCallback(async () => {
         setIsLoading(true);
@@ -75,11 +79,23 @@ const SellerProfilePage = () => {
                 name: shopResp?.name,
                 slug: shopResp?.slug,
                 description: shopResp?.description,
-                logo_url: shopResp?.logo_url,
                 address: shopResp?.address,
                 tax_code: shopResp?.tax_code,
                 extra_note: shopResp?.extra_note,
             });
+
+            if (shopResp?.logo_url) {
+                setFileList([
+                    {
+                        uid: '-1',
+                        name: 'logo',
+                        status: 'done',
+                        url: shopResp.logo_url,
+                    },
+                ]);
+            } else {
+                setFileList([]);
+            }
         } catch (error: any) {
             message.error(error.message || 'Khong the tai ho so shop');
             setShop(null);
@@ -92,6 +108,10 @@ const SellerProfilePage = () => {
         fetchData();
     }, [fetchData]);
 
+    const handleUpload: UploadProps['onChange'] = ({ fileList: newFileList }) => {
+        setFileList(newFileList);
+    };
+
     const shopSince = useMemo(() => {
         if (!shop?.created_at && !shop?.createdAt) return '-';
         const value = shop?.created_at || shop?.createdAt || '';
@@ -103,11 +123,25 @@ const SellerProfilePage = () => {
             const values = await form.validateFields();
 
             setIsSaving(true);
+            
+            let logoUrl = shop?.logo_url;
+            if (fileList.length > 0) {
+                const file = fileList[0];
+                if (file.originFileObj) {
+                    const res = await uploadApi.uploadImage(file.originFileObj);
+                    logoUrl = res.url;
+                } else if (file.url) {
+                    logoUrl = file.url;
+                }
+            } else {
+                logoUrl = undefined;
+            }
+
             const payload = {
                 name: values.name,
                 slug: values.slug || toSlug(values.name),
                 description: values.description || undefined,
-                logo_url: values.logo_url || undefined,
+                logo_url: logoUrl,
                 address: values.address || undefined,
                 tax_code: values.tax_code || undefined,
                 extra_note: values.extra_note || undefined,
@@ -197,8 +231,21 @@ const SellerProfilePage = () => {
 
                             <Row gutter={16}>
                                 <Col xs={24} md={12}>
-                                    <Form.Item label="Logo URL" name="logo_url" rules={[{ type: 'url', message: 'URL khong hop le' }]}>
-                                        <Input placeholder="https://..." />
+                                    <Form.Item label="Logo Shop">
+                                        <Upload
+                                            listType="picture-card"
+                                            fileList={fileList}
+                                            onChange={handleUpload}
+                                            beforeUpload={() => false}
+                                            maxCount={1}
+                                        >
+                                            {fileList.length >= 1 ? null : (
+                                                <div>
+                                                    <PlusOutlined />
+                                                    <div style={{ marginTop: 8 }}>Tai len</div>
+                                                </div>
+                                            )}
+                                        </Upload>
                                     </Form.Item>
                                 </Col>
                                 <Col xs={24} md={12}>
