@@ -198,19 +198,19 @@ const BannerManagementPage = () => {
           <Input.Search
             allowClear
             className="w-80"
-            placeholder="Tim theo vi tri hoac link"
+            placeholder="Tìm theo vị trí hoặc link"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
           <Select
             allowClear
-            placeholder="Loc trang thai"
+            placeholder="Lọc trạng thái"
             className="w-44"
             value={statusFilter}
             onChange={(value) => setStatusFilter(value)}
             options={[
-              { label: 'Dang hien thi', value: 1 },
-              { label: 'Da tat', value: 0 },
+              { label: 'Đang hiển thị', value: 1 },
+              { label: 'Đã tắt', value: 0 },
             ]}
           />
         </div>

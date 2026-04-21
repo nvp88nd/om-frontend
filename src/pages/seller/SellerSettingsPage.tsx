@@ -87,7 +87,7 @@ const SellerSettingsPage = () => {
                 supportEnd: dayjs(settings.supportEnd, 'HH:mm'),
             });
         } catch (error: any) {
-            message.error(error.message || 'Khong the tai thiet lap shop');
+            message.error(error.message || 'Không thể tải thiết lập shop');
         } finally {
             setIsLoading(false);
         }
@@ -113,16 +113,16 @@ const SellerSettingsPage = () => {
             };
 
             if (!dayjs(payload.supportEnd, 'HH:mm').isAfter(dayjs(payload.supportStart, 'HH:mm'))) {
-                message.warning('Khung gio ho tro phai ket thuc sau gio bat dau');
+                message.warning('Khung giờ hỗ trợ phải kết thúc sau giờ bắt đầu');
                 return;
             }
 
             setIsSaving(true);
             localStorage.setItem(storageKey, JSON.stringify(payload));
-            message.success('Da luu thiet lap van hanh shop');
+            message.success('Đã lưu thiết lập vận hành shop');
         } catch (error: any) {
             if (Array.isArray(error?.errorFields)) return;
-            message.error(error.message || 'Khong the luu thiet lap');
+            message.error(error.message || 'Không thể lưu thiết lập');
         } finally {
             setIsSaving(false);
         }
@@ -132,20 +132,20 @@ const SellerSettingsPage = () => {
         <div className="space-y-6">
             <div className="flex items-end justify-between">
                 <div>
-                    <Title level={2} className="!m-0 font-black">Thiet lap Shop</Title>
-                    <Text type="secondary">Cau hinh van hanh don hang, thong bao va khung gio ho tro khach hang</Text>
+                    <Title level={2} className="!m-0 font-black">Thiết lập Shop</Title>
+                    <Text type="secondary">Cấu hình vận hành đơn hàng, thông báo và khung giờ hỗ trợ khách hàng</Text>
                 </div>
                 <Button type="primary" icon={<SaveOutlined />} onClick={onSave} loading={isSaving}>
-                    Luu thiet lap
+                    Lưu thiết lập
                 </Button>
             </div>
 
             <Form form={form} layout="vertical" disabled={isLoading}>
                 <Row gutter={[24, 24]}>
                     <Col xs={24} xl={12}>
-                        <Card title={<Space><ShopOutlined /> Van hanh don hang</Space>} className="rounded-2xl border-none shadow-sm">
-                            <Form.Item label="Tu dong xac nhan don" name="autoConfirmOrders" valuePropName="checked">
-                                <Switch checkedChildren="Bat" unCheckedChildren="Tat" />
+                        <Card title={<Space><ShopOutlined /> Vận hành đơn hàng</Space>} className="rounded-2xl border-none shadow-sm">
+                            <Form.Item label="Tự động xác nhận đơn" name="autoConfirmOrders" valuePropName="checked">
+                                <Switch checkedChildren="Bật" unCheckedChildren="Tắt" />
                             </Form.Item>
 
                             <Form.Item
@@ -155,9 +155,9 @@ const SellerSettingsPage = () => {
                                 {({ getFieldValue }) =>
                                     getFieldValue('autoConfirmOrders') ? (
                                         <Form.Item
-                                            label="So gio tu dong xac nhan"
+                                            label="Số giờ tự động xác nhận"
                                             name="autoConfirmHours"
-                                            rules={[{ required: true, message: 'Nhap so gio' }]}
+                                            rules={[{ required: true, message: 'Nhập số giờ' }]}
                                         >
                                             <InputNumber min={1} max={72} className="w-full" />
                                         </Form.Item>
@@ -165,75 +165,75 @@ const SellerSettingsPage = () => {
                                 }
                             </Form.Item>
 
-                            <Form.Item label="Thoi gian xu ly toi da (gio)" name="handlingTimeHours" rules={[{ required: true, message: 'Nhap thoi gian xu ly' }]}>
+                            <Form.Item label="Thời gian xử lý tối đa (giờ)" name="handlingTimeHours" rules={[{ required: true, message: 'Nhập thời gian xử lý' }]}>
                                 <InputNumber min={1} max={168} className="w-full" />
                             </Form.Item>
 
-                            <Form.Item label="Don vi van chuyen mac dinh" name="shippingProvider" rules={[{ required: true, message: 'Chon don vi van chuyen' }]}>
+                            <Form.Item label="Đơn vị vận chuyển mặc định" name="shippingProvider" rules={[{ required: true, message: 'Chọn đơn vị vận chuyển' }]}>
                                 <Select
                                     options={[
-                                        { value: 'GHN', label: 'Giao Hang Nhanh (GHN)' },
-                                        { value: 'GHTK', label: 'Giao Hang Tiet Kiem (GHTK)' },
+                                        { value: 'GHN', label: 'Giao Hàng Nhanh (GHN)' },
+                                        { value: 'GHTK', label: 'Giao Hàng Tiết Kiệm (GHTK)' },
                                         { value: 'VNPOST', label: 'VNPost' },
                                     ]}
                                 />
                             </Form.Item>
 
-                            <Form.Item label="Cho phep giao thu 7/CN" name="allowWeekendShipping" valuePropName="checked">
-                                <Switch checkedChildren="Co" unCheckedChildren="Khong" />
+                            <Form.Item label="Cho phép giao thứ 7/CN" name="allowWeekendShipping" valuePropName="checked">
+                                <Switch checkedChildren="Có" unCheckedChildren="Không" />
                             </Form.Item>
 
-                            <Form.Item label="Han doi tra (ngay)" name="returnWindowDays" rules={[{ required: true, message: 'Nhap so ngay doi tra' }]}>
+                            <Form.Item label="Hạn đổi trả (ngày)" name="returnWindowDays" rules={[{ required: true, message: 'Nhập số ngày đổi trả' }]}>
                                 <InputNumber min={1} max={30} className="w-full" />
                             </Form.Item>
                         </Card>
                     </Col>
 
                     <Col xs={24} xl={12}>
-                        <Card title={<Space><BellOutlined /> Ho tro va thong bao</Space>} className="rounded-2xl border-none shadow-sm">
-                            <Form.Item label="So dien thoai ho tro" name="supportPhone">
+                        <Card title={<Space><BellOutlined /> Hỗ trợ và thông báo</Space>} className="rounded-2xl border-none shadow-sm">
+                            <Form.Item label="Số điện thoại hỗ trợ" name="supportPhone">
                                 <Input placeholder="VD: 0901234567" />
                             </Form.Item>
 
-                            <Form.Item label="Email ho tro" name="supportEmail" rules={[{ type: 'email', message: 'Email khong hop le' }]}>
+                            <Form.Item label="Email hỗ trợ" name="supportEmail" rules={[{ type: 'email', message: 'Email không hợp lệ' }]}>
                                 <Input placeholder="support@shop.com" />
                             </Form.Item>
 
                             <Row gutter={12}>
                                 <Col span={12}>
-                                    <Form.Item label="Gio bat dau" name="supportStart" rules={[{ required: true, message: 'Chon gio' }]}>
+                                    <Form.Item label="Giờ bắt đầu" name="supportStart" rules={[{ required: true, message: 'Chọn giờ' }]}>
                                         <TimePicker format="HH:mm" className="w-full" minuteStep={15} />
                                     </Form.Item>
                                 </Col>
                                 <Col span={12}>
-                                    <Form.Item label="Gio ket thuc" name="supportEnd" rules={[{ required: true, message: 'Chon gio' }]}>
+                                    <Form.Item label="Giờ kết thúc" name="supportEnd" rules={[{ required: true, message: 'Chọn giờ' }]}>
                                         <TimePicker format="HH:mm" className="w-full" minuteStep={15} />
                                     </Form.Item>
                                 </Col>
                             </Row>
 
                             <Text type="secondary" className="text-xs block mb-4">
-                                <ClockCircleOutlined /> Tong thoi gian ho tro moi ngay: {supportDurationHours.toFixed(1)} gio
+                                <ClockCircleOutlined /> Tổng thời gian hỗ trợ mỗi ngày: {supportDurationHours.toFixed(1)} giờ
                             </Text>
 
-                            <Form.Item label="Email khi co don moi" name="emailNewOrder" valuePropName="checked">
-                                <Switch checkedChildren="Bat" unCheckedChildren="Tat" />
+                            <Form.Item label="Email khi có đơn mới" name="emailNewOrder" valuePropName="checked">
+                                <Switch checkedChildren="Bật" unCheckedChildren="Tắt" />
                             </Form.Item>
 
-                            <Form.Item label="Email canh bao ton kho thap" name="emailLowStock" valuePropName="checked">
-                                <Switch checkedChildren="Bat" unCheckedChildren="Tat" />
+                            <Form.Item label="Email cảnh báo tồn kho thấp" name="emailLowStock" valuePropName="checked">
+                                <Switch checkedChildren="Bật" unCheckedChildren="Tắt" />
                             </Form.Item>
 
-                            <Form.Item label="Nguong canh bao ton kho" name="lowStockThreshold" rules={[{ required: true, message: 'Nhap nguong ton kho' }]}>
+                            <Form.Item label="Ngưỡng cảnh báo tồn kho" name="lowStockThreshold" rules={[{ required: true, message: 'Nhập ngưỡng tồn kho' }]}>
                                 <InputNumber min={1} max={1000} className="w-full" />
                             </Form.Item>
                         </Card>
                     </Col>
                 </Row>
 
-                <Card title={<Space><SettingOutlined /> Che do nghi phep</Space>} className="rounded-2xl border-none shadow-sm">
-                    <Form.Item label="Tam dong shop" name="vacationMode" valuePropName="checked">
-                        <Switch checkedChildren="Dang bat" unCheckedChildren="Dang tat" />
+                <Card title={<Space><SettingOutlined /> Chế độ nghỉ phép</Space>} className="rounded-2xl border-none shadow-sm">
+                    <Form.Item label="Tạm đóng shop" name="vacationMode" valuePropName="checked">
+                        <Switch checkedChildren="Đang bật" unCheckedChildren="Đang tắt" />
                     </Form.Item>
 
                     <Form.Item
@@ -243,11 +243,11 @@ const SellerSettingsPage = () => {
                         {({ getFieldValue }) =>
                             getFieldValue('vacationMode') ? (
                                 <Form.Item
-                                    label="Thong bao cho khach hang"
+                                    label="Thông báo cho khách hàng"
                                     name="vacationMessage"
-                                    rules={[{ required: true, message: 'Nhap thong bao nghi phep' }]}
+                                    rules={[{ required: true, message: 'Nhập thông báo nghỉ phép' }]}
                                 >
-                                    <Input.TextArea rows={3} placeholder="Shop tam nghi den 20/04, don hang se duoc xu ly sau khi quay lai." />
+                                    <Input.TextArea rows={3} placeholder="Shop tạm nghỉ đến 20/04, đơn hàng sẽ được xử lý sau khi quay lại." />
                                 </Form.Item>
                             ) : null
                         }

@@ -158,14 +158,14 @@ const LoginPage = () => {
             </Form.Item>
           </Form>
 
+          {/* 
           <Divider plain className="text-slate-400 font-normal text-sm my-8">Đăng nhập mạng xã hội sẽ sớm hỗ trợ</Divider>
-
           <div className="grid grid-cols-1 gap-4 mb-8">
             <Button disabled className="h-12 rounded-lg flex items-center justify-center gap-2 font-semibold">
               <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" className="w-5 h-5" />
-              Google (sắp có)
+              Google
             </Button>
-          </div>
+          </div> */}
 
           <div className="text-center">
             <Text className="text-slate-600">

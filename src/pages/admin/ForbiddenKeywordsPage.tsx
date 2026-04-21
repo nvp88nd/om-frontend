@@ -43,7 +43,7 @@ const ForbiddenKeywordsPage = () => {
       .filter(Boolean);
 
     if (values.length === 0) {
-      message.warning('Vui long nhap it nhat 1 tu khoa');
+      message.warning('Vui lòng nhập ít nhất 1 từ khóa');
       return;
     }
 
@@ -51,13 +51,13 @@ const ForbiddenKeywordsPage = () => {
     const newValues = values.filter((item) => !existing.has(item));
 
     if (newValues.length === 0) {
-      message.warning('Tat ca tu khoa da ton tai');
+      message.warning('Tất cả từ khóa đã tồn tại');
       return;
     }
 
     try {
       await Promise.all(newValues.map((value) => contentSystemApi.createKeyword({ keyword: value })));
-      message.success(`Da them ${newValues.length} tu khoa cam`);
+      message.success(`Đã thêm ${newValues.length} từ khóa cấm`);
       setKeywordInput('');
       setIsModalOpen(false);
       await fetchKeywords();
@@ -159,7 +159,7 @@ const ForbiddenKeywordsPage = () => {
       >
         <Input.TextArea
           rows={4}
-          placeholder="Vi du: hang gia, lua dao, cam ket loi nhuan\nCo the nhap nhieu tu khoa, tach bang dau phay"
+          placeholder="Ví dụ: hàng giả, lừa đảo, cam kết lợi nhuận\nCó thể nhập nhiều từ khóa, tách bằng dấu phẩy"
           value={keywordInput}
           onChange={(event) => setKeywordInput(event.target.value)}
         />

@@ -24,7 +24,7 @@ const ProductModerationPage = () => {
       });
       setProducts(data.items ?? []);
     } catch (error: any) {
-      message.error(error.message || 'Khong the tai danh sach san pham kiem duyet');
+      message.error(error.message || 'Không thể tải danh sách sản phẩm kiểm duyệt');
       setProducts([]);
     } finally {
       setIsLoading(false);
@@ -68,7 +68,7 @@ const ProductModerationPage = () => {
           <div className="flex flex-col">
             <Text strong className="line-clamp-2">{record.name}</Text>
             <Text type="secondary" className="text-xs">ID: {record.id}</Text>
-            <Text type="secondary" className="text-xs">Danh muc: {record.category?.name || '-'}</Text>
+            <Text type="secondary" className="text-xs">Danh mục: {record.category?.name || '-'}</Text>
           </div>
         </Space>
       ),
@@ -139,15 +139,15 @@ const ProductModerationPage = () => {
             activeKey={activeTab}
             onChange={(key) => setActiveTab(key as any)}
             items={[
-              { key: 'PENDING', label: 'Cho duyet' },
-              { key: 'APPROVED', label: 'Da duyet' },
-              { key: 'REJECTED', label: 'Tu choi' },
+              { key: 'PENDING', label: 'Chờ duyệt' },
+              { key: 'APPROVED', label: 'Đã duyệt' },
+              { key: 'REJECTED', label: 'Từ chối' },
             ]}
           />
           <Input.Search
             className="w-full md:w-80"
             allowClear
-            placeholder="Tim theo ten san pham, ten shop"
+            placeholder="Tìm theo tên sản phẩm, tên shop"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -158,7 +158,7 @@ const ProductModerationPage = () => {
           dataSource={rows}
           rowKey="id"
           loading={isLoading}
-          locale={{ emptyText: 'Khong co san pham phu hop' }}
+          locale={{ emptyText: 'Không có sản phẩm phù hợp' }}
         />
       </Card>
     </div>

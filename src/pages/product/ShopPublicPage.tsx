@@ -8,9 +8,9 @@ import { Link, useParams } from 'react-router-dom';
 const { Title, Text, Paragraph } = Typography;
 
 const getFullImageUrl = (url?: string) => {
-  if (!url) return '';
-  if (url.startsWith('http') || url.startsWith('data:')) return url;
-  return url;
+    if (!url) return '';
+    if (url.startsWith('http') || url.startsWith('data:')) return url;
+    return url;
 };
 
 const ShopPublicPage = () => {
@@ -37,7 +37,7 @@ const ShopPublicPage = () => {
             setShop(shopData);
             setProducts(productsData?.items || []);
         } catch (error: any) {
-            message.error(error.message || 'Khong the tai thong tin shop');
+            message.error(error.message || 'Không thể tải thông tin shop');
             setShop(null);
             setProducts([]);
         } finally {
@@ -54,7 +54,7 @@ const ShopPublicPage = () => {
     }
 
     if (!shop) {
-        return <Empty description="Khong tim thay shop" />;
+        return <Empty description="Không tìm thấy shop" />;
     }
 
     return (
@@ -62,7 +62,7 @@ const ShopPublicPage = () => {
             <Breadcrumb
                 items={[
                     { title: <Link to="/">Trang chu</Link> },
-                    { title: <Link to="/products">San pham</Link> },
+                    { title: <Link to="/products">Sản phẩm</Link> },
                     { title: shop.name },
                 ]}
             />
@@ -74,7 +74,7 @@ const ShopPublicPage = () => {
                         <Text type="secondary">Slug: {shop.slug}</Text>
                     </div>
                     <Tag color={Number(shop.status) === 1 ? 'green' : 'orange'}>
-                        {Number(shop.status) === 1 ? 'Dang hoat dong' : 'Dang cho duyet'}
+                        {Number(shop.status) === 1 ? 'Đang hoạt động' : 'Đang chờ duyệt'}
                     </Tag>
                 </div>
 
@@ -83,14 +83,14 @@ const ShopPublicPage = () => {
                 ) : null}
 
                 {shop.address ? (
-                    <Text className="block mt-2 text-slate-500">Dia chi: {shop.address}</Text>
+                    <Text className="block mt-2 text-slate-500">Địa chỉ: {shop.address}</Text>
                 ) : null}
             </div>
 
             <div>
-                <Title level={4} className="!mb-4">San pham cua shop ({products.length})</Title>
+                <Title level={4} className="!mb-4">Sản phẩm của shop ({products.length})</Title>
                 {products.length === 0 ? (
-                    <Empty description="Shop chua co san pham nao" />
+                    <Empty description="Shop chưa có sản phẩm nào" />
                 ) : (
                     <Row gutter={[16, 16]}>
                         {products.map((product) => (

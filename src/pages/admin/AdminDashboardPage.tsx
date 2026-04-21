@@ -183,26 +183,26 @@ const AdminDashboardPage = () => {
 
       <Row gutter={[24, 24]}>
         <Col xs={24} xl={16}>
-          <Card title={<span className="font-bold">Loi tat quan tri nhanh</span>} className="rounded-2xl border-none shadow-sm">
+          <Card title={<span className="font-bold">Lối tắt quản trị nhanh</span>} className="rounded-2xl border-none shadow-sm">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Button block size="large" onClick={() => navigate('/admin/shops')}>Phe duyet gian hang</Button>
-              <Button block size="large" onClick={() => navigate('/admin/products')}>Kiem duyet san pham</Button>
-              <Button block size="large" onClick={() => navigate('/admin/complaints')}>Xu ly khieu nai</Button>
-              <Button block size="large" onClick={() => navigate('/admin/permissions')}>Quan tri phan quyen</Button>
+              <Button block size="large" onClick={() => navigate('/admin/shops')}>Phê duyệt gian hàng</Button>
+              <Button block size="large" onClick={() => navigate('/admin/products')}>Kiểm duyệt sản phẩm</Button>
+              <Button block size="large" onClick={() => navigate('/admin/complaints')}>Xử lý khiếu nại</Button>
+              <Button block size="large" onClick={() => navigate('/admin/permissions')}>Quản trị phân quyền</Button>
             </div>
           </Card>
         </Col>
         <Col xs={24} xl={8}>
-          <Card title={<span className="font-bold">Canh bao he thong</span>} className="rounded-2xl border-none shadow-sm">
+          <Card title={<span className="font-bold">Cảnh báo hệ thống</span>} className="rounded-2xl border-none shadow-sm">
             <Space direction="vertical" className="w-full" size={10}>
               <Tag color={riskStats.pendingComplaints > 0 ? 'orange' : 'green'}>
-                Khieu nai chua xu ly: {riskStats.pendingComplaints}
+                Khiếu nại chưa xử lý: {riskStats.pendingComplaints}
               </Tag>
               <Tag color={riskStats.lockedShops > 0 ? 'red' : 'green'}>
-                Gian hang dang bi khoa: {riskStats.lockedShops}
+                Gian hàng đang bị khóa: {riskStats.lockedShops}
               </Tag>
               <Tag color={riskStats.rejectedShops > 0 ? 'volcano' : 'green'}>
-                Gian hang bi tu choi: {riskStats.rejectedShops}
+                Gian hàng bị từ chối: {riskStats.rejectedShops}
               </Tag>
             </Space>
           </Card>

@@ -69,7 +69,7 @@ const OrderManagementPage = () => {
             const data = await orderApi.getShopOrders();
             setShopOrders(data ?? []);
         } catch (error: any) {
-            message.error(error.message || 'Khong the tai don hang shop');
+            message.error(error.message || 'Không thể tải đơn hàng shop');
             setShopOrders([]);
         } finally {
             setIsLoading(false);
@@ -86,23 +86,23 @@ const OrderManagementPage = () => {
         nextStatus: 'PROCESSING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED',
     ) => {
         if (!canTransitionShopOrder(currentStatus, nextStatus)) {
-            message.warning('Khong the cap nhat trang thai nay tu trang thai hien tai');
+            message.warning('Không thể cập nhật trạng thái này từ trạng thái hiện tại');
             return;
         }
 
         try {
             await orderApi.updateOrderStatus(orderShopId, nextStatus);
-            message.success('Cap nhat trang thai thanh cong');
+            message.success('Cập nhật trạng thái thành công');
             await fetchOrders();
         } catch (error: any) {
-            message.error(error.message || 'Cap nhat trang thai that bai');
+            message.error(error.message || 'Cập nhật trạng thái thất bại');
         }
     };
 
     const rows = useMemo<RowData[]>(() => {
         const mapped = shopOrders.map((shopOrder) => {
             const statusInfo = getSellerOrderStatusMeta(shopOrder.status);
-            const customerName = shopOrder.order?.user?.full_name || shopOrder.order?.user?.email || 'Khach hang';
+            const customerName = shopOrder.order?.user?.full_name || shopOrder.order?.user?.email || 'Khách hàng';
 
             return {
                 key: shopOrder.id,
@@ -133,13 +133,13 @@ const OrderManagementPage = () => {
 
     const columns = [
         {
-            title: 'Ma don hang',
+            title: 'Mã đơn hàng',
             dataIndex: 'id',
             key: 'id',
             render: (text: string) => <Text strong className="text-primary">{text}</Text>,
         },
         {
-            title: 'Khach hang',
+            title: 'Khách hàng',
             dataIndex: 'customer',
             key: 'customer',
             render: (customer: RowData['customer']) => (
@@ -150,45 +150,45 @@ const OrderManagementPage = () => {
             ),
         },
         {
-            title: 'So SP',
+            title: 'Số SP',
             dataIndex: 'itemsCount',
             key: 'itemsCount',
             render: (value: number) => <Text>{value}</Text>,
         },
         {
-            title: 'Tong tien',
+            title: 'Tổng tiền',
             dataIndex: 'total',
             key: 'total',
             render: (total: number) => <Text strong>{formatCurrencyVND(total)}</Text>,
         },
         {
-            title: 'Thanh toan',
+            title: 'Thanh toán',
             dataIndex: 'paymentMethod',
             key: 'paymentMethod',
             render: (method: string) => <Tag color="blue">{method}</Tag>,
         },
         {
-            title: 'Ngay dat',
+            title: 'Ngày đặt',
             dataIndex: 'createdAt',
             key: 'createdAt',
         },
         {
-            title: 'Trang thai',
+            title: 'Trạng thái',
             dataIndex: 'statusText',
             key: 'status',
             render: (_: string, record: RowData) => <Tag color={record.statusColor} className="rounded-full px-3">{record.statusText}</Tag>,
         },
         {
-            title: 'Thao tac',
+            title: 'Thao tác',
             key: 'action',
             render: (_: unknown, record: RowData) => (
                 <Space size="small">
-                    <Tooltip title="Chi tiet">
+                    <Tooltip title="Chi tiết">
                         <Button type="text" icon={<EyeOutlined />} onClick={() => setSelectedOrder(record.raw)} />
                     </Tooltip>
 
                     {canTransitionShopOrder(record.raw.status, 'PROCESSING') && (
-                        <Tooltip title="Xac nhan don">
+                        <Tooltip title="Xác nhận đơn">
                             <Button
                                 type="text"
                                 icon={<CheckCircleOutlined className="text-green-500" />}
@@ -198,7 +198,7 @@ const OrderManagementPage = () => {
                     )}
 
                     {canTransitionShopOrder(record.raw.status, 'SHIPPED') && (
-                        <Tooltip title="Ban giao don cho van chuyen">
+                        <Tooltip title="Bàn giao đơn cho vận chuyển">
                             <Button
                                 type="text"
                                 icon={<CarOutlined className="text-blue-500" />}
@@ -208,7 +208,7 @@ const OrderManagementPage = () => {
                     )}
 
                     {canTransitionShopOrder(record.raw.status, 'DELIVERED') && (
-                        <Tooltip title="Xac nhan da giao">
+                        <Tooltip title="Xác nhận đã giao">
                             <Button
                                 type="text"
                                 icon={<CheckCircleOutlined className="text-emerald-600" />}
@@ -219,16 +219,16 @@ const OrderManagementPage = () => {
 
                     {canTransitionShopOrder(record.raw.status, 'CANCELLED') && (
                         <Popconfirm
-                            title="Ban chac chan muon huy don nay?"
-                            okText="Huy don"
-                            cancelText="Khong"
+                            title="Bạn chắc chắn muốn hủy đơn này?"
+                            okText="Hủy đơn"
+                            cancelText="Không"
                             onConfirm={() => handleUpdateStatus(record.orderShopId, record.raw.status, 'CANCELLED')}
                         >
                             <Button type="text" icon={<CloseCircleOutlined className="text-red-500" />} />
                         </Popconfirm>
                     )}
 
-                    <Tooltip title="In don hang">
+                    <Tooltip title="In đơn hàng">
                         <Button type="text" icon={<PrinterOutlined />} onClick={() => window.print()} />
                     </Tooltip>
                 </Space>
@@ -240,11 +240,11 @@ const OrderManagementPage = () => {
         <div className="space-y-6">
             <div className="flex justify-between items-end">
                 <div>
-                    <Title level={2} className="!m-0 font-black">Quan ly don hang</Title>
-                    <Text type="secondary">Xu ly va theo doi trang thai don hang cua ban theo tung buoc van hanh</Text>
+                    <Title level={2} className="!m-0 font-black">Quản lý đơn hàng</Title>
+                    <Text type="secondary">Xử lý và theo dõi trạng thái đơn hàng của bạn theo từng bước vận hành</Text>
                 </div>
                 <Button icon={<ReloadOutlined />} onClick={fetchOrders} className="rounded-xl" loading={isLoading}>
-                    Lam moi
+                    Làm mới
                 </Button>
             </div>
 
@@ -253,7 +253,7 @@ const OrderManagementPage = () => {
 
                 <div className="flex flex-col md:flex-row gap-4 mb-6">
                     <Input
-                        placeholder="Tim theo ma don hang, ten khach hang..."
+                        placeholder="Tìm theo mã đơn hàng, tên khách hàng..."
                         prefix={<SearchOutlined className="text-slate-400" />}
                         className="max-w-md h-10 rounded-xl"
                         allowClear
@@ -267,7 +267,7 @@ const OrderManagementPage = () => {
 
             <Drawer
                 width={520}
-                title="Chi tiet don hang"
+                title="Chi tiết đơn hàng"
                 open={!!selectedOrder}
                 onClose={() => setSelectedOrder(null)}
                 destroyOnClose
@@ -275,38 +275,38 @@ const OrderManagementPage = () => {
                 {!selectedOrder ? null : (
                     <div className="space-y-4">
                         <Descriptions bordered size="small" column={1}>
-                            <Descriptions.Item label="Ma don">
+                            <Descriptions.Item label="Mã đơn">
                                 <Text strong>{selectedOrder.order?.id || selectedOrder.id}</Text>
                             </Descriptions.Item>
-                            <Descriptions.Item label="Khach hang">
+                            <Descriptions.Item label="Khách hàng">
                                 {selectedOrder.order?.user?.full_name || selectedOrder.order?.user?.email || '-'}
                             </Descriptions.Item>
-                            <Descriptions.Item label="Thanh toan">{selectedOrder.order?.payment_method || '-'}</Descriptions.Item>
-                            <Descriptions.Item label="Trang thai">
+                            <Descriptions.Item label="Thanh toán">{selectedOrder.order?.payment_method || '-'}</Descriptions.Item>
+                            <Descriptions.Item label="Trạng thái">
                                 <Tag color={selectedMeta?.color}>{selectedMeta?.text}</Tag>
                             </Descriptions.Item>
-                            <Descriptions.Item label="Ngay dat">
+                            <Descriptions.Item label="Ngày đặt">
                                 {selectedOrder.order?.created_at ? new Date(selectedOrder.order.created_at).toLocaleString('vi-VN') : '-'}
                             </Descriptions.Item>
-                            <Descriptions.Item label="Tam tinh">
+                            <Descriptions.Item label="Tạm tính">
                                 <Text strong>{formatCurrencyVND(Number(selectedOrder.subtotal || 0))}</Text>
                             </Descriptions.Item>
                         </Descriptions>
 
                         <Divider className="!my-2" />
 
-                        <Title level={5} className="!mb-2">Danh sach san pham</Title>
+                        <Title level={5} className="!mb-2">Danh sách sản phẩm</Title>
                         <List
                             bordered
                             dataSource={selectedOrder.items || []}
-                            locale={{ emptyText: 'Khong co san pham nao trong don' }}
+                            locale={{ emptyText: 'Không có sản phẩm nào trong đơn' }}
                             renderItem={(item) => (
                                 <List.Item>
                                     <div className="w-full flex items-start justify-between gap-4">
                                         <div>
-                                            <Text strong>{item.variant?.product?.name || 'San pham'}</Text>
+                                            <Text strong>{item.variant?.product?.name || 'Sản phẩm'}</Text>
                                             <div className="text-xs text-slate-500 mt-1">SKU: {item.variant?.sku || '-'}</div>
-                                            <div className="text-xs text-slate-500">So luong: {item.quantity}</div>
+                                            <div className="text-xs text-slate-500">Số lượng: {item.quantity}</div>
                                         </div>
                                         <Text strong>{formatCurrencyVND(Number(item.subtotal || 0))}</Text>
                                     </div>

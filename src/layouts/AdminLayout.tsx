@@ -93,11 +93,11 @@ const AdminLayout = () => {
         { key: '/admin/content/keywords', label: <Link to="/admin/content/keywords">Từ khóa bị cấm</Link> },
       ],
     },
-    {
-      key: '/admin/settings',
-      icon: <SettingOutlined />,
-      label: <Link to="/admin/settings">Cài đặt hệ thống</Link>,
-    },
+    // {
+    //   key: '/admin/settings',
+    //   icon: <SettingOutlined />,
+    //   label: <Link to="/admin/settings">Cài đặt hệ thống</Link>,
+    // },
   ];
 
   const userMenuItems: MenuProps['items'] = [

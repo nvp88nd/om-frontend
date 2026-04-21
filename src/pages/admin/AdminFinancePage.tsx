@@ -135,7 +135,7 @@ const AdminFinancePage = () => {
             />
             <Input.Search
               allowClear
-              placeholder="Tim theo ID, ten shop, email"
+              placeholder="Tìm theo ID, tên shop, email"
               className="w-80"
               value={search}
               onChange={(event) => setSearch(event.target.value)}

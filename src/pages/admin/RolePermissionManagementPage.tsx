@@ -78,7 +78,7 @@ const RolePermissionManagementPage = () => {
                 }
             }
         } catch (error: any) {
-            message.error(error.message || 'Khong the tai du lieu phan quyen');
+            message.error(error.message || 'Không thể tải dữ liệu phân quyền');
             setRoles([]);
             setPermissions([]);
         } finally {
@@ -112,8 +112,11 @@ const RolePermissionManagementPage = () => {
 
     const groupedPermissions = useMemo(() => {
         const grouped = new Map<string, Permission[]>();
+
         for (const permission of permissions) {
-            const subject = permission.subject || 'general';
+            if (!permission) continue;
+
+            const subject = String(permission.subject || 'general').trim() || 'general';
             if (!grouped.has(subject)) {
                 grouped.set(subject, []);
             }
@@ -124,9 +127,9 @@ const RolePermissionManagementPage = () => {
             .map(([subject, items]) => ({
                 key: subject,
                 subject,
-                actions: items.sort((a, b) => a.action.localeCompare(b.action)),
+                actions: [...items].sort((a, b) => String(a?.action || '').localeCompare(String(b?.action || ''))),
             }))
-            .sort((a, b) => a.subject.localeCompare(b.subject));
+            .sort((a, b) => String(a?.subject || '').localeCompare(String(b?.subject || '')));
     }, [permissions]);
 
     const openCreateRoleModal = () => {
@@ -168,18 +171,18 @@ const RolePermissionManagementPage = () => {
 
             if (editingRole) {
                 await permissionApi.updateRole(editingRole.id, values);
-                message.success('Cap nhat role thanh cong');
+                message.success('Cập nhật role thành công');
             } else {
                 const created = await permissionApi.createRole(values);
                 setSelectedRoleId(created.id);
-                message.success('Tao role thanh cong');
+                message.success('Tạo role thành công');
             }
 
             setIsRoleModalOpen(false);
             await fetchData();
         } catch (error: any) {
             if (Array.isArray(error?.errorFields)) return;
-            message.error(error.message || 'Khong the luu role');
+            message.error(error.message || 'Không thể lưu role');
         } finally {
             setIsSubmitting(false);
         }
@@ -192,17 +195,17 @@ const RolePermissionManagementPage = () => {
 
             if (editingPermission) {
                 await permissionApi.updatePermission(editingPermission.id, values);
-                message.success('Cap nhat permission thanh cong');
+                message.success('Cập nhật permission thành công');
             } else {
                 await permissionApi.createPermission(values);
-                message.success('Tao permission thanh cong');
+                message.success('Tạo permission thành công');
             }
 
             setIsPermissionModalOpen(false);
             await fetchData();
         } catch (error: any) {
             if (Array.isArray(error?.errorFields)) return;
-            message.error(error.message || 'Khong the luu permission');
+            message.error(error.message || 'Không thể lưu permission');
         } finally {
             setIsSubmitting(false);
         }
@@ -211,20 +214,20 @@ const RolePermissionManagementPage = () => {
     const handleDeleteRole = async (roleId: number) => {
         try {
             await permissionApi.deleteRole(roleId);
-            message.success('Da xoa role');
+            message.success('Đã xóa role');
             await fetchData();
         } catch (error: any) {
-            message.error(error.message || 'Khong the xoa role');
+            message.error(error.message || 'Không thể xóa role');
         }
     };
 
     const handleDeletePermission = async (permissionId: number) => {
         try {
             await permissionApi.deletePermission(permissionId);
-            message.success('Da xoa permission');
+            message.success('Đã xóa permission');
             await fetchData();
         } catch (error: any) {
-            message.error(error.message || 'Khong the xoa permission');
+            message.error(error.message || 'Không thể xóa permission');
         }
     };
 
@@ -238,9 +241,9 @@ const RolePermissionManagementPage = () => {
                 await permissionApi.revokePermission(selectedRoleId, permissionId);
             }
             await reloadSelectedRole();
-            message.success(checked ? 'Da gan permission cho role' : 'Da thu hoi permission khoi role');
+            message.success(checked ? 'Đã gán permission cho role' : 'Đã thu hồi permission khỏi role');
         } catch (error: any) {
-            message.error(error.message || 'Khong the cap nhat phan quyen');
+            message.error(error.message || 'Không thể cập nhật phân quyền');
         }
     };
 
@@ -256,22 +259,22 @@ const RolePermissionManagementPage = () => {
             ),
         },
         {
-            title: 'So quyen',
+            title: 'Số quyền',
             key: 'permissions',
             render: (_: unknown, record: Role) => (
                 <Badge count={record.permissions?.length || 0} color="#1677ff" />
             ),
         },
         {
-            title: 'Thao tac',
+            title: 'Thao tác',
             key: 'actions',
             render: (_: unknown, record: Role) => (
                 <Space>
                     <Button size="small" icon={<EditOutlined />} onClick={() => openEditRoleModal(record)} />
                     <Popconfirm
-                        title="Xoa role nay?"
-                        okText="Xoa"
-                        cancelText="Huy"
+                        title="Xóa role này?"
+                        okText="Xóa"
+                        cancelText="Hủy"
                         onConfirm={() => handleDeleteRole(record.id)}
                     >
                         <Button size="small" icon={<DeleteOutlined />} danger />
@@ -305,15 +308,15 @@ const RolePermissionManagementPage = () => {
             render: (value: string) => <Tag color="purple">{value}</Tag>,
         },
         {
-            title: 'Thao tac',
+            title: 'Thao tác',
             key: 'actions',
             render: (_: unknown, record: Permission) => (
                 <Space>
                     <Button size="small" icon={<EditOutlined />} onClick={() => openEditPermissionModal(record)} />
                     <Popconfirm
-                        title="Xoa permission nay?"
-                        okText="Xoa"
-                        cancelText="Huy"
+                        title="Xóa permission này?"
+                        okText="Xóa"
+                        cancelText="Hủy"
                         onConfirm={() => handleDeletePermission(record.id)}
                     >
                         <Button size="small" icon={<DeleteOutlined />} danger />
@@ -327,17 +330,17 @@ const RolePermissionManagementPage = () => {
         <div className="space-y-6">
             <div className="flex items-end justify-between gap-3">
                 <div>
-                    <Title level={2} className="!m-0 font-black">Phan quyen theo role</Title>
-                    <Text type="secondary">Quan ly role, permission va phan quyen chi tiet cho tung vai tro</Text>
+                    <Title level={2} className="!m-0 font-black">Phân quyền theo role</Title>
+                    <Text type="secondary">Quản lý role, permission và phân quyền chi tiết cho từng vai trò</Text>
                 </div>
-                <Button icon={<ReloadOutlined />} onClick={fetchData} loading={isLoading}>Lam moi</Button>
+                <Button icon={<ReloadOutlined />} onClick={fetchData} loading={isLoading}>Làm mới</Button>
             </div>
 
             <Row gutter={[24, 24]}>
                 <Col xs={24} xl={10}>
                     <Card
-                        title={<span className="font-bold">Danh sach role</span>}
-                        extra={<Button type="primary" size="small" icon={<PlusOutlined />} onClick={openCreateRoleModal}>Them role</Button>}
+                        title={<span className="font-bold">Danh sách role</span>}
+                        extra={<Button type="primary" size="small" icon={<PlusOutlined />} onClick={openCreateRoleModal}>Thêm role</Button>}
                         className="rounded-2xl border-none shadow-sm"
                         loading={isLoading}
                     >
@@ -352,25 +355,25 @@ const RolePermissionManagementPage = () => {
                                 onClick: () => setSelectedRoleId(record.id),
                                 className: 'cursor-pointer',
                             })}
-                            locale={{ emptyText: 'Chua co role nao' }}
+                            locale={{ emptyText: 'Chưa có role nào' }}
                         />
                     </Card>
                 </Col>
 
                 <Col xs={24} xl={14}>
                     <Card
-                        title={<span className="font-bold">Ma tran quyen chi tiet</span>}
+                        title={<span className="font-bold">Ma trận quyền chi tiết</span>}
                         className="rounded-2xl border-none shadow-sm"
                         loading={isLoading}
                     >
                         {!selectedRole ? (
-                            <Empty description="Chon role de quan ly phan quyen" />
+                            <Empty description="Chọn role để quản lý phân quyền" />
                         ) : (
                             <Space direction="vertical" size={14} className="w-full">
                                 <div className="rounded-xl border border-slate-100 p-3 bg-slate-50">
                                     <Space align="baseline" wrap>
                                         <Tag color="blue">Role: {selectedRole.name}</Tag>
-                                        <Text type="secondary">{selectedRole.description || 'Khong co mo ta'}</Text>
+                                        <Text type="secondary">{selectedRole.description || 'Không có mô tả'}</Text>
                                     </Space>
                                 </div>
 
@@ -403,8 +406,8 @@ const RolePermissionManagementPage = () => {
             </Row>
 
             <Card
-                title={<span className="font-bold">Danh muc permission</span>}
-                extra={<Button type="primary" size="small" icon={<PlusOutlined />} onClick={openCreatePermissionModal}>Them permission</Button>}
+                title={<span className="font-bold">Danh mục permission</span>}
+                extra={<Button type="primary" size="small" icon={<PlusOutlined />} onClick={openCreatePermissionModal}>Thêm permission</Button>}
                 className="rounded-2xl border-none shadow-sm"
                 loading={isLoading}
             >
@@ -413,7 +416,7 @@ const RolePermissionManagementPage = () => {
                     dataSource={permissions}
                     columns={permissionColumns as any}
                     pagination={{ pageSize: 10 }}
-                    locale={{ emptyText: 'Chua co permission nao' }}
+                    locale={{ emptyText: 'Chưa có permission nào' }}
                 />
             </Card>
 
@@ -422,16 +425,16 @@ const RolePermissionManagementPage = () => {
                 onCancel={() => setIsRoleModalOpen(false)}
                 onOk={submitRole}
                 confirmLoading={isSubmitting}
-                title={editingRole ? 'Cap nhat role' : 'Tao role moi'}
-                okText={editingRole ? 'Cap nhat' : 'Tao moi'}
-                cancelText="Huy"
+                title={editingRole ? 'Cập nhật role' : 'Tạo role mới'}
+                okText={editingRole ? 'Cập nhật' : 'Tạo mới'}
+                cancelText="Hủy"
             >
                 <Form form={roleForm} layout="vertical" className="pt-3">
-                    <Form.Item name="name" label="Ten role" rules={[{ required: true, message: 'Nhap ten role' }]}>
-                        <Input placeholder="Vi du: SHOP_MODERATOR" />
+                    <Form.Item name="name" label="Tên role" rules={[{ required: true, message: 'Nhập tên role' }]}>
+                        <Input placeholder="Ví dụ: SHOP_MODERATOR" />
                     </Form.Item>
-                    <Form.Item name="description" label="Mo ta">
-                        <Input.TextArea rows={3} placeholder="Mo ta vai tro" />
+                    <Form.Item name="description" label="Mô tả">
+                        <Input.TextArea rows={3} placeholder="Mô tả vai trò" />
                     </Form.Item>
                 </Form>
             </Modal>
@@ -441,15 +444,15 @@ const RolePermissionManagementPage = () => {
                 onCancel={() => setIsPermissionModalOpen(false)}
                 onOk={submitPermission}
                 confirmLoading={isSubmitting}
-                title={editingPermission ? 'Cap nhat permission' : 'Tao permission moi'}
-                okText={editingPermission ? 'Cap nhat' : 'Tao moi'}
-                cancelText="Huy"
+                title={editingPermission ? 'Cập nhật permission' : 'Tạo permission mới'}
+                okText={editingPermission ? 'Cập nhật' : 'Tạo mới'}
+                cancelText="Hủy"
             >
                 <Form form={permissionForm} layout="vertical" className="pt-3">
-                    <Form.Item name="name" label="Ten permission" rules={[{ required: true, message: 'Nhap ten permission' }]}>
-                        <Input placeholder="Vi du: Manage products" />
+                    <Form.Item name="name" label="Tên permission" rules={[{ required: true, message: 'Nhập tên permission' }]}>
+                        <Input placeholder="Ví dụ: Manage products" />
                     </Form.Item>
-                    <Form.Item name="action" label="Action" rules={[{ required: true, message: 'Nhap action' }]}>
+                    <Form.Item name="action" label="Action" rules={[{ required: true, message: 'Nhập action' }]}>
                         <Select
                             showSearch
                             options={[
@@ -461,11 +464,11 @@ const RolePermissionManagementPage = () => {
                             ]}
                         />
                     </Form.Item>
-                    <Form.Item name="subject" label="Subject" rules={[{ required: true, message: 'Nhap subject' }]}>
-                        <Input placeholder="Vi du: Product" />
+                    <Form.Item name="subject" label="Subject" rules={[{ required: true, message: 'Nhập subject' }]}>
+                        <Input placeholder="Ví dụ: Product" />
                     </Form.Item>
-                    <Form.Item name="description" label="Mo ta">
-                        <Input.TextArea rows={3} placeholder="Mo ta permission" />
+                    <Form.Item name="description" label="Mô tả">
+                        <Input.TextArea rows={3} placeholder="Mô tả permission" />
                     </Form.Item>
                 </Form>
             </Modal>

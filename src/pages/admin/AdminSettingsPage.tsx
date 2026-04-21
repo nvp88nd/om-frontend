@@ -86,10 +86,10 @@ const AdminSettingsPage = () => {
             const values = await form.validateFields();
             setIsSubmitting(true);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
-            message.success('Da luu cau hinh he thong');
+            message.success('Đã lưu cấu hình hệ thống');
         } catch (error: any) {
             if (Array.isArray(error?.errorFields)) return;
-            message.error(error.message || 'Khong the luu cau hinh');
+            message.error(error.message || 'Không thể lưu cấu hình');
         } finally {
             setIsSubmitting(false);
         }
@@ -97,40 +97,40 @@ const AdminSettingsPage = () => {
 
     const handleResetDefaults = () => {
         form.setFieldsValue(defaultSettings);
-        message.info('Da khoi phuc gia tri mac dinh tren form');
+        message.info('Đã khôi phục giá trị mặc định trên form');
     };
 
     return (
         <div className="space-y-6">
             <div className="flex items-end justify-between gap-3">
                 <div>
-                    <Title level={2} className="!m-0 font-black">Cai dat he thong</Title>
-                    <Text type="secondary">Quan ly thong so van hanh cua admin panel va luong moderation</Text>
+                    <Title level={2} className="!m-0 font-black">Cài đặt hệ thống</Title>
+                    <Text type="secondary">Quản lý thông số vận hành của admin panel và luồng moderation</Text>
                 </div>
                 <Space>
-                    <Button onClick={handleResetDefaults}>Mac dinh</Button>
-                    <Button type="primary" icon={<SaveOutlined />} onClick={handleSave} loading={isSubmitting}>Luu cau hinh</Button>
+                    <Button onClick={handleResetDefaults}>Mặc định</Button>
+                    <Button type="primary" icon={<SaveOutlined />} onClick={handleSave} loading={isSubmitting}>Lưu cấu hình</Button>
                 </Space>
             </div>
 
             <Form form={form} layout="vertical" initialValues={defaultSettings}>
                 <Row gutter={[24, 24]}>
                     <Col xs={24} xl={12}>
-                        <Card title={<Space><ToolOutlined /> Van hanh he thong</Space>} className="rounded-2xl border-none shadow-sm">
-                            <Form.Item name="maintenanceMode" label="Che do bao tri" valuePropName="checked">
-                                <Switch checkedChildren="Bat" unCheckedChildren="Tat" />
+                        <Card title={<Space><ToolOutlined /> Vận hành hệ thống</Space>} className="rounded-2xl border-none shadow-sm">
+                            <Form.Item name="maintenanceMode" label="Chế độ bảo trì" valuePropName="checked">
+                                <Switch checkedChildren="Bật" unCheckedChildren="Tắt" />
                             </Form.Item>
 
-                            <Form.Item name="allowUserRegistration" label="Cho phep dang ky tai khoan nguoi mua" valuePropName="checked">
-                                <Switch checkedChildren="Cho phep" unCheckedChildren="Tam dung" />
+                            <Form.Item name="allowUserRegistration" label="Cho phép đăng ký tài khoản người mua" valuePropName="checked">
+                                <Switch checkedChildren="Cho phép" unCheckedChildren="Tạm dừng" />
                             </Form.Item>
 
-                            <Form.Item name="allowSellerRegistration" label="Cho phep dang ky gian hang moi" valuePropName="checked">
-                                <Switch checkedChildren="Cho phep" unCheckedChildren="Tam dung" />
+                            <Form.Item name="allowSellerRegistration" label="Cho phép đăng ký gian hàng mới" valuePropName="checked">
+                                <Switch checkedChildren="Cho phép" unCheckedChildren="Tạm dừng" />
                             </Form.Item>
 
-                            <Form.Item name="autoLockTooManyViolations" label="Tu dong khoa shop vi pham nhieu lan" valuePropName="checked">
-                                <Switch checkedChildren="Bat" unCheckedChildren="Tat" />
+                            <Form.Item name="autoLockTooManyViolations" label="Tự động khóa shop vi phạm nhiều lần" valuePropName="checked">
+                                <Switch checkedChildren="Bật" unCheckedChildren="Tắt" />
                             </Form.Item>
 
                             <Form.Item
@@ -141,8 +141,8 @@ const AdminSettingsPage = () => {
                                     getFieldValue('autoLockTooManyViolations') ? (
                                         <Form.Item
                                             name="violationThreshold"
-                                            label="Nguong vi pham de khoa shop"
-                                            rules={[{ required: true, message: 'Nhap nguong vi pham' }]}
+                                            label="Ngưỡng vi phạm để khóa shop"
+                                            rules={[{ required: true, message: 'Nhập ngưỡng vi phạm' }]}
                                         >
                                             <InputNumber min={1} max={100} className="w-full" />
                                         </Form.Item>
@@ -153,21 +153,21 @@ const AdminSettingsPage = () => {
                     </Col>
 
                     <Col xs={24} xl={12}>
-                        <Card title={<Space><SettingOutlined /> SLA xu ly</Space>} className="rounded-2xl border-none shadow-sm">
-                            <Form.Item name="productReviewSlaHours" label="SLA kiem duyet san pham (gio)" rules={[{ required: true, message: 'Nhap SLA' }]}>
+                        <Card title={<Space><SettingOutlined /> SLA xử lý</Space>} className="rounded-2xl border-none shadow-sm">
+                            <Form.Item name="productReviewSlaHours" label="SLA kiểm duyệt sản phẩm (giờ)" rules={[{ required: true, message: 'Nhập SLA' }]}>
                                 <InputNumber min={1} max={720} className="w-full" />
                             </Form.Item>
 
-                            <Form.Item name="complaintSlaHours" label="SLA xu ly khieu nai (gio)" rules={[{ required: true, message: 'Nhap SLA' }]}>
+                            <Form.Item name="complaintSlaHours" label="SLA xử lý khiếu nại (giờ)" rules={[{ required: true, message: 'Nhập SLA' }]}>
                                 <InputNumber min={1} max={720} className="w-full" />
                             </Form.Item>
 
-                            <Form.Item name="withdrawalSlaHours" label="SLA phe duyet rut tien (gio)" rules={[{ required: true, message: 'Nhap SLA' }]}>
+                            <Form.Item name="withdrawalSlaHours" label="SLA phê duyệt rút tiền (giờ)" rules={[{ required: true, message: 'Nhập SLA' }]}>
                                 <InputNumber min={1} max={720} className="w-full" />
                             </Form.Item>
 
                             <Text type="secondary" className="text-xs block">
-                                Tong SLA quan tri hien tai: {reviewTotalHours} gio
+                                Tổng SLA quản trị hiện tại: {reviewTotalHours} giờ
                             </Text>
                         </Card>
                     </Col>
@@ -175,28 +175,28 @@ const AdminSettingsPage = () => {
 
                 <Row gutter={[24, 24]}>
                     <Col xs={24} xl={12}>
-                        <Card title={<Space><BellOutlined /> Canh bao va thong bao</Space>} className="rounded-2xl border-none shadow-sm">
-                            <Form.Item name="emailAlertsEnabled" label="Bat email canh bao he thong" valuePropName="checked">
-                                <Switch checkedChildren="Bat" unCheckedChildren="Tat" />
+                        <Card title={<Space><BellOutlined /> Cảnh báo và thông báo</Space>} className="rounded-2xl border-none shadow-sm">
+                            <Form.Item name="emailAlertsEnabled" label="Bật email cảnh báo hệ thống" valuePropName="checked">
+                                <Switch checkedChildren="Bật" unCheckedChildren="Tắt" />
                             </Form.Item>
 
-                            <Form.Item name="lowWalletAlertThreshold" label="Nguong canh bao vi shop thap (VND)" rules={[{ required: true, message: 'Nhap nguong canh bao' }]}>
+                            <Form.Item name="lowWalletAlertThreshold" label="Ngưỡng cảnh báo ví shop thấp (VND)" rules={[{ required: true, message: 'Nhập ngưỡng cảnh báo' }]}>
                                 <InputNumber min={0} className="w-full" />
                             </Form.Item>
                         </Card>
                     </Col>
 
                     <Col xs={24} xl={12}>
-                        <Card title={<Space><SettingOutlined /> Noi dung va khuyen mai</Space>} className="rounded-2xl border-none shadow-sm">
-                            <Form.Item name="maxBannerCount" label="So luong banner toi da" rules={[{ required: true, message: 'Nhap gioi han banner' }]}>
+                        <Card title={<Space><SettingOutlined /> Nội dung và khuyến mãi</Space>} className="rounded-2xl border-none shadow-sm">
+                            <Form.Item name="maxBannerCount" label="Số lượng banner tối đa" rules={[{ required: true, message: 'Nhập giới hạn banner' }]}>
                                 <InputNumber min={1} max={100} className="w-full" />
                             </Form.Item>
 
-                            <Form.Item name="defaultVoucherVisibility" label="Che do hien thi voucher mac dinh" rules={[{ required: true, message: 'Chon che do hien thi' }]}>
+                            <Form.Item name="defaultVoucherVisibility" label="Chế độ hiển thị voucher mặc định" rules={[{ required: true, message: 'Chọn chế độ hiển thị' }]}>
                                 <Select
                                     options={[
-                                        { value: 'PUBLIC', label: 'Cong khai' },
-                                        { value: 'PRIVATE', label: 'Noi bo / rieng tu' },
+                                        { value: 'PUBLIC', label: 'Công khai' },
+                                        { value: 'PRIVATE', label: 'Nội bộ / riêng tư' },
                                     ]}
                                 />
                             </Form.Item>

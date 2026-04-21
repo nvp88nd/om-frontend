@@ -150,16 +150,16 @@ const ComplaintResolutionPage = () => {
             activeKey={activeTab}
             onChange={(key) => setActiveTab(key as any)}
             items={[
-              { key: 'PENDING', label: 'Moi tiep nhan' },
-              { key: 'PROCESSED', label: 'Da xu ly' },
-              { key: 'REJECTED', label: 'Tu choi' },
-              { key: 'ALL', label: 'Tat ca' },
+              { key: 'PENDING', label: 'Mới tiếp nhận' },
+              { key: 'PROCESSED', label: 'Đã xử lý' },
+              { key: 'REJECTED', label: 'Từ chối' },
+              { key: 'ALL', label: 'Tất cả' },
             ]}
           />
           <Input.Search
             allowClear
             className="w-full md:w-96"
-            placeholder="Tim theo doi tuong, ma doi tuong, ly do"
+            placeholder="Tìm theo đối tượng, mã đối tượng, lý do"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -170,7 +170,7 @@ const ComplaintResolutionPage = () => {
           dataSource={rows}
           rowKey="id"
           loading={isLoading}
-          locale={{ emptyText: 'Khong co khieu nai phu hop' }}
+          locale={{ emptyText: 'Không có khiếu nại phù hợp' }}
         />
       </Card>
     </div>

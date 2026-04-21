@@ -85,7 +85,7 @@ const ReturnRequestManagementPage = () => {
                 <div className="flex flex-col">
                     <Text className="font-medium">{record.order_item.product_name}</Text>
                     <Text type="secondary" className="text-xs">Biến thể: {record.order_item.variant_name || 'Mặc định'}</Text>
-                    <Text type="secondary" className="text-xs">Don hang: {record.order?.id || '-'}</Text>
+                    <Text type="secondary" className="text-xs">Đơn hàng: {record.order?.id || '-'}</Text>
                 </div>
             ),
         },
@@ -164,16 +164,16 @@ const ReturnRequestManagementPage = () => {
                         activeKey={activeTab}
                         onChange={(key) => setActiveTab(key as any)}
                         items={[
-                            { key: 'PENDING', label: 'Cho duyet' },
-                            { key: 'REFUNDED', label: 'Da hoan tien' },
-                            { key: 'REJECTED', label: 'Tu choi' },
-                            { key: 'ALL', label: 'Tat ca' },
+                            { key: 'PENDING', label: 'Chờ duyệt' },
+                            { key: 'REFUNDED', label: 'Đã hoàn tiền' },
+                            { key: 'REJECTED', label: 'Từ chối' },
+                            { key: 'ALL', label: 'Tất cả' },
                         ]}
                     />
                     <Input.Search
                         allowClear
                         className="w-full md:w-96"
-                        placeholder="Tim theo ma yeu cau, ma don, ten san pham"
+                        placeholder="Tìm theo mã yêu cầu, mã đơn, tên sản phẩm"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                     />
@@ -184,7 +184,7 @@ const ReturnRequestManagementPage = () => {
                     dataSource={rows}
                     rowKey="id"
                     loading={isLoading}
-                    locale={{ emptyText: 'Khong co yeu cau tra hang phu hop' }}
+                    locale={{ emptyText: 'Không có yêu cầu trả hàng phù hợp' }}
                 />
             </Card>
         </div>

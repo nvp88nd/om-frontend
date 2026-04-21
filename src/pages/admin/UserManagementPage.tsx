@@ -82,7 +82,7 @@ const UserManagementPage = () => {
 
   const openLockModal = (user: AdminUser) => {
     setSelectedUser(user);
-    setLockReason('Tai khoan bi khoa boi quan tri vien vi vi pham chinh sach nen tang');
+    setLockReason('Tài khoản bị khóa bởi quản trị viên vì vi phạm chính sách nền tảng');
     setIsLockModalOpen(true);
   };
 
@@ -91,18 +91,18 @@ const UserManagementPage = () => {
 
     const reason = lockReason.trim();
     if (!reason) {
-      message.warning('Vui long nhap ly do khoa tai khoan');
+      message.warning('Vui lòng nhập lý do khóa tài khoản');
       return;
     }
 
     try {
       await adminApi.updateUserStatus(selectedUser.id, 2, reason);
-      message.success('Khoa nguoi dung thanh cong');
+      message.success('Khóa người dùng thành công');
       setIsLockModalOpen(false);
       setSelectedUser(null);
       await fetchUsers();
     } catch (error: any) {
-      message.error(error.message || 'Cap nhat trang thai nguoi dung that bai');
+      message.error(error.message || 'Cập nhật trạng thái người dùng thất bại');
     }
   };
 
@@ -164,7 +164,7 @@ const UserManagementPage = () => {
           <Space direction="vertical" size={0}>
             <Badge status={isActive ? 'success' : 'error'} text={isActive ? 'Hoạt động' : 'Đã khóa'} />
             {!isActive && record.lock_reason ? (
-              <Text type="secondary" className="text-xs max-w-52 line-clamp-2">Ly do: {record.lock_reason}</Text>
+              <Text type="secondary" className="text-xs max-w-52 line-clamp-2">Lý do: {record.lock_reason}</Text>
             ) : null}
           </Space>
         );
