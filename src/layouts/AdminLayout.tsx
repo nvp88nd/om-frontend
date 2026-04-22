@@ -79,11 +79,11 @@ const AdminLayout = () => {
       icon: <TransactionOutlined />,
       label: <Link to="/admin/finance">Tài chính & Đối soát</Link>,
     },
-    {
-      key: '/admin/permissions',
-      icon: <PartitionOutlined />,
-      label: <Link to="/admin/permissions">Phân quyền Role</Link>,
-    },
+    // {
+    //   key: '/admin/permissions',
+    //   icon: <PartitionOutlined />,
+    //   label: <Link to="/admin/permissions">Phân quyền Role</Link>,
+    // },
     {
       key: '/admin/content',
       icon: <FileTextOutlined />,
@@ -174,7 +174,7 @@ const AdminLayout = () => {
                 <div className="hidden sm:flex flex-col items-start leading-none">
                   <span className="font-bold text-slate-700 text-sm">{user?.full_name || 'Quản trị viên'}</span>
                   <Text type="secondary" className="text-[10px]">
-                    Super Admin
+                    Admin
                   </Text>
                 </div>
               </Space>

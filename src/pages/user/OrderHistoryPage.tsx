@@ -49,6 +49,8 @@ const getStatusTag = (status: OrderStatus | string) => {
       return <Tag icon={<CheckCircleOutlined />} color="success">HOÀN THÀNH</Tag>;
     case OrderStatus.CANCELLED:
       return <Tag icon={<CloseCircleOutlined />} color="error">ĐÃ HỦY</Tag>;
+    case OrderStatus.REFUNDED:
+      return <Tag color="cyan">ĐÃ HOÀN TIỀN</Tag>;
     default:
       return <Tag>{String(status)}</Tag>;
   }
@@ -128,13 +130,12 @@ const OrderHistoryPage = () => {
               <Title level={5} className="!m-0 !mb-1 text-sm md:text-base line-clamp-1">{item.product_name}</Title>
               <Text type="secondary" className="text-xs block mb-1">Phân loại: {item.variant_name || 'Mặc định'}</Text>
               <Text className="text-xs font-medium">x{item.quantity}</Text>
-              {order.status === OrderStatus.DELIVERED && (
+              {order.status === OrderStatus.DELIVERED && item.product_id && !item.is_reviewed && (
                 <Button
                   type="link"
                   size="small"
                   className="p-0 h-auto text-primary text-xs font-bold mt-1"
-                  disabled={!item.product_id && !item.variant_id}
-                  onClick={() => handleOpenReview(item.product_id || item.variant_id, item.product_name)}
+                  onClick={() => handleOpenReview(item.product_id as string, item.product_name)}
                 >
                   Đánh giá sản phẩm
                 </Button>
@@ -210,6 +211,7 @@ const OrderHistoryPage = () => {
           { key: OrderStatus.PROCESSING, label: 'Đang xử lý' },
           { key: OrderStatus.SHIPPED, label: 'Đang giao' },
           { key: OrderStatus.DELIVERED, label: 'Hoàn thành' },
+          { key: OrderStatus.REFUNDED, label: 'Đã hoàn tiền' },
           { key: OrderStatus.CANCELLED, label: 'Đã hủy' },
         ]}
       />

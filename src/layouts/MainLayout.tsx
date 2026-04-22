@@ -71,11 +71,11 @@ const MainLayout = () => {
       label: <Link to="/user/profile">Thông tin cá nhân</Link>,
       icon: <UserOutlined />,
     },
-    {
-      key: 'notifications',
-      label: <Link to="/user/notifications">Thông báo của tôi</Link>,
-      icon: <BellOutlined />,
-    },
+    // {
+    //   key: 'notifications',
+    //   label: <Link to="/user/notifications">Thông báo của tôi</Link>,
+    //   icon: <BellOutlined />,
+    // },
     ...(user?.role?.code === 'ADMIN' ? [{
       key: 'admin-panel',
       label: <Link to="/admin/dashboard">Quản trị hệ thống</Link>,
@@ -180,7 +180,7 @@ const MainLayout = () => {
             </nav>
 
             {/* Mobile Cart Icon (Always visible if not in nav) */}
-            <Space size={8}>
+            {/* <Space size={8}>
               {isAuthenticated && (
                 <Link to="/user/notifications" className="flex items-center text-slate-700 hover:text-primary transition-colors p-2">
                   <Badge count={unreadCount} size="small">
@@ -193,7 +193,7 @@ const MainLayout = () => {
                   <ShoppingCartOutlined className="text-2xl" />
                 </Badge>
               </Link>
-            </Space>
+            </Space> */}
 
             <div className="flex items-center">
               {isAuthenticated ? (

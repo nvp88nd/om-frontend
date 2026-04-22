@@ -7,12 +7,6 @@ import { productApi } from '@/services';
 
 const { Title, Text } = Typography;
 
-const getFullImageUrl = (url?: string) => {
-  if (!url) return '';
-  if (url.startsWith('http') || url.startsWith('data:')) return url;
-  return url;
-};
-
 const CategoryPage = () => {
   const navigate = useNavigate();
   const [categories, setCategories] = useState<Category[]>([]);
@@ -32,10 +26,8 @@ const CategoryPage = () => {
 
   const displayCategories = useMemo(
     () =>
-      categories.map((category, index) => ({
+      categories.map((category) => ({
         ...category,
-        icon: 'Category',
-        image: `https://picsum.photos/400/240?random=${index + 200}`,
       })),
     [categories],
   );
@@ -63,33 +55,20 @@ const CategoryPage = () => {
               hoverable
               className="rounded-2xl border-none shadow-sm overflow-hidden group h-full"
               onClick={() => navigate(`/categories/${category.id}`)}
-              bodyStyle={{ padding: 0 }}
+              bodyStyle={{ padding: 20 }}
             >
               <div className="flex flex-col h-full">
-                <div className="aspect-[16/9] overflow-hidden relative">
-                  <img
-                    src={getFullImageUrl(category.image)}
-                    alt={category.name}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center">
-                    <span className="text-white text-sm font-semibold tracking-wide uppercase">{category.icon}</span>
-                  </div>
+                <div className="flex justify-between items-center mb-3">
+                  <Title level={4} className="!m-0 group-hover:text-primary transition-colors">
+                    {category.name}
+                  </Title>
+                  <RightOutlined className="text-slate-300 group-hover:text-primary group-hover:translate-x-1 transition-all" />
                 </div>
 
-                <div className="p-5 flex-1">
-                  <div className="flex justify-between items-center mb-3">
-                    <Title level={4} className="!m-0 group-hover:text-primary transition-colors">
-                      {category.name}
-                    </Title>
-                    <RightOutlined className="text-slate-300 group-hover:text-primary group-hover:translate-x-1 transition-all" />
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <Tag className="bg-slate-50 border-none rounded-full px-3 text-slate-500 text-xs py-0.5">
-                      {category.slug}
-                    </Tag>
-                  </div>
+                <div className="flex flex-wrap gap-2">
+                  <Tag className="bg-slate-50 border-none rounded-full px-3 text-slate-500 text-xs py-0.5">
+                    {category.slug}
+                  </Tag>
                 </div>
               </div>
             </Card>

@@ -46,7 +46,6 @@ interface FeaturedCategory {
   name: string;
   slug?: string;
   count: number;
-  img: string;
 }
 
 interface FlashClock {
@@ -120,6 +119,7 @@ const HomePage = () => {
   const navigate = useNavigate();
   const categoriesRef = useRef<HTMLDivElement | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const [flashProducts, setFlashProducts] = useState<Product[]>([]);
   const [featuredCategories, setFeaturedCategories] = useState<FeaturedCategory[]>([]);
   const [topBanners, setTopBanners] = useState<Banner[]>([]);
   const [centerBanners, setCenterBanners] = useState<Banner[]>([]);
@@ -164,7 +164,6 @@ const HomePage = () => {
         name: category.name,
         slug: category.slug,
         count,
-        img: `https://picsum.photos/seed/openmarket-category-${index + 1}/320/320`,
       };
     });
   }, []);
@@ -180,22 +179,25 @@ const HomePage = () => {
       setErrorMessage(null);
 
       try {
-        const [productsResp, categoriesResp, topBannerList, centerBannerList, bottomBannerList] = await Promise.all([
+        const [productsResp, categoriesResp, topBannerList, centerBannerList, bottomBannerList, flashProductsResp] = await Promise.all([
           productApi.getProducts({ page: 1, limit: HOME_PAGE_SIZE }),
           productApi.getCategories(),
           contentSystemApi.getActiveBanners('HOME_TOP'),
           contentSystemApi.getActiveBanners('HOME_CENTER'),
           contentSystemApi.getActiveBanners('HOME_BOTTOM'),
+          productApi.getFlashSaleProducts(FLASH_PRODUCT_LIMIT),
         ]);
 
         const promotionsResp = await promotionApi.getActivePromotions({ limit: VOUCHER_LIMIT });
 
         const normalizedProducts = productsResp.items ?? [];
+        const normalizedFlashProducts = Array.isArray(flashProductsResp) ? flashProductsResp : [];
         const calculatedTotalPages =
           Math.ceil((productsResp.total ?? 0) / (productsResp.limit || HOME_PAGE_SIZE)) || 1;
         const normalizedTotalPages = Math.max(productsResp.total_pages ?? calculatedTotalPages, 1);
 
         setProducts(normalizedProducts);
+        setFlashProducts(normalizedFlashProducts);
         setCurrentPage(productsResp.page ?? 1);
         setTotalPages(normalizedTotalPages);
 
@@ -311,7 +313,6 @@ const HomePage = () => {
     return () => window.clearInterval(timer);
   }, []);
 
-  const flashProducts = useMemo(() => products.slice(0, FLASH_PRODUCT_LIMIT), [products]);
   const heroBanner = topBanners[0];
   const showcaseBanners = useMemo(
     () => [...topBanners.slice(1), ...centerBanners].slice(0, bannerLimit),
@@ -486,8 +487,7 @@ const HomePage = () => {
             {Array.from({ length: FEATURED_CATEGORY_LIMIT }).map((_, index) => (
               <Col key={index} xs={12} sm={8} md={6} lg={4} xl={4}>
                 <Card className="rounded-2xl">
-                  <Skeleton.Image style={{ width: '100%', height: 150 }} active />
-                  <Skeleton active paragraph={{ rows: 1 }} title={false} className="mt-3" />
+                  <Skeleton active paragraph={{ rows: 1 }} title={{ width: '70%' }} />
                 </Card>
               </Col>
             ))}
@@ -505,12 +505,6 @@ const HomePage = () => {
                   className="rounded-2xl border-slate-100 hover:border-orange-200 hover:shadow-lg hover:shadow-orange-900/5 transition-all cursor-pointer group text-center"
                   styles={{ body: { padding: 16 } }}
                 >
-                  <div className="w-full aspect-square rounded-full bg-slate-50 overflow-hidden mb-4 relative p-2 group-hover:scale-105 transition-transform">
-                    <img
-                      src={getFullImageUrl(category.img)}
-                      className="w-full h-full object-cover rounded-full shadow-inner"
-                      alt={category.name}
-                    />                  </div>
                   <Text className="font-bold text-base block group-hover:text-primary transition-colors">
                     {category.name}
                   </Text>
@@ -690,7 +684,7 @@ const HomePage = () => {
                 <Card
                   hoverable
                   className="rounded-2xl border-none overflow-hidden shadow-sm"
-                  cover={<img src={getFullImageUrl(banner.image_url)} alt={banner.position} className="h-48 w-full object-cover" />}                  onClick={() => banner.link && window.open(banner.link, '_blank', 'noopener,noreferrer')}
+                  cover={<img src={getFullImageUrl(banner.image_url)} alt={banner.position} className="h-48 w-full object-cover" />} onClick={() => banner.link && window.open(banner.link, '_blank', 'noopener,noreferrer')}
                 >
                   <Space direction="vertical" size={4} className="w-full">
                     <Tag color="orange" className="w-fit">{banner.position}</Tag>

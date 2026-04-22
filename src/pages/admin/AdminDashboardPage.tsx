@@ -188,7 +188,7 @@ const AdminDashboardPage = () => {
               <Button block size="large" onClick={() => navigate('/admin/shops')}>Phê duyệt gian hàng</Button>
               <Button block size="large" onClick={() => navigate('/admin/products')}>Kiểm duyệt sản phẩm</Button>
               <Button block size="large" onClick={() => navigate('/admin/complaints')}>Xử lý khiếu nại</Button>
-              <Button block size="large" onClick={() => navigate('/admin/permissions')}>Quản trị phân quyền</Button>
+              {/* <Button block size="large" onClick={() => navigate('/admin/permissions')}>Quản trị phân quyền</Button> */}
             </div>
           </Card>
         </Col>

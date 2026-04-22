@@ -2,7 +2,7 @@ import ProductCard from '@/components/common/ProductCard';
 import type { Product } from '@/interfaces';
 import type { Promotion } from '@/interfaces/promotion.interface';
 import { PromotionDiscountType } from '@/interfaces/promotion.interface';
-import { productApi, promotionApi, reviewApi, shopApi } from '@/services';
+import { chatApi, productApi, promotionApi, reviewApi, shopApi } from '@/services';
 import {
   CopyOutlined,
   DislikeOutlined,
@@ -403,6 +403,26 @@ const ProductDetailPage = () => {
     navigate(`/shops/${product.shop.id}`);
   };
 
+  const handleChatWithSeller = async () => {
+    if (!isAuthenticated) {
+      message.warning('Vui lòng đăng nhập để chat với người bán');
+      goLoginWithReturn();
+      return;
+    }
+
+    if (!product?.shop?.id) {
+      message.info('Chưa có thông tin shop');
+      return;
+    }
+
+    try {
+      const room = await chatApi.createRoom({ shop_id: product.shop.id });
+      navigate('/user/chat', { state: { roomId: room.id } });
+    } catch (error: any) {
+      message.error(error.message || 'Không thể mở cuộc trò chuyện lúc này');
+    }
+  };
+
   const handleViewAllSimilar = () => {
     if (product?.category?.id) {
       navigate(`/categories/${product.category.id}`);
@@ -707,6 +727,7 @@ const ProductDetailPage = () => {
               </div>
               <div className="flex gap-2 mt-3">
                 <Button icon={<ShopOutlined />} size="small" className="rounded-md" onClick={handleViewShop}>Xem Shop</Button>
+                <Button size="small" className="rounded-md" onClick={handleChatWithSeller}>Chat với người bán</Button>
                 <Button icon={<ShareAltOutlined />} size="small" className="rounded-md" onClick={handleShareProduct}>Chia sẻ</Button>
               </div>
             </div>

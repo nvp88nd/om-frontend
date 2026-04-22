@@ -25,6 +25,7 @@ export interface OrderItem {
   id: string;
   variant_id: string;
   product_id?: string;
+  is_reviewed?: boolean;
   quantity: number;
   price: number;
   product_name: string;

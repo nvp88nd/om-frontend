@@ -35,6 +35,8 @@ export const productApi = {
   getProductById: (id: string) => api.get<Product>(`/products/${id}`),
   getSimilarProducts: (id: string, limit = 6) =>
     api.get<Product[]>(`/products/${id}/similar`, { limit }),
+  getFlashSaleProducts: (limit = 6) =>
+    api.get<Product[]>('/products/flash-sale', { limit }),
   createProduct: (data: CreateProductPayload) => api.post<Product>('/products', data),
   updateProduct: (id: string, data: Partial<CreateProductPayload>) => api.patch<Product>(`/products/${id}`, data),
   deleteProduct: (id: string) => api.delete<void>(`/products/${id}`),

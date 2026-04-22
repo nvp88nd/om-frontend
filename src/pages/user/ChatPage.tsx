@@ -22,6 +22,7 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { chatApi } from '@/services';
 import type { ChatMessage, ChatRoom } from '@/interfaces/chat.interface';
 import { useAuth } from '@/contexts/AuthContext';
@@ -31,6 +32,7 @@ const { Title, Text } = Typography;
 
 const ChatPage = () => {
   const { user } = useAuth();
+  const location = useLocation();
   const [rooms, setRooms] = useState<ChatRoom[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [activeChat, setActiveChat] = useState<string>('');
@@ -46,7 +48,10 @@ const ChatPage = () => {
       const data = await chatApi.getRooms();
       const roomList = data ?? [];
       setRooms(roomList);
-      if (!activeChat && roomList.length > 0) {
+      const incomingRoomId = (location.state as { roomId?: string } | null)?.roomId;
+      if (incomingRoomId && roomList.some((room) => room.id === incomingRoomId)) {
+        setActiveChat(incomingRoomId);
+      } else if (!activeChat && roomList.length > 0) {
         setActiveChat(roomList[0].id);
       }
     } catch (error: any) {
@@ -55,7 +60,14 @@ const ChatPage = () => {
     } finally {
       setIsLoadingRooms(false);
     }
-  }, [activeChat]);
+  }, [activeChat, location.state]);
+
+  useEffect(() => {
+    const incomingRoomId = (location.state as { roomId?: string } | null)?.roomId;
+    if (incomingRoomId) {
+      setActiveChat(incomingRoomId);
+    }
+  }, [location.state]);
 
   const fetchMessages = useCallback(async (roomId: string) => {
     if (!roomId) return;
