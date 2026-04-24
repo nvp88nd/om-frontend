@@ -97,12 +97,13 @@ const VoucherWalletPage = () => {
   const renderVoucherCard = (promotion: Promotion, isOwned: boolean) => (
     <Col key={promotion.id} xs={24} md={12}>
       <Card
-        className="rounded-2xl border-none shadow-sm overflow-hidden p-0 h-full group"
+        className="rounded-2xl border border-slate-100 shadow-sm overflow-hidden h-full group hover:shadow-md transition-all"
+        styles={{ body: { padding: 0, height: '100%' } }}
         loading={isLoading}
       >
-        <div className="flex h-full">
+        <div className="flex h-full min-h-[140px]">
           <div
-            className={`w-32 bg-gradient-to-br ${getCardColor(Number(promotion.type))} flex flex-col items-center justify-center p-4 text-white shrink-0 relative`}
+            className={`w-28 sm:w-32 bg-gradient-to-br ${getCardColor(Number(promotion.type))} flex flex-col items-center justify-center p-4 text-white shrink-0 relative`}
           >
             <div className="text-2xl mb-1">
               <TagOutlined />
@@ -110,20 +111,21 @@ const VoucherWalletPage = () => {
             <Text className="text-white text-[10px] uppercase font-bold text-center">
               {getTypeLabel(Number(promotion.type))}
             </Text>
-            <div className="absolute top-1/2 left-[-6px] translate-y-[-50%] w-3 h-3 bg-white rounded-full" />
-            <div className="absolute top-1/2 right-[-6px] translate-y-[-50%] w-3 h-3 bg-white rounded-full" />
+            <div className="absolute top-1/2 left-[-6px] translate-y-[-50%] w-3 h-3 bg-white rounded-full border-r border-slate-100" />
+            <div className="absolute top-1/2 right-[-6px] translate-y-[-50%] w-3 h-3 bg-white rounded-full border-l border-slate-100" />
           </div>
 
-          <div className="flex-1 p-4 flex flex-col justify-between">
+          <div className="flex-1 p-4 flex flex-col justify-between min-w-0">
             <div className="space-y-1">
               <div className="flex justify-between items-start gap-2">
-                <Title level={5} className="!m-0 !leading-tight flex-1">
+                <Title level={5} className="!m-0 !leading-tight flex-1 truncate" title={promotion.name}>
                   {promotion.name}
                 </Title>
                 {isOwned ? (
                   <Button
                     type="text"
                     size="small"
+                    className="shrink-0"
                     icon={<CopyOutlined />}
                     onClick={() => void copyCode(promotion.code)}
                     title="Sao chép mã"
@@ -134,6 +136,7 @@ const VoucherWalletPage = () => {
                   <Button
                     type="primary"
                     size="small"
+                    className="shrink-0"
                     icon={<PlusOutlined />}
                     onClick={() => void collectVoucher(promotion.id)}
                   >
@@ -141,7 +144,7 @@ const VoucherWalletPage = () => {
                   </Button>
                 )}
               </div>
-              <Text className="text-xs text-slate-500 block">
+              <Text className="text-xs text-slate-500 block truncate" title={`Giảm ${Number(promotion.discount_type) === PromotionDiscountType.FIXED_AMOUNT ? `${Number(promotion.discount_value).toLocaleString('vi-VN')}đ` : `${Number(promotion.discount_value)}%`}${promotion.min_order_value ? ` | Đơn tối thiểu ${Number(promotion.min_order_value).toLocaleString('vi-VN')}đ` : ''}`}>
                 Giảm {Number(promotion.discount_type) === PromotionDiscountType.FIXED_AMOUNT 
                   ? `${Number(promotion.discount_value).toLocaleString('vi-VN')}đ` 
                   : `${Number(promotion.discount_value)}%`}
@@ -150,12 +153,12 @@ const VoucherWalletPage = () => {
             </div>
 
             <div className="flex flex-col mt-2">
-              <Text type="secondary" className="flex items-center gap-1 text-xs">
+              <Text type="secondary" className="flex items-center gap-1 text-[11px]">
                 <ClockCircleOutlined />
                 HSD: {promotion.end_at ? new Date(promotion.end_at).toLocaleDateString('vi-VN') : '-'}
               </Text>
               {isOwned && promotion.user_used_count !== undefined && (
-                <Tag color={promotion.user_used_count >= (promotion.per_user_limit || Infinity) ? 'default' : 'success'} className="mt-1 w-fit">
+                <Tag color={promotion.user_used_count >= (promotion.per_user_limit || Infinity) ? 'default' : 'success'} className="mt-1 w-fit text-[10px] px-1 py-0 border-none bg-green-50">
                   Sử dụng: {promotion.user_used_count} / {promotion.per_user_limit || '∞'}
                 </Tag>
               )}

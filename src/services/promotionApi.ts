@@ -17,6 +17,8 @@ export const promotionApi = {
   // User
   collect: (id: string) => api.post<{ message: string }>(`/promotions/collect/${id}`),
   getMyVouchers: () => api.get<Promotion[]>('/promotions/my/vouchers'),
+  getMyShopVouchers: (shopId: string) => api.get<Promotion[]>(`/promotions/my/shop/${shopId}`),
+  getMySystemVouchers: () => api.get<Promotion[]>('/promotions/my/system'),
   validateVoucher: (code: string, params: { subtotal: number; shop_id?: string; product_ids?: string }) =>
     api.get<{ promotion: Promotion; discount_amount: number }>(`/promotions/validate/${code}`, params),
 

@@ -1,12 +1,20 @@
-import { Button, Typography, Row, Col, Divider, Card, Radio, Space, message, Tag, Breadcrumb, Input } from 'antd';
-import { EnvironmentOutlined, CreditCardOutlined, SafetyCertificateOutlined, ArrowLeftOutlined, TagOutlined } from '@ant-design/icons';
+import { Button, Typography, Row, Col, Divider, Card, Radio, Space, message, Tag, Breadcrumb, Input, Select, AutoComplete } from 'antd';
+import {
+  EnvironmentOutlined,
+  CreditCardOutlined,
+  SafetyCertificateOutlined,
+  ArrowLeftOutlined,
+  TagOutlined,
+  ShopOutlined,
+  TruckOutlined,
+} from '@ant-design/icons';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useCart } from '@/contexts/CartContext';
 import { useState, useEffect, useMemo } from 'react';
 import { userApi, orderApi, promotionApi } from '@/services';
-import type { UserAddress, CreateOrderPayload } from '@/interfaces';
+import type { UserAddress, CreateOrderPayload, Promotion } from '@/interfaces';
 import { PaymentMethod } from '@/interfaces/order.interface';
-import { PromotionType } from '@/interfaces/promotion.interface';
+import { PromotionType, PromotionDiscountType } from '@/interfaces/promotion.interface';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -24,6 +32,9 @@ type CheckoutItem = {
   product_image?: string;
   variant_name?: string;
   price: number;
+  product?: any;
+  shop_id?: string;
+  shop_name?: string;
 };
 
 const CheckoutPage = () => {
@@ -40,8 +51,13 @@ const CheckoutPage = () => {
 
   // Voucher state
   const [appliedVouchers, setAppliedVouchers] = useState<Record<string, { code: string; discount: number; promotion_id: string }>>({});
-  const [voucherCodeInput, setVoucherCodeInput] = useState('');
+  const [systemVoucherInput, setSystemVoucherInput] = useState('');
+  const [shopVoucherInputs, setShopVoucherInputs] = useState<Record<string, string>>({});
   const [isValidatingVoucher, setIsValidatingVoucher] = useState(false);
+
+  // Owned vouchers for autocomplete
+  const [mySystemVouchers, setMySystemVouchers] = useState<Promotion[]>([]);
+  const [myShopVouchers, setMyShopVouchers] = useState<Record<string, Promotion[]>>({});
 
   const [shippingFees, setShippingFees] = useState<Record<string, number>>({});
   const [isCalculatingShipping, setIsCalculatingShipping] = useState(false);
@@ -55,7 +71,6 @@ const CheckoutPage = () => {
   const shopGroups = useMemo(() => {
     const groups: Record<string, { shop_id: string; shop_name: string; items: any[]; subtotal: number }> = {};
     selectedProducts.forEach((item: any) => {
-      // Accessing shop info depends on how it's structured in the cart or passed state
       const shopId = item.product?.shop?.id || item.shop_id || 'unknown';
       const shopName = item.product?.shop?.name || item.shop_name || 'Cửa hàng';
 
@@ -67,6 +82,42 @@ const CheckoutPage = () => {
     });
     return groups;
   }, [selectedProducts]);
+
+  // Fetch owned system vouchers
+  useEffect(() => {
+    const fetchSystemVouchers = async () => {
+      try {
+        const vouchers = await promotionApi.getMySystemVouchers();
+        setMySystemVouchers(vouchers);
+      } catch (error) {
+        console.error('Error fetching system vouchers:', error);
+      }
+    };
+    fetchSystemVouchers();
+  }, []);
+
+  // Fetch owned shop vouchers
+  useEffect(() => {
+    const fetchShopVouchers = async () => {
+      const shopIds = Object.keys(shopGroups);
+      if (shopIds.length === 0) return;
+
+      const shopVouchersMap: Record<string, Promotion[]> = {};
+      await Promise.all(
+        shopIds.map(async (id) => {
+          try {
+            const vouchers = await promotionApi.getMyShopVouchers(id);
+            shopVouchersMap[id] = vouchers;
+          } catch (error) {
+            console.error(`Error fetching vouchers for shop ${id}:`, error);
+          }
+        })
+      );
+      console.log('🛍️ Voucher SHOP:', shopVouchersMap);
+      setMyShopVouchers(shopVouchersMap);
+    };
+    fetchShopVouchers();
+  }, [shopGroups]);
 
   // Calculate shipping fees when address or products change
   useEffect(() => {
@@ -139,65 +190,74 @@ const CheckoutPage = () => {
   const totalShippingFee = Object.values(shippingFees).reduce((sum, fee) => sum + fee, 0);
   const totalAmount = Math.max(0, totalProductAmount + totalShippingFee - totalDiscount);
 
-  const handleApplyVoucher = async () => {
-    const code = voucherCodeInput.trim().toUpperCase();
+  const handleApplySystemVoucher = async () => {
+    const code = systemVoucherInput.trim().toUpperCase();
     if (!code) return;
 
-    if (Object.values(appliedVouchers).some(v => v.code === code)) {
+    if (appliedVouchers['system']?.code === code) {
       message.warning('Mã này đã được áp dụng');
       return;
     }
 
     setIsValidatingVoucher(true);
     try {
-      // Try as system voucher first
-      try {
-        const res = await promotionApi.validateVoucher(code, { subtotal: totalProductAmount });
-        if (Number(res.promotion.type) === PromotionType.SYSTEM) {
-          setAppliedVouchers(prev => ({
-            ...prev,
-            system: { code, discount: res.discount_amount, promotion_id: res.promotion.id }
-          }));
-          message.success('Đã áp dụng mã giảm giá hệ thống');
-          setVoucherCodeInput('');
-          return;
-        }
-      } catch (e) {
-        // Not system or error, try shops
+      const res = await promotionApi.validateVoucher(code, { subtotal: totalProductAmount });
+      if (Number(res.promotion.type) !== PromotionType.SYSTEM) {
+        message.error('Mã này không phải là voucher của sàn');
+        return;
       }
 
-      let applied = false;
-      for (const group of Object.values(shopGroups)) {
-        try {
-          const productIds = group.items
-            .map((it) => it.product_id || it.product?.id)
-            .filter(Boolean)
-            .join(',');
-          const res = await promotionApi.validateVoucher(code, {
-            subtotal: group.subtotal,
-            shop_id: group.shop_id,
-            product_ids: productIds
-          });
-
-          setAppliedVouchers(prev => ({
-            ...prev,
-            [group.shop_id]: { code, discount: res.discount_amount, promotion_id: res.promotion.id }
-          }));
-          message.success(`Đã áp dụng mã giảm giá cho ${group.shop_name}`);
-          applied = true;
-          break;
-        } catch (e) {
-          // Not for this shop
-        }
-      }
-
-      if (!applied) {
-        message.error('Mã giảm giá không hợp lệ hoặc không đủ điều kiện');
-      } else {
-        setVoucherCodeInput('');
-      }
+      setAppliedVouchers(prev => ({
+        ...prev,
+        system: { code, discount: res.discount_amount, promotion_id: res.promotion.id }
+      }));
+      message.success('Đã áp dụng mã giảm giá hệ thống');
+      setSystemVoucherInput('');
     } catch (error: any) {
       message.error(error.response?.data?.message || 'Lỗi khi áp dụng mã giảm giá');
+    } finally {
+      setIsValidatingVoucher(false);
+    }
+  };
+
+  const handleApplyShopVoucher = async (shopId: string) => {
+    const code = (shopVoucherInputs[shopId] || '').trim().toUpperCase();
+    if (!code) return;
+
+    if (appliedVouchers[shopId]?.code === code) {
+      message.warning('Mã này đã được áp dụng cho shop này');
+      return;
+    }
+
+    const group = shopGroups[shopId];
+    if (!group) return;
+
+    setIsValidatingVoucher(true);
+    try {
+      const productIds = group.items
+        .map((it) => it.product_id || it.product?.id)
+        .filter(Boolean)
+        .join(',');
+
+      const res = await promotionApi.validateVoucher(code, {
+        subtotal: group.subtotal,
+        shop_id: shopId,
+        product_ids: productIds
+      });
+
+      if (Number(res.promotion.type) === PromotionType.SYSTEM) {
+        message.error('Vui lòng nhập voucher của sàn ở phần thanh toán tổng');
+        return;
+      }
+
+      setAppliedVouchers(prev => ({
+        ...prev,
+        [shopId]: { code, discount: res.discount_amount, promotion_id: res.promotion.id }
+      }));
+      message.success(`Đã áp dụng mã giảm giá cho ${group.shop_name}`);
+      setShopVoucherInputs(prev => ({ ...prev, [shopId]: '' }));
+    } catch (error: any) {
+      message.error(error.response?.data?.message || 'Mã giảm giá không hợp lệ hoặc không đủ điều kiện');
     } finally {
       setIsValidatingVoucher(false);
     }
@@ -240,7 +300,24 @@ const CheckoutPage = () => {
     }
   };
 
-  const selectedAddress = addresses.find(a => a.id === selectedAddressId);
+  const renderVoucherOption = (promo: Promotion) => ({
+    value: promo.code,
+    label: (
+      <div className="flex flex-col py-1">
+        <div className="flex items-center justify-between">
+          <span className="font-bold text-slate-800">{promo.code}</span>
+          <Tag color="orange" className="m-0 text-[10px]">
+            {Number(promo.discount_type) === PromotionDiscountType.PERCENTAGE 
+              ? `Giảm ${promo.discount_value}%` 
+              : `Giảm ${formatPrice(promo.discount_value)}`}
+          </Tag>
+        </div>
+        {promo.min_order_value && (
+          <span className="text-[10px] text-slate-400 mt-1">Đơn tối thiểu {formatPrice(promo.min_order_value)}</span>
+        )}
+      </div>
+    )
+  });
 
   return (
     <div className="container mx-auto py-8 px-4">
@@ -308,27 +385,113 @@ const CheckoutPage = () => {
               )}
             </Card>
 
-            {/* Products Preview */}
-            <Card className="rounded-2xl shadow-sm border-slate-100 overflow-hidden">
-              <Title level={4} className="!mb-6 font-bold">Sản phẩm đã chọn</Title>
-              <div className="divide-y divide-slate-50">
-                {selectedProducts.map(item => (
-                  <div key={item.variant_id} className="flex gap-4 py-4 first:pt-0 last:pb-0">
-                    <div className="w-16 h-16 rounded-lg bg-slate-100 overflow-hidden border border-slate-100">
-                      <img src={getFullImageUrl(item.product_image)} className="w-full h-full object-cover" />
+            {/* Products Grouped by Shop */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-3 px-1">
+                <Title level={4} className="!m-0 font-bold">Sản phẩm đã chọn</Title>
+                <Tag className="rounded-full">{selectedProducts.length} sản phẩm</Tag>
+              </div>
+              
+              {Object.values(shopGroups).map(group => (
+                <Card key={group.shop_id} className="rounded-2xl shadow-sm border-slate-100 overflow-hidden" bodyStyle={{ padding: 0 }}>
+                  <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <ShopOutlined className="text-slate-400" />
+                      <span className="font-bold text-slate-800">{group.shop_name}</span>
                     </div>
-                    <div className="flex-1">
-                      <Title level={5} className="!m-0 !text-sm leading-tight line-clamp-1">{item.product_name}</Title>
-                      <div className="flex justify-between items-center mt-2">
-                        <Text type="secondary" className="text-xs">Phân loại: {item.variant_name || 'Mặc định'}</Text>
-                        <Text className="text-xs">x{item.quantity}</Text>
-                        <Text className="font-bold">{formatPrice(item.price * item.quantity)}</Text>
+                  </div>
+                  
+                  <div className="px-6 divide-y divide-slate-50">
+                    {group.items.map(item => (
+                      <div key={item.variant_id} className="flex gap-4 py-4">
+                        <div className="w-16 h-16 rounded-lg bg-slate-100 overflow-hidden border border-slate-100 flex-shrink-0">
+                          <img src={getFullImageUrl(item.product_image)} className="w-full h-full object-cover" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <Title level={5} className="!m-0 !text-sm leading-tight truncate">{item.product_name}</Title>
+                          <div className="flex justify-between items-center mt-2">
+                            <Text type="secondary" className="text-xs">Phân loại: {item.variant_name || 'Mặc định'}</Text>
+                            <Text className="text-xs">x{item.quantity}</Text>
+                            <Text className="font-bold text-slate-700">{formatPrice(item.price * item.quantity)}</Text>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="bg-slate-50/30 px-6 py-4 border-t border-slate-50">
+                    <div className="space-y-4">
+                      {/* Shop Shipping */}
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-slate-500 text-xs">
+                          <TruckOutlined />
+                          <span>Phí vận chuyển ({group.items.length} sản phẩm)</span>
+                        </div>
+                        <Text className="font-medium">
+                          {isCalculatingShipping ? 'Đang tính...' : formatPrice(shippingFees[group.shop_id] || 0)}
+                        </Text>
+                      </div>
+
+                      {/* Shop Voucher */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-dashed border-slate-200">
+                        <div className="flex items-center gap-2">
+                          <TagOutlined className="text-primary" />
+                          <span className="text-sm font-medium">Voucher của Shop</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {appliedVouchers[group.shop_id] ? (
+                            <div className="flex items-center gap-2 bg-orange-50 border border-orange-100 px-3 py-1 rounded-full">
+                              <span className="text-xs font-bold text-primary">{appliedVouchers[group.shop_id].code}</span>
+                              <span className="text-[10px] text-orange-600">- {formatPrice(appliedVouchers[group.shop_id].discount)}</span>
+                              <Button 
+                                type="text" 
+                                size="small" 
+                                className="h-auto p-0 text-slate-400 hover:text-red-500"
+                                onClick={() => removeVoucher(group.shop_id)}
+                              >
+                                ✕
+                              </Button>
+                            </div>
+                          ) : (
+                            <Space.Compact className="w-full sm:w-auto">
+                              <Select
+                                size="small"
+                                className="text-xs w-48"
+                                placeholder="Chọn mã giảm giá"
+                                allowClear
+                                showSearch
+                                options={(myShopVouchers[group.shop_id] || []).map(renderVoucherOption)}
+                                value={shopVoucherInputs[group.shop_id] || undefined}
+                                onChange={val => setShopVoucherInputs(prev => ({ ...prev, [group.shop_id]: val || '' }))}
+                                filterOption={(inputValue, option) =>
+                                  String(option?.value || '').toUpperCase().indexOf(inputValue.toUpperCase()) !== -1
+                                }
+                              />
+                              <Button 
+                                size="small" 
+                                type="primary"
+                                loading={isValidatingVoucher}
+                                onClick={() => handleApplyShopVoucher(group.shop_id)}
+                              >
+                                Áp dụng
+                              </Button>
+                            </Space.Compact>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Shop Subtotal */}
+                      <div className="flex items-center justify-between pt-2">
+                        <span className="text-sm text-slate-600">Tổng cộng shop:</span>
+                        <Text className="text-primary font-bold text-lg">
+                          {formatPrice(group.subtotal + (shippingFees[group.shop_id] || 0) - (appliedVouchers[group.shop_id]?.discount || 0))}
+                        </Text>
                       </div>
                     </div>
                   </div>
-                ))}
-              </div>
-            </Card>
+                </Card>
+              ))}
+            </div>
 
             {/* Payment Method */}
             <Card className="rounded-2xl shadow-sm border-slate-100 overflow-hidden">
@@ -368,50 +531,54 @@ const CheckoutPage = () => {
         {/* Right: Summary */}
         <Col xs={24} lg={8}>
           <div className="sticky top-24 space-y-6">
-            {/* Voucher Section */}
+            {/* System Voucher Section */}
             <Card className="rounded-2xl shadow-sm border-slate-100 overflow-hidden">
               <div className="flex items-center gap-3 mb-4">
                 <TagOutlined className="text-xl text-primary" />
-                <Title level={4} className="!m-0 font-bold">Voucher ưu đãi</Title>
+                <Title level={4} className="!m-0 font-bold">Voucher sàn</Title>
               </div>
               <div className="space-y-4">
                 <Space.Compact className="w-full">
-                  <Input
-                    placeholder="Nhập mã voucher"
-                    value={voucherCodeInput}
-                    onChange={e => setVoucherCodeInput(e.target.value.toUpperCase())}
-                    onPressEnter={() => void handleApplyVoucher()}
+                  <Select
+                    className="w-full"
+                    placeholder="Chọn mã giảm giá sàn"
+                    allowClear
+                    showSearch
+                    options={mySystemVouchers.map(renderVoucherOption)}
+                    value={systemVoucherInput || undefined}
+                    onChange={val => setSystemVoucherInput(val || '')}
                     disabled={isValidatingVoucher}
+                    filterOption={(inputValue, option) =>
+                      String(option?.value || '').toUpperCase().indexOf(inputValue.toUpperCase()) !== -1
+                    }
                   />
                   <Button
                     type="primary"
-                    onClick={() => void handleApplyVoucher()}
+                    onClick={() => void handleApplySystemVoucher()}
                     loading={isValidatingVoucher}
                   >
                     Áp dụng
                   </Button>
                 </Space.Compact>
 
-                {Object.entries(appliedVouchers).length > 0 && (
+                {appliedVouchers['system'] && (
                   <div className="space-y-2 pt-2">
-                    <Text type="secondary" className="text-xs uppercase font-bold tracking-wider">Voucher đã áp dụng:</Text>
-                    {Object.entries(appliedVouchers).map(([key, v]) => (
-                      <div key={key} className="flex items-center justify-between bg-orange-50 border border-orange-100 p-2 rounded-lg">
-                        <div className="flex items-center gap-2">
-                          <Tag color="orange" className="m-0 font-bold">{v.code}</Tag>
-                          <Text className="text-xs text-orange-600">Giảm {formatPrice(v.discount)}</Text>
-                        </div>
-                        <Button
-                          type="text"
-                          size="small"
-                          danger
-                          className="text-[10px] p-0 h-auto"
-                          onClick={() => removeVoucher(key)}
-                        >
-                          Gỡ bỏ
-                        </Button>
+                    <Text type="secondary" className="text-xs uppercase font-bold tracking-wider">Voucher sàn đã áp dụng:</Text>
+                    <div className="flex items-center justify-between bg-orange-50 border border-orange-100 p-2 rounded-lg">
+                      <div className="flex items-center gap-2">
+                        <Tag color="orange" className="m-0 font-bold">{appliedVouchers['system'].code}</Tag>
+                        <Text className="text-xs text-orange-600">Giảm {formatPrice(appliedVouchers['system'].discount)}</Text>
                       </div>
-                    ))}
+                      <Button
+                        type="text"
+                        size="small"
+                        danger
+                        className="text-[10px] p-0 h-auto"
+                        onClick={() => removeVoucher('system')}
+                      >
+                        Gỡ bỏ
+                      </Button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -435,7 +602,7 @@ const CheckoutPage = () => {
                     <Text className="text-green-400 font-bold">Miễn phí</Text>
                   )}
                 </div>
-                <div className="flex justify-between pb-4">
+                <div className="flex justify-between">
                   <Text className="text-slate-400">Giảm giá voucher</Text>
                   <Text className="text-red-400 font-bold">- {formatPrice(totalDiscount)}</Text>
                 </div>
