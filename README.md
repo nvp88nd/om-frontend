@@ -1,37 +1,34 @@
-# OpenMarket - KLTN Frontend
+# KLTN Frontend
 
-Dự án Frontend cho sàn thương mại điện tử OpenMarket, sử dụng React + Vite + TypeScript.
+Frontend su dung React + Vite + TypeScript.
 
-## 🚀 Công việc đã thực hiện hôm nay (25/03/2026)
+## Yeu cau
+- Node.js 20+
 
-- [x] **Phân tích luồng Auth (Registration & Verification):** Kiểm tra và hoàn thiện giao diện trang `RegisterPage.tsx`.
-- [x] **Xác thực Email:** Tích hợp logic xử lý mã xác thực (token) từ URL trong `VerifyEmailPage.tsx`.
-- [x] **API Services:** Kiểm tra `authApi.ts` để chuẩn hóa các endpoint: `/auth/register` và `/auth/verify-email`.
-- [x] **Xác định yêu cầu Backend:** Lập danh sách các task cần thiết cho Backend (Email Verification, Token generation, User status management) để khớp với code Frontend đã có.
+## Cai dat
+```bash
+npm install
+```
 
-## 📂 Tổng quan cấu trúc `src/` (Dự án hiện tại)
+## Bien moi truong
+Tao file `.env` tu `.env.example`.
 
-Dưới đây là các phần quan trọng đã được code trong thư mục `src`:
+```env
+VITE_API_BASE_URL=http://localhost:3000
+```
 
-### 1. 🔐 Authentication & Authorization
-- **Pages:** Đầy đủ các trang Login, Register, Verify Email, Forgot/Reset Password.
-- **Context:** `AuthContext.tsx` quản lý trạng thái đăng nhập toàn cục.
-- **Services:** `authApi.ts` xử lý các tác vụ xác thực với backend.
+## Chay local
+```bash
+npm run dev
+```
 
-### 2. 🏠 Giao diện chính & Người dùng
-- **Layouts:** `MainLayout`, `UserLayout`, `AdminLayout`, `SellerLayout`.
-- **User Pages:** Profile, Address, Order History, Change Password, Wallet, Wishlist, Chat.
+## Kiem tra ket noi API
+Man hinh mac dinh se:
+- Goi `GET /health` de kiem tra backend.
+- Goi `GET /user/get-all` de hien thi danh sach user.
+- Co form tao user qua `POST /user/create`.
 
-### 3. 🛍️ Mua sắm & Sản phẩm
-- **Product Pages:** Danh sách sản phẩm, Chi tiết sản phẩm, Danh mục sản phẩm.
-- **Cart & Checkout:** `CartPage.tsx`, `CheckoutPage.tsx`, `CartContext.tsx`.
-
-### 4. 👨‍💼 Quản lý Seller (Người bán)
-- **Seller Pages:** Dashboard, Analytics, Quản lý sản phẩm, Quản lý đơn hàng, Đăng ký người bán, Tài chính.
-
-### 5. 🛠️ Quản trị Admin
-- **Admin Pages:** Dashboard, Quản lý User, Quản lý Shop (duyệt shop), Quản lý Danh mục, Kiểm duyệt sản phẩm, Giải quyết khiếu nại, Quản lý Banner.
-
-### 6. 🏗️ Core & Utils
-- **Interfaces:** Hệ thống TypeScript interfaces đầy đủ cho toàn bộ model (user, shop, product, order, chat, etc.).
-- **Services/Core:** Cấu hình Axios chung (`api.ts`) và config tập trung.
+## Build
+```bash
+npm run build
+```
