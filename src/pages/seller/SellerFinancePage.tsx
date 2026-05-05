@@ -155,9 +155,9 @@ const SellerFinancePage = () => {
         <Col xs={24} md={12}>
           <Card className="rounded-2xl border-none shadow-sm bg-primary text-white p-4" loading={isLoading}>
             <Statistic
-              title={<span className="text-white/70">Số dư ví hiện tại</span>}
+              title={<span className="text-black/70">Số dư ví hiện tại</span>}
               value={walletBalance}
-              valueStyle={{ color: 'white', fontWeight: 900, fontSize: 32 }}
+              valueStyle={{ color: 'black', fontWeight: 900, fontSize: 32 }}
               suffix="đ"
             />
             <Text className="text-white/60 text-xs">Dữ liệu từ hệ thống ví người bán</Text>

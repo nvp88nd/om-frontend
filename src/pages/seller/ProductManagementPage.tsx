@@ -35,19 +35,30 @@ const ProductManagementPage = () => {
       } as any);
       setProducts(resp.items ?? []);
       setTotal(resp.total ?? 0);
+      const items = resp.items ?? [];
 
-      const orders = await orderApi.getShopOrders();
-      const soldMap: Record<string, number> = {};
-      for (const order of orders ?? []) {
-        if (normalizeShopOrderStatus(order.status) !== 'DELIVERED') continue;
-
-        for (const item of order.items || []) {
-          const productId = item.variant?.product?.id;
-          if (!productId) continue;
-          soldMap[productId] = (soldMap[productId] || 0) + Number(item.quantity || 0);
+      // If backend already returns sold_count for all products, prefer that and skip expensive orders fetch
+      const hasSoldCountForAll = items.length > 0 && items.every((p: any) => p.sold_count !== undefined);
+      if (hasSoldCountForAll) {
+        const soldMap: Record<string, number> = {};
+        for (const p of items) {
+          soldMap[p.id] = Number(p.sold_count || 0);
         }
+        setSoldByProduct(soldMap);
+      } else {
+        const orders = await orderApi.getShopOrders();
+        const soldMap: Record<string, number> = {};
+        for (const order of orders ?? []) {
+          if (normalizeShopOrderStatus(order.status) !== 'DELIVERED') continue;
+
+          for (const item of order.items || []) {
+            const productId = item.variant?.product?.id;
+            if (!productId) continue;
+            soldMap[productId] = (soldMap[productId] || 0) + Number(item.quantity || 0);
+          }
+        }
+        setSoldByProduct(soldMap);
       }
-      setSoldByProduct(soldMap);
     } catch (error: any) {
       message.error(error.message || 'Không thể tải danh sách sản phẩm');
       setProducts([]);
@@ -59,9 +70,8 @@ const ProductManagementPage = () => {
   }, [page, search, statusFilter]);
 
   useEffect(() => {
-    fetchProducts();
+    void fetchProducts();
   }, [fetchProducts]);
-
   const handleDelete = async (id: string) => {
     try {
       await productApi.deleteProduct(id);
@@ -139,7 +149,11 @@ const ProductManagementPage = () => {
       {
         title: 'Đã bán',
         key: 'sold',
-        render: (_: unknown, record: any) => soldByProduct[record.id] || 0,
+        render: (_: unknown, record: any) => {
+          const fromProduct = Number(record.sold_count ?? record.soldCount ?? NaN);
+          if (Number.isFinite(fromProduct) && !Number.isNaN(fromProduct)) return fromProduct;
+          return soldByProduct[record.id] || 0;
+        },
       },
       {
         title: 'Trạng thái',

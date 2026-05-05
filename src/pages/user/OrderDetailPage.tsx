@@ -74,6 +74,7 @@ const paymentMethodLabel: Record<string, string> = {
     VNPAY: 'VNPAY',
     MOMO: 'MoMo',
     STRIPE: 'Stripe',
+    WALLET: 'Ví OpenMarket',
 };
 
 const getReturnStatusTag = (status: ReturnRequestStatus | number) => {

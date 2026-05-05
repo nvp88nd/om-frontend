@@ -5,6 +5,7 @@ import {
   LockOutlined,
   MenuUnfoldOutlined,
   MessageOutlined,
+  WalletOutlined,
   TagOutlined,
   UserOutlined
 } from '@ant-design/icons';
@@ -34,11 +35,11 @@ const UserLayout = () => {
       icon: <EnvironmentOutlined />,
       label: <Link to="/user/address" onClick={() => setIsMobileSidebarOpen(false)}>Địa chỉ</Link>,
     },
-    // {
-    //   key: '/user/wallet',
-    //   icon: <WalletOutlined />,
-    //   label: <Link to="/user/wallet" onClick={() => setIsMobileSidebarOpen(false)}>Ví OpenMarket</Link>,
-    // },
+    ...(user?.role?.code === 'USER' ? [{
+      key: '/user/wallet',
+      icon: <WalletOutlined />,
+      label: <Link to="/user/wallet" onClick={() => setIsMobileSidebarOpen(false)}>Ví OpenMarket</Link>,
+    }] : []),
     {
       key: '/user/vouchers',
       icon: <TagOutlined />,

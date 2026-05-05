@@ -12,7 +12,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useCart } from '@/contexts/CartContext';
 import { useState, useEffect, useMemo } from 'react';
 import { userApi, orderApi, promotionApi } from '@/services';
-import type { UserAddress, CreateOrderPayload, Promotion } from '@/interfaces';
+import type { UserAddress, CreateOrderPayload, Promotion, UserWallet } from '@/interfaces';
 import { PaymentMethod } from '@/interfaces/order.interface';
 import { PromotionType, PromotionDiscountType } from '@/interfaces/promotion.interface';
 
@@ -47,6 +47,7 @@ const CheckoutPage = () => {
   const [addresses, setAddresses] = useState<UserAddress[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.COD);
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Voucher state
@@ -177,6 +178,19 @@ const CheckoutPage = () => {
     fetchAddresses();
   }, [selectedVariantIds, navigate]);
 
+  useEffect(() => {
+    const fetchWallet = async () => {
+      try {
+        const wallet = await userApi.getWallet({ page: 1, limit: 1 });
+        setWalletBalance(Number(wallet.balance || 0));
+      } catch (error) {
+        setWalletBalance(null);
+      }
+    };
+
+    fetchWallet();
+  }, []);
+
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
   };
@@ -189,6 +203,8 @@ const CheckoutPage = () => {
 
   const totalShippingFee = Object.values(shippingFees).reduce((sum, fee) => sum + fee, 0);
   const totalAmount = Math.max(0, totalProductAmount + totalShippingFee - totalDiscount);
+  const isWalletPayment = paymentMethod === PaymentMethod.WALLET;
+  const isWalletInsufficient = isWalletPayment && walletBalance !== null && walletBalance < totalAmount;
 
   const handleApplySystemVoucher = async () => {
     const code = systemVoucherInput.trim().toUpperCase();
@@ -277,6 +293,11 @@ const CheckoutPage = () => {
       return;
     }
 
+    if (paymentMethod === PaymentMethod.WALLET && walletBalance !== null && walletBalance < totalAmount) {
+      message.warning('Số dư ví không đủ để thanh toán đơn hàng này');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const payload: CreateOrderPayload = {
@@ -307,8 +328,8 @@ const CheckoutPage = () => {
         <div className="flex items-center justify-between">
           <span className="font-bold text-slate-800">{promo.code}</span>
           <Tag color="orange" className="m-0 text-[10px]">
-            {Number(promo.discount_type) === PromotionDiscountType.PERCENTAGE 
-              ? `Giảm ${promo.discount_value}%` 
+            {Number(promo.discount_type) === PromotionDiscountType.PERCENTAGE
+              ? `Giảm ${promo.discount_value}%`
               : `Giảm ${formatPrice(promo.discount_value)}`}
           </Tag>
         </div>
@@ -391,7 +412,7 @@ const CheckoutPage = () => {
                 <Title level={4} className="!m-0 font-bold">Sản phẩm đã chọn</Title>
                 <Tag className="rounded-full">{selectedProducts.length} sản phẩm</Tag>
               </div>
-              
+
               {Object.values(shopGroups).map(group => (
                 <Card key={group.shop_id} className="rounded-2xl shadow-sm border-slate-100 overflow-hidden" bodyStyle={{ padding: 0 }}>
                   <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -400,7 +421,7 @@ const CheckoutPage = () => {
                       <span className="font-bold text-slate-800">{group.shop_name}</span>
                     </div>
                   </div>
-                  
+
                   <div className="px-6 divide-y divide-slate-50">
                     {group.items.map(item => (
                       <div key={item.variant_id} className="flex gap-4 py-4">
@@ -443,9 +464,9 @@ const CheckoutPage = () => {
                             <div className="flex items-center gap-2 bg-orange-50 border border-orange-100 px-3 py-1 rounded-full">
                               <span className="text-xs font-bold text-primary">{appliedVouchers[group.shop_id].code}</span>
                               <span className="text-[10px] text-orange-600">- {formatPrice(appliedVouchers[group.shop_id].discount)}</span>
-                              <Button 
-                                type="text" 
-                                size="small" 
+                              <Button
+                                type="text"
+                                size="small"
                                 className="h-auto p-0 text-slate-400 hover:text-red-500"
                                 onClick={() => removeVoucher(group.shop_id)}
                               >
@@ -467,8 +488,8 @@ const CheckoutPage = () => {
                                   String(option?.value || '').toUpperCase().indexOf(inputValue.toUpperCase()) !== -1
                                 }
                               />
-                              <Button 
-                                size="small" 
+                              <Button
+                                size="small"
                                 type="primary"
                                 loading={isValidatingVoucher}
                                 onClick={() => handleApplyShopVoucher(group.shop_id)}
@@ -506,9 +527,10 @@ const CheckoutPage = () => {
               >
                 {[
                   { value: PaymentMethod.COD, label: 'Thanh toán khi nhận hàng (COD)', img: 'https://cdn-icons-png.flaticon.com/512/6491/6491490.png' },
-                  { value: PaymentMethod.VNPAY, label: 'Ví điện tử VNPAY', img: 'https://vnpay.vn/wp-content/uploads/2020/07/logo-vnpay.png' },
-                  { value: PaymentMethod.MOMO, label: 'Ví MoMo', img: 'https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png' },
-                  { value: PaymentMethod.STRIPE, label: 'Thẻ Quốc tế (Stripe)', img: 'https://upload.wikimedia.org/wikipedia/commons/b/ba/Stripe_Logo%2C_revised_2016.svg' },
+                  { value: PaymentMethod.WALLET, label: 'Ví OpenMarket', img: 'https://cdn-icons-png.flaticon.com/512/2331/2331948.png' },
+                  // { value: PaymentMethod.VNPAY, label: 'Ví điện tử VNPAY', img: 'https://vnpay.vn/wp-content/uploads/2020/07/logo-vnpay.png' },
+                  // { value: PaymentMethod.MOMO, label: 'Ví MoMo', img: 'https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png' },
+                  // { value: PaymentMethod.STRIPE, label: 'Thẻ Quốc tế (Stripe)', img: 'https://upload.wikimedia.org/wikipedia/commons/b/ba/Stripe_Logo%2C_revised_2016.svg' },
                 ].map(method => (
                   <Radio
                     key={method.value}
@@ -524,6 +546,22 @@ const CheckoutPage = () => {
                   </Radio>
                 ))}
               </Radio.Group>
+              <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+                <div className="flex items-center justify-between gap-3">
+                  <span>Số dư ví hiện tại</span>
+                  <span className="font-bold text-slate-900">
+                    {walletBalance === null ? 'Chưa tải' : formatPrice(walletBalance)}
+                  </span>
+                </div>
+                <div className="mt-1 text-xs">
+                  Khi chọn <span className="font-semibold">Ví OpenMarket</span>, hệ thống sẽ trừ tiền trực tiếp từ ví của bạn.
+                </div>
+                {isWalletInsufficient && (
+                  <div className="mt-2 text-xs font-semibold text-red-500">
+                    Số dư ví không đủ để thanh toán tổng cộng {formatPrice(totalAmount)}.
+                  </div>
+                )}
+              </div>
             </Card>
           </div>
         </Col>
@@ -606,6 +644,14 @@ const CheckoutPage = () => {
                   <Text className="text-slate-400">Giảm giá voucher</Text>
                   <Text className="text-red-400 font-bold">- {formatPrice(totalDiscount)}</Text>
                 </div>
+                {paymentMethod === PaymentMethod.WALLET && (
+                  <div className="flex justify-between">
+                    <Text className="text-slate-400">Phương thức</Text>
+                    <Text className={isWalletInsufficient ? 'text-red-400 font-bold' : 'text-green-400 font-bold'}>
+                      Ví OpenMarket
+                    </Text>
+                  </div>
+                )}
 
                 <Divider className="border-slate-800 my-2" />
 
@@ -625,6 +671,7 @@ const CheckoutPage = () => {
                   className="h-14 font-black text-lg rounded-xl border-none shadow-xl shadow-orange-900/20"
                   onClick={handlePlaceOrder}
                   loading={isSubmitting}
+                  disabled={isWalletInsufficient}
                 >
                   ĐẶT HÀNG NGAY
                 </Button>

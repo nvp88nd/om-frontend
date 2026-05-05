@@ -228,9 +228,9 @@ const OrderManagementPage = () => {
                         </Popconfirm>
                     )}
 
-                    <Tooltip title="In đơn hàng">
+                    {/* <Tooltip title="In đơn hàng">
                         <Button type="text" icon={<PrinterOutlined />} onClick={() => window.print()} />
-                    </Tooltip>
+                    </Tooltip> */}
                 </Space>
             ),
         },

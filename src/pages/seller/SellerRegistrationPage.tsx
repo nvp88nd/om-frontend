@@ -141,6 +141,7 @@ const SellerRegistrationPage = () => {
               { required: true, message: 'Vui lòng nhập slug' },
               { pattern: /^[a-z0-9-]+$/, message: 'Slug chỉ gồm chữ thường, số và dấu gạch ngang' },
             ]}
+            hidden
           >
             <Input placeholder="tech-world-official" className="h-11 rounded-lg" />
           </Form.Item>
@@ -151,11 +152,6 @@ const SellerRegistrationPage = () => {
     if (current === 1) {
       return (
         <div className="space-y-4">
-          <Alert
-            type="info"
-            showIcon
-            message="Hồ sơ hiện tại chỉ cần mô tả cửa hàng và logo. Các giấy tờ xác minh nâng cao sẽ được bổ sung khi hệ thống hỗ trợ."
-          />
           <Form.Item
             label="Mô tả cửa hàng"
             name="description"
@@ -180,7 +176,7 @@ const SellerRegistrationPage = () => {
                 <Text type="secondary">Tên gian hàng</Text>
                 <div className="font-medium text-slate-900">{form.getFieldValue('name') || 'Chưa nhập'}</div>
               </div>
-              <div>
+              <div hidden>
                 <Text type="secondary">Slug</Text>
                 <div className="font-medium text-slate-900">{form.getFieldValue('slug') || 'Chưa nhập'}</div>
               </div>

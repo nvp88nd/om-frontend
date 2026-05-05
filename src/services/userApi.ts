@@ -21,5 +21,8 @@ export const userApi = {
 
   // Wallet
   getWallet: (params?: { page?: number; limit?: number }) => api.get<UserWallet>('/user/wallet', params),
-  topupWallet: (data: { amount: number; note?: string }) => api.post<{ message: string; wallet: UserWallet }>('/user/wallet/topup', data),
+  topupWallet: (data: { amount: number; note?: string; reference_id?: string }) =>
+    api.post<{ message: string; wallet: UserWallet }>('/user/wallet/topup', data),
+  debitWallet: (data: { amount: number; note?: string; reference_id?: string }) =>
+    api.post<{ message: string; wallet: UserWallet }>('/user/wallet/debit', data),
 };

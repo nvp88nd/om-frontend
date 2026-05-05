@@ -29,11 +29,11 @@ const ProductCard = ({ product, loading }: ProductCardProps) => {
     images.find((img) => img.is_main)?.image_url ||
     images[0]?.image_url;
 
-  const mainImage = mainImageUrl 
+  const mainImage = mainImageUrl
     ? getFullImageUrl(mainImageUrl)
     : `https://picsum.photos/seed/openmarket-product-${product.id}/640/640`;
 
-  const soldCount = Number(product.sold_count || 0);
+  const soldCount = Number(product.sold_count ?? (product as any).soldCount ?? 0);
   const rating = Number(product.average_rating || 0);
   const safePrice = Number(product.base_price || 0);
 

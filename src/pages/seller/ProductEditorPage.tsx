@@ -60,14 +60,25 @@ const ProductEditorPage = () => {
       setCategories(categoriesResp ?? []);
 
       if (productResp) {
+        const normalizedVariants = (productResp.variants || []).map((variant) => ({
+          id: variant.id,
+          sku: variant.sku || '',
+          price: Number(variant.price || 0),
+          stock: Number(variant.stock || 0),
+          attribute_value_ids: Array.isArray(variant.attribute_value_ids)
+            ? variant.attribute_value_ids
+            : [],
+        }));
+
         form.setFieldsValue({
           name: productResp.name,
           slug: productResp.slug,
           category_id: productResp.category_id || productResp.category?.id,
           description: productResp.description,
           base_price: Number(productResp.base_price || 0),
-          stock: Number(productResp.variants?.[0]?.stock || 0),
-          sku: productResp.variants?.[0]?.sku || '',
+          variants: normalizedVariants.length
+            ? normalizedVariants
+            : [{ sku: '', price: Number(productResp.base_price || 0), stock: 0, attribute_value_ids: [] }],
         });
 
         const initialFiles: UploadFile[] = (productResp.images || []).map((img, idx) => ({
@@ -100,11 +111,11 @@ const ProductEditorPage = () => {
 
   const onFinish = async (values: any) => {
     const slug = values.slug || toSlug(values.name);
-    
+
     setIsSubmitting(true);
     try {
       const finalImages: { image_url: string; is_main: boolean }[] = [];
-      
+
       for (let i = 0; i < fileList.length; i += 1) {
         const file = fileList[i];
         if (file.url) {
@@ -121,6 +132,14 @@ const ProductEditorPage = () => {
         return;
       }
 
+      const normalizedVariants = (values.variants || []).map((variant: any) => ({
+        id: variant.id || undefined,
+        sku: variant.sku || undefined,
+        price: Number(variant.price || 0),
+        stock: Number(variant.stock || 0),
+        attribute_value_ids: Array.isArray(variant.attribute_value_ids) ? variant.attribute_value_ids : [],
+      }));
+
       if (isEdit && id) {
         await productApi.updateProduct(id, {
           name: values.name,
@@ -128,6 +147,7 @@ const ProductEditorPage = () => {
           category_id: values.category_id,
           description: values.description,
           base_price: Number(values.base_price || 0),
+          variants: normalizedVariants,
           images: finalImages,
         });
         message.success('Cập nhật sản phẩm thành công');
@@ -138,14 +158,16 @@ const ProductEditorPage = () => {
           category_id: values.category_id,
           description: values.description,
           base_price: Number(values.base_price || 0),
-          variants: [
-            {
-              sku: values.sku || undefined,
-              price: Number(values.base_price || 0),
-              stock: Number(values.stock || 0),
-              attribute_value_ids: [],
-            },
-          ],
+          variants: normalizedVariants.length
+            ? normalizedVariants
+            : [
+              {
+                sku: undefined,
+                price: Number(values.base_price || 0),
+                stock: 0,
+                attribute_value_ids: [],
+              },
+            ],
           images: finalImages,
         });
         message.success('Đã thêm sản phẩm mới');
@@ -240,7 +262,7 @@ const ProductEditorPage = () => {
           <Row gutter={16}>
             <Col span={8}>
               <Form.Item
-                label="Giá bán (VND)"
+                label="Giá bán gốc (VND)"
                 name="base_price"
                 rules={[{ required: true, message: 'Vui lòng nhập giá' }]}
               >
@@ -252,21 +274,65 @@ const ProductEditorPage = () => {
                 />
               </Form.Item>
             </Col>
-            <Col span={8}>
-              <Form.Item
-                label="Số lượng kho"
-                name="stock"
-                rules={[{ required: !isEdit, message: 'Vui lòng nhập tồn kho' }]}
-              >
-                <InputNumber className="w-full" min={0} disabled={isEdit} />
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item label="SKU" name="sku" className='hidden'>
-                <Input placeholder="SKU-001" className="h-10 rounded-lg" disabled={isEdit} />
-              </Form.Item>
-            </Col>
           </Row>
+        </Card>
+
+        <Card title={<span className="font-bold text-lg">Biến thể sản phẩm</span>} className="rounded-2xl border-none shadow-sm" loading={isLoading}>
+          <Form.List name="variants" initialValue={[{ sku: '', price: 0, stock: 0, attribute_value_ids: [] }]}
+          >
+            {(fields, { add, remove }) => (
+              <Space direction="vertical" size={12} className="w-full">
+                {fields.map((field) => (
+                  <Card key={field.key} className="rounded-xl border border-slate-100">
+                    <Row gutter={16} align="middle">
+                      <Col span={6}>
+                        <Form.Item name={[field.name, 'id']} hidden>
+                          <Input />
+                        </Form.Item>
+                        <Form.Item label="SKU" name={[field.name, 'sku']}>
+                          <Input placeholder="SKU-001" className="h-10 rounded-lg" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item
+                          label="Giá bán"
+                          name={[field.name, 'price']}
+                          rules={[{ required: true, message: 'Vui lòng nhập giá' }]}
+                        >
+                          <InputNumber<number>
+                            className="w-full"
+                            min={0}
+                            formatter={(value) => `${value ?? 0}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                            parser={(value) => Number((value || '').replace(/,/g, '')) || 0}
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item
+                          label="Tồn kho"
+                          name={[field.name, 'stock']}
+                          rules={[{ required: true, message: 'Vui lòng nhập tồn kho' }]}
+                        >
+                          <InputNumber className="w-full" min={0} />
+                        </Form.Item>
+                      </Col>
+                      <Col span={2} className="flex justify-end">
+                        <Button
+                          danger
+                          icon={<DeleteOutlined />}
+                          onClick={() => remove(field.name)}
+                          className="mt-7"
+                        />
+                      </Col>
+                    </Row>
+                  </Card>
+                ))}
+                <Button type="dashed" icon={<PlusOutlined />} onClick={() => add({ sku: '', price: 0, stock: 0, attribute_value_ids: [] })}>
+                  Thêm biến thể
+                </Button>
+              </Space>
+            )}
+          </Form.List>
         </Card>
 
         <Card title={<span className="font-bold text-lg">Ảnh sản phẩm</span>} className="rounded-2xl border-none shadow-sm" loading={isLoading}>

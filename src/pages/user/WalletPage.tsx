@@ -2,6 +2,7 @@ import {
   ArrowRightOutlined,
   HistoryOutlined,
   PlusCircleOutlined,
+  ReloadOutlined,
   WalletOutlined,
 } from '@ant-design/icons';
 import {
@@ -106,16 +107,16 @@ const WalletPage = () => {
       >
         <div className="relative z-10 p-4">
           <Statistic
-            title={<span className="text-white/80 font-medium">Số dư hiện tại</span>}
+            title={<span className="text-black/80 font-medium">Số dư hiện tại</span>}
             value={summary.balance}
-            valueStyle={{ color: 'white', fontWeight: 900, fontSize: 36 }}
+            valueStyle={{ color: 'black', fontWeight: 900, fontSize: 36 }}
             suffix="đ"
           />
           <div className="mt-3">
             <Text className="text-white/80 text-xs">Dữ liệu được bảo mật bởi hệ thống ví OpenMarket</Text>
           </div>
+          <WalletOutlined className="absolute right-[-20px] bottom-[-20px] text-[150px] text-white/10 rotate-12" />
         </div>
-        <WalletOutlined className="absolute right-[-20px] bottom-[-20px] text-[150px] text-white/10 rotate-12" />
       </Card>
 
       <Row gutter={16}>
@@ -182,8 +183,8 @@ const WalletPage = () => {
           ]}
         />
         <div className="mt-4 text-center">
-          <Button type="link" icon={<ArrowRightOutlined />} iconPosition="end" onClick={fetchWallet}>
-            Cập nhật lại ví
+          <Button type="link" icon={<ReloadOutlined />} iconPosition="end" onClick={fetchWallet}>
+            Làm mới
           </Button>
         </div>
       </Card>

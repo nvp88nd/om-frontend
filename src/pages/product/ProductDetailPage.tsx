@@ -537,10 +537,12 @@ const ProductDetailPage = () => {
             <div className="space-y-6">
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <Tag color="orange" className="font-bold border-none">Yêu thích</Tag>
-                  <Text type="secondary" className="text-xs">SKU: {selectedVariant?.sku || product.slug}</Text>
+                  {/* <Tag color="orange" className="font-bold border-none">Yêu thích</Tag> */}
                 </div>
-                <Title level={2} className="!mt-0 !mb-4 leading-tight">{product.name}</Title>
+                <Title level={2} className="!mt-0 !mb-4 leading-tight">
+                  {product.name} <br></br>
+                  <Text type="secondary" className="text-xs">{selectedVariant?.sku || product.slug}</Text>
+                </Title>
                 <div className="flex items-center gap-6 flex-wrap">
                   <div className="flex items-center gap-2">
                     <Rate disabled allowHalf value={averageRating} className="text-sm" />
